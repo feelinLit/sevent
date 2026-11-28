@@ -1,0 +1,7 @@
+{"op":"add","path":"/state/trip","value":{"summary":"A quick ride to Munich airport","when":"Today, Sat 28 Nov","kind":"city","durationUnit":"hours","durationAmount":3,"distanceKm":40,"conditions":["motorway"]}}
+{"op":"add","path":"/state/answers","value":{"luggage":"one_bag","priority":50}}
+{"op":"add","path":"/root","value":"main"}
+{"op":"add","path":"/elements/main","value":{"type":"PlanScreen","props":{"title":"Your ride to the airport","subtitle":"A few hours today, about 40 km on the motorway"},"children":["understood","luggage","priority"]}}
+{"op":"add","path":"/elements/understood","value":{"type":"Understood","props":{"items":[{"label":"Where","value":"Munich airport","tone":"neutral"},{"label":"When","value":"Today, Sat 28 Nov","tone":"neutral"},{"label":"Length","value":"A few hours","tone":"neutral"},{"label":"Road","value":"Motorway","tone":"neutral"}]},"children":[]}}
+{"op":"add","path":"/elements/luggage","value":{"type":"ChoiceChips","props":{"question":"What are you taking with you?","options":[{"value":"one_bag","label":"One bag","hint":"Backpack or weekend bag"},{"value":"suitcases","label":"Suitcases","hint":"One or two big ones"},{"value":"lots","label":"Lots of luggage","hint":"Extra bags or gear"}],"value":{"$bindState":"/answers/luggage"}},"children":[]}}
+{"op":"add","path":"/elements/priority","value":{"type":"TradeoffSlider","props":{"question":"What matters more for this ride?","minLabel":"Lowest price","maxLabel":"Fast and fun","value":{"$bindState":"/answers/priority"}},"children":[]}}
