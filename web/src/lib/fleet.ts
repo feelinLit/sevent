@@ -2,7 +2,7 @@
 // every euro shown in the app is computed by `priceOption` below.
 // Prices are illustrative demo values, not SIXT tariffs.
 
-export type VehicleId = "sedan" | "van" | "minivan" | "cabrio" | "formula";
+export type VehicleId = "coupe" | "van" | "minivan" | "cabrio" | "formula";
 export type CoverId = "basic" | "smart" | "worry_free";
 export type ExtraId =
   | "winter_tyres"
@@ -30,18 +30,18 @@ export interface Vehicle {
 }
 
 export const VEHICLES: Record<VehicleId, Vehicle> = {
-  sedan: {
-    id: "sedan",
-    name: "Audi A8",
-    type: "Premium sedan",
-    model: "/models/sedan.glb",
-    seats: 5,
-    luggage: "2 big suitcases",
-    range: "750 km",
-    traits: ["quiet on the motorway", "long-distance comfort", "quattro AWD", "heated seats"],
-    perDay: 79,
-    perHour: 16,
-    drive: "AWD",
+  coupe: {
+    id: "coupe",
+    name: "BMW M4",
+    type: "Sports coupe",
+    model: "/models/bmw.glb",
+    seats: 4,
+    luggage: "2 medium suitcases",
+    range: "600 km",
+    traits: ["twin-turbo inline-six", "sporty handling", "rear-wheel drive", "fast motorway cruising"],
+    perDay: 149,
+    perHour: 31,
+    drive: "RWD",
     maxKmTrip: null,
   },
   van: {

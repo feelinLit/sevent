@@ -21,7 +21,7 @@ export interface CarStageProps {
 
 /** Per-vehicle framing so every vehicle fills the frame. */
 const FRAMING: Record<VehicleId, { dist: number; y: number }> = {
-  sedan: { dist: 8.6, y: 0.6 },
+  coupe: { dist: 8.5, y: 0.58 },
   van: { dist: 10.5, y: 1.0 },
   minivan: { dist: 9.2, y: 0.85 },
   cabrio: { dist: 8.4, y: 0.55 },
@@ -36,6 +36,7 @@ interface ModelSpec {
 }
 
 const MODEL_SPECS: Record<string, ModelSpec> = {
+  "/models/bmw.glb": { targetLength: 4.79 },
   "/models/iveco.glb": { targetLength: 5.6 },
   "/models/vito.glb": { targetLength: 4.89 },
   "/models/porsche.glb": { targetLength: 4.52 },
@@ -52,7 +53,7 @@ const VEHICLE_SOUNDS: Record<VehicleId, string> = {
   formula: "/car-sounds/formula1.wav",
   van: "/car-sounds/van_engine.wav",
   minivan: "/car-sounds/van_engine.wav",
-  sedan: "/car-sounds/car_sound.wav",
+  coupe: "/car-sounds/car_sound.wav",
 };
 
 export default function CarStage({

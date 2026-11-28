@@ -53,7 +53,7 @@ function matchVehicleText(text: string): VehicleId | null {
   if (/\b(porsche|911|cabrio|convertible|open[- ]top|sports\s*car|coastal)\b/.test(s)) return "cabrio";
   if (/\b(vito|minivan|8-?seat|family|group)\b/.test(s)) return "minivan";
   if (/\b(iveco|daily|sprinter|cargo\s*van|van|truck|moving|bulky|sofa|bed|wardrobe)\b/.test(s)) return "van";
-  if (/\b(audi|a8|sedan|quattro)\b/.test(s)) return "sedan";
+  if (/\b(bmw|m4|coupe)\b/.test(s)) return "coupe";
   return null;
 }
 
@@ -103,7 +103,7 @@ function guessVehicle(
   const fromConditions = matchVehicleText((trip.conditions ?? []).join(" "));
   if (fromConditions) return fromConditions;
 
-  return trip.kind ? "sedan" : null;
+  return trip.kind ? "coupe" : null;
 }
 
 /** Questions on the plan screen, so the offer step knows what the answers mean. */
@@ -273,14 +273,14 @@ export function TripApp() {
 
   const stageVehicle: VehicleId =
     screen === "confirm" || screen === "key"
-      ? (picked?.vehicle ?? "sedan")
+      ? (picked?.vehicle ?? "coupe")
       : screen === "manual"
         ? draft.vehicle
         : screen === "offer"
-        ? (offerVehicles[focus] ?? offerVehicles.find((v): v is VehicleId => !!v) ?? planVehicle ?? "sedan")
+        ? (offerVehicles[focus] ?? offerVehicles.find((v): v is VehicleId => !!v) ?? planVehicle ?? "coupe")
         : screen === "plan"
-          ? (planVehicle ?? "sedan")
-          : "sedan";
+          ? (planVehicle ?? "coupe")
+          : "coupe";
 
   const night = screen === "key";
 

@@ -31,7 +31,7 @@ const DEMO_UPCOMING: BookedTrip[] = [
     title: "Home for Christmas",
     when: "Wed 23 Dec to Sun 27 Dec",
     place: "Munich Hauptbahnhof",
-    vehicle: "sedan",
+    vehicle: "coupe",
     cover: "worry_free",
     extras: ["winter_tyres"],
     duration: { unit: "days", amount: 4 },

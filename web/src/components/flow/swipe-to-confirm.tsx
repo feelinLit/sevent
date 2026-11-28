@@ -2,22 +2,37 @@
 
 import { ArrowRight, Check } from "lucide-react";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+const KNOB = 56;
+const TRACK_PADDING = 8;
 
 /** Swipe the knob to the end to confirm. Keyboard: focus + Enter/Space. */
 export function SwipeToConfirm({ label, onConfirm }: { label: string; onConfirm: () => void }) {
   const track = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
   const [done, setDone] = useState(false);
-  const KNOB = 56;
-  const max = () => (track.current?.offsetWidth ?? 320) - KNOB - 8;
+  const [maxDrag, setMaxDrag] = useState(256);
+
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const update = () => {
+      setMaxDrag(Math.max(0, el.offsetWidth - KNOB - TRACK_PADDING));
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   const fill = useTransform(x, (v) => v + KNOB + 4);
   const labelOpacity = useTransform(x, [0, 120], [1, 0]);
 
   const confirm = () => {
     if (done) return;
     setDone(true);
-    animate(x, max(), { type: "spring", stiffness: 400, damping: 40 });
+    animate(x, maxDrag, { type: "spring", stiffness: 400, damping: 40 });
     navigator.vibrate?.(30);
     setTimeout(onConfirm, 380);
   };
@@ -25,7 +40,7 @@ export function SwipeToConfirm({ label, onConfirm }: { label: string; onConfirm:
   return (
     <div
       ref={track}
-      className="relative h-16 w-full overflow-hidden rounded-full bg-ink select-none"
+      className="relative h-16 w-full touch-pan-y overflow-hidden rounded-full bg-ink select-none"
       role="button"
       tabIndex={0}
       aria-label={label}
@@ -42,15 +57,22 @@ export function SwipeToConfirm({ label, onConfirm }: { label: string; onConfirm:
       </motion.span>
       <motion.div
         drag={done ? false : "x"}
-        dragConstraints={{ left: 0, right: max() }}
-        dragElastic={0.02}
+        dragConstraints={{ left: 0, right: maxDrag }}
+        dragElastic={0.05}
         dragMomentum={false}
+        whileDrag={{ scale: 1.04 }}
         style={{ x }}
-        onDragEnd={() => {
-          if (x.get() > max() * 0.82) confirm();
+        onDrag={() => {
+          if (maxDrag > 0 && x.get() >= maxDrag * 0.9) confirm();
+        }}
+        onDragEnd={(_, info) => {
+          if (done) return;
+          const pos = x.get();
+          const flicked = info.velocity.x > 250 && pos > maxDrag * 0.28;
+          if (pos > maxDrag * 0.55 || flicked) confirm();
           else animate(x, 0, { type: "spring", stiffness: 500, damping: 35 });
         }}
-        className="absolute top-1 left-1 flex size-14 cursor-grab items-center justify-center rounded-full bg-white text-ink active:cursor-grabbing"
+        className="absolute top-1 left-1 flex size-14 touch-none cursor-grab items-center justify-center rounded-full bg-white text-ink active:cursor-grabbing"
       >
         {done ? <Check className="size-6" /> : <ArrowRight className="size-6" />}
       </motion.div>

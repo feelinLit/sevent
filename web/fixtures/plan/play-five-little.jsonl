@@ -1,0 +1,7 @@
+{"op":"add","path":"/state/trip","value":{"summary":"A day out of Munich, by car, details still open","when":"Sat 28 Nov","kind":"city","durationUnit":"days","durationAmount":1,"distanceKm":70,"conditions":[],"from":"Munich","to":"Augsburg","startDate":"2026-11-28"}}
+{"op":"add","path":"/state/answers","value":{"load":"light","priceVsComfort":50}}
+{"op":"add","path":"/root","value":"main"}
+{"op":"add","path":"/elements/main","value":{"type":"PlanScreen","props":{"title":"Your day on the road","subtitle":"One day, around 70 km, cold but dry roads likely"},"children":["understood","load","tradeoff"]}}
+{"op":"add","path":"/elements/understood","value":{"type":"Understood","props":{"items":[{"label":"Today","value":"Sat 28 Nov","tone":"neutral"},{"label":"From","value":"Munich","tone":"neutral"},{"label":"Driving","value":"Just you","tone":"neutral"}]},"children":[]}}
+{"op":"add","path":"/elements/load","value":{"type":"ChoiceChips","props":{"question":"What are you taking with you?","options":[{"value":"light","label":"Just a bag","hint":"Fits any car"},{"value":"luggage","label":"Suitcases","hint":"Up to 2 big ones"},{"value":"gear","label":"Bikes or skis","hint":"Needs more room"}],"value":{"$bindState":"/answers/load"}},"children":[]}}
+{"op":"add","path":"/elements/tradeoff","value":{"type":"TradeoffSlider","props":{"question":"What matters more today?","minLabel":"Lower price","maxLabel":"More comfort","value":{"$bindState":"/answers/priceVsComfort"}},"children":[]}}
