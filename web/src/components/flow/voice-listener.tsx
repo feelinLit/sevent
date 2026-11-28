@@ -253,15 +253,20 @@ export function VoiceListener({ SR, onCancel, onDone }: { SR: RecCtor; onCancel:
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.25 }}
-      className="absolute inset-0 z-50 flex flex-col bg-sheet px-5 pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),24px)]"
+      transition={{ duration: 0.3 }}
+      className="absolute inset-0 z-50 flex flex-col bg-sheet/55 px-5 pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),24px)] backdrop-blur-xl backdrop-saturate-150"
     >
-      <div className="flex flex-1 flex-col items-center justify-center">
-        <button
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center">
+        <motion.button
           type="button"
           onClick={error ? restart : finish}
           aria-label={error ? "Try again" : "Use these words"}
-          className="relative flex size-56 items-center justify-center"
+          // the circle comes forward out of the page, and sinks back on close
+          initial={{ scale: 0.35, y: 160, opacity: 0 }}
+          animate={{ scale: 1, y: 0, opacity: 1 }}
+          exit={{ scale: 0.6, y: 80, opacity: 0, transition: { duration: 0.2 } }}
+          transition={{ type: "spring", stiffness: 260, damping: 22, mass: 0.9 }}
+          className="relative flex size-56 shrink-0 items-center justify-center"
         >
           {/* ripples that keep rolling out while listening */}
           {!error &&
@@ -288,39 +293,36 @@ export function VoiceListener({ SR, onCancel, onDone }: { SR: RecCtor; onCancel:
           >
             <Wave level={soft} still={!!error} />
           </motion.span>
-        </button>
+        </motion.button>
 
-        <div className="mt-6 text-center" aria-live="polite">
-          {error ? (
-            <p className="mx-auto max-w-[28ch] text-[16px] text-graphite">{error}</p>
+        {/* right under the circle: the words as they come in (settled in ink, the guess in progress in grey) */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          transition={{ delay: 0.12, duration: 0.3 }}
+          className="mt-2 flex w-full min-h-0 flex-col items-center text-center"
+          aria-live="polite"
+        >
+          {heard ? (
+            <div
+              ref={transcriptRef}
+              className={cn(
+                "max-h-40 w-full overflow-y-auto px-2 font-display text-[24px] leading-[1.2] font-semibold tracking-[-0.02em] [mask-image:linear-gradient(to_bottom,transparent,black_1.25rem)] pt-5 transition-opacity",
+                error && "opacity-50",
+              )}
+            >
+              <span className="text-ink">{final}</span>
+              <span className="text-graphite">{interim}</span>
+              {!error && <span aria-hidden className="ml-0.5 inline-block h-[0.95em] w-[2px] translate-y-[3px] animate-pulse bg-signal" />}
+            </div>
           ) : (
-            <>
-              <p className="font-display text-[24px] leading-tight font-semibold tracking-[-0.02em] text-ink">Listening</p>
-              <p className="mt-1.5 text-[15px] text-graphite">
-                {heard ? "Pause when you're done, or tap the tick." : "Say where and when, like you'd tell a friend."}
-              </p>
-            </>
+            !error && <p className="pt-5 font-display text-[24px] leading-tight font-semibold tracking-[-0.02em] text-ink">Listening</p>
           )}
-        </div>
-      </div>
-
-      {/* what's been heard so far, live: settled words in ink, the guess in progress in grey */}
-      <div
-        ref={transcriptRef}
-        className={cn(
-          "mb-4 max-h-36 min-h-[5.5rem] overflow-y-auto rounded-[22px] bg-white px-4 py-3.5 text-[17px] leading-snug ring-1 ring-hairline transition-opacity",
-          error && "opacity-50",
-        )}
-      >
-        {heard ? (
-          <p>
-            <span className="text-ink">{final}</span>
-            <span className="text-graphite">{interim}</span>
-            {!error && <span aria-hidden className="ml-0.5 inline-block h-[1.05em] w-[2px] translate-y-[3px] animate-pulse bg-signal" />}
+          <p className={cn("mx-auto mt-2 max-w-[30ch] text-[15px]", error ? "text-[16px] text-ink" : "text-graphite")}>
+            {error ?? (heard ? "Pause when you're done, or tap the tick." : "Say where and when, like you'd tell a friend.")}
           </p>
-        ) : (
-          <p className="text-graphite/70">Your words show up here as you speak.</p>
-        )}
+        </motion.div>
       </div>
 
       <div className="flex items-center justify-between">
