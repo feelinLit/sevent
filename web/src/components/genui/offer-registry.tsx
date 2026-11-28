@@ -1,0 +1,188 @@
+"use client";
+
+import { defineRegistry } from "@json-render/react";
+import { Check, ChevronDown, Minus } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { Children, useEffect, useRef, useState } from "react";
+import { useFlow, type PickedOption } from "@/components/flow/flow-context";
+import { offerCatalog } from "@/lib/catalog";
+import { COVERS, EXTRAS, VEHICLES, priceOption, type CoverId, type ExtraId, type VehicleId } from "@/lib/fleet";
+import { cn } from "@/lib/utils";
+
+export const euro = (n: number) =>
+  new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
+
+function SnapItem({ index, children }: { index: number; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { setFocus } = useFlow();
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && e.intersectionRatio >= 0.6 && setFocus(index), {
+      root: el.parentElement,
+      threshold: 0.6,
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [index, setFocus]);
+  return (
+    <div ref={ref} className="w-[86%] shrink-0 snap-center first:ml-5 last:mr-5">
+      {children}
+    </div>
+  );
+}
+
+export const { registry: offerRegistry } = defineRegistry(offerCatalog, {
+  components: {
+    OfferDeck: ({ props, children, loading }) => {
+      const { focus } = useFlow();
+      const count = Children.count(children);
+      const placeholders = loading ? Math.max(0, 3 - count) : 0;
+      return (
+        <div className="flex flex-col gap-4">
+          <h2 className="px-5 font-display text-[26px] leading-[1.04] font-semibold tracking-[-0.03em]">{props.headline}</h2>
+          <div className="-mb-2 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {Children.map(children, (c, i) => (
+              <SnapItem index={i}>{c}</SnapItem>
+            ))}
+            {Array.from({ length: placeholders }).map((_, i) => (
+              <div key={`ph-${i}`} className="w-[86%] shrink-0 snap-center first:ml-5 last:mr-5">
+                <div className="h-[440px] animate-pulse rounded-[22px] bg-white/70 ring-1 ring-hairline" />
+              </div>
+            ))}
+          </div>
+          {count > 1 && (
+            <div className="flex justify-center gap-1.5" aria-hidden>
+              {Array.from({ length: count }).map((_, i) => (
+                <span key={i} className={cn("h-1.5 rounded-full transition-all", i === focus ? "w-5 bg-ink" : "w-1.5 bg-ink/20")} />
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    },
+
+    OptionCard: ({ props }) => {
+      const { duration, pick } = useFlow();
+      const [open, setOpen] = useState(false);
+      const v = VEHICLES[props.vehicle as VehicleId];
+      const c = COVERS[props.cover as CoverId];
+      const extras = (props.extras ?? []).filter((e): e is ExtraId => !!EXTRAS[e as ExtraId]);
+      if (!v) return <div aria-hidden className="h-[440px] animate-pulse rounded-[22px] bg-white/70 ring-1 ring-hairline" />;
+      const price = c ? priceOption(v.id, c.id, extras, duration) : null;
+      const risks = (props.risks ?? []).filter((r) => r?.risk).slice(0, 3);
+      const best = /best/i.test(props.tag ?? "");
+
+      return (
+        <motion.article
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
+          className="flex h-full flex-col rounded-[22px] bg-white p-5 ring-1 ring-hairline"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <span className={cn("text-[13px] font-medium", best ? "text-signal-ink" : "text-graphite")}>{props.tag}</span>
+            <span className="text-[13px] text-graphite">{v.type}</span>
+          </div>
+          <h3 className="mt-1.5 font-display text-[24px] leading-tight font-semibold tracking-[-0.02em]">
+            {v.name} <span className="font-sans text-[15px] font-normal tracking-normal text-graphite">or similar</span>
+          </h3>
+          {props.why && <p className="mt-1.5 text-[14px] leading-snug text-ink/75">{props.why}</p>}
+          <div className="mt-4">
+            {price ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setOpen((o) => !o)}
+                  aria-expanded={open}
+                  className="flex w-full items-end justify-between text-left"
+                >
+                  <span>
+                    <span className="block font-display text-[34px] leading-none font-semibold tracking-[-0.03em] tnum">{euro(price.total)}</span>
+                    <span className="mt-1 block text-[13px] text-graphite">all-in for {duration.amount} {duration.unit === "hours" ? "hours" : duration.amount === 1 ? "day" : "days"}</span>
+                  </span>
+                  <span className="flex items-center gap-1 text-[13px] text-graphite">
+                    What&apos;s in it <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} />
+                  </span>
+                </button>
+                <AnimatePresence initial={false}>
+                  {open && (
+                    <motion.ul
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      className="overflow-hidden"
+                    >
+                      {price.lines.map((l) => (
+                        <li key={l.label} className="flex justify-between border-t border-hairline/70 py-2 text-[14px] first:mt-3">
+                          <span className="text-ink/80">{l.label}</span>
+                          <span className="tnum">{euro(l.amount)}</span>
+                        </li>
+                      ))}
+                    </motion.ul>
+                  )}
+                </AnimatePresence>
+              </>
+            ) : (
+              <div className="h-12 w-32 animate-pulse rounded-lg bg-sheet" />
+            )}
+          </div>
+
+          {c && (
+            <section className="mt-4 rounded-2xl bg-sheet p-3" aria-label="Cover">
+              <p className="text-[14px]">
+                <span className="font-medium">{c.name} cover</span>{" "}
+                <span className="text-graphite">{c.excess === 0 ? "· you pay €0 if anything happens" : `· you pay max ${euro(c.excess)}`}</span>
+              </p>
+              <ul className="mt-2 space-y-1.5">
+                {risks.map((r, i) => (
+                  <li key={i} className="flex items-start gap-2 text-[13.5px] leading-snug">
+                    {r.covered ? (
+                      <Check className="mt-0.5 size-4 shrink-0 text-ink" aria-label="covered" />
+                    ) : (
+                      <Minus className="mt-0.5 size-4 shrink-0 text-signal-ink" aria-label="not covered" />
+                    )}
+                    <span className={r.covered ? "" : "text-graphite"}>
+                      {r.risk}
+                      {!r.covered && <span className="text-signal-ink"> · you&apos;d pay</span>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {extras.length > 0 && (
+            <ul className="mt-3 flex flex-wrap gap-1.5">
+              {extras.map((e) => (
+                <li key={e} className="rounded-full bg-sheet px-3 py-1.5 text-[13px]">
+                  {EXTRAS[e].name}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="mt-auto pt-4">
+            <button
+              type="button"
+              disabled={!price}
+              onClick={() =>
+                pick({
+                  tag: props.tag,
+                  vehicle: v.id,
+                  cover: c!.id,
+                  extras,
+                  why: props.why,
+                  risks,
+                } satisfies PickedOption)
+              }
+              className="h-13 w-full rounded-full bg-ink text-[16px] font-medium text-white transition-transform active:scale-[0.98] disabled:opacity-40"
+            >
+              Take this one
+            </button>
+          </div>
+        </motion.article>
+      );
+    },
+  },
+});

@@ -1,0 +1,9 @@
+# secrets — never commit
+.env
+.env.*
+!.env.example
+# raw blender sources (large, licensed separately)
+*.zip
+*.blend
+.DS_Store
+node_modules/

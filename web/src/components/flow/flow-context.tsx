@@ -1,0 +1,30 @@
+"use client";
+
+import { createContext, useContext } from "react";
+import type { CoverId, Duration, ExtraId, VehicleId } from "@/lib/fleet";
+
+export interface PickedOption {
+  tag: string;
+  vehicle: VehicleId;
+  cover: CoverId;
+  extras: ExtraId[];
+  why: string;
+  risks: { risk: string; covered: boolean }[];
+}
+
+export interface FlowCtx {
+  duration: Duration;
+  /** Lena taps an "understood" chip to correct it */
+  correct: (label: string, value: string) => void;
+  pick: (option: PickedOption) => void;
+  focus: number;
+  setFocus: (i: number) => void;
+}
+
+export const FlowContext = createContext<FlowCtx | null>(null);
+
+export function useFlow() {
+  const ctx = useContext(FlowContext);
+  if (!ctx) throw new Error("useFlow outside FlowContext");
+  return ctx;
+}

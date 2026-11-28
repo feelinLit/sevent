@@ -1,0 +1,61 @@
+{
+  "version": 2,
+  "skills": {
+    "ai-sdk": {
+      "source": "vercel/ai",
+      "commit": "71aa4dd03a840c9a98bc7426402a96fb9fe147c2",
+      "sourceType": "github",
+      "skillPath": "skills/ai-sdk/SKILL.md",
+      "computedHash": "59cd2dc82c5458f2819992fc3d27204ed16edfc9170870c6f8f04c44bac17772"
+    },
+    "chat": {
+      "source": "vercel-labs/json-render",
+      "commit": "372ae4f487d02bd2f591e94a84527de40f3938df",
+      "sourceType": "github",
+      "skillPath": "skills/chat/SKILL.md",
+      "computedHash": "0829c03dd39753de2941cdb345dae56b4a82c5f22ec9b3e8190efceff050c1a3"
+    },
+    "core": {
+      "source": "vercel-labs/json-render",
+      "commit": "372ae4f487d02bd2f591e94a84527de40f3938df",
+      "sourceType": "github",
+      "skillPath": "skills/core/SKILL.md",
+      "computedHash": "97e900cabdf4cfe1ec249433bcb6c49a1d6afacf4b0b0a02d57ed195f44188b2"
+    },
+    "json-render-shadcn": {
+      "source": "vercel-labs/json-render",
+      "commit": "372ae4f487d02bd2f591e94a84527de40f3938df",
+      "sourceType": "github",
+      "skillPath": "skills/json-render-shadcn/SKILL.md",
+      "computedHash": "d10903dcfdb5f8abe8ab56689e2c7217b0c89631eb8cfd7317c33424d75a5136"
+    },
+    "next": {
+      "source": "vercel-labs/json-render",
+      "commit": "372ae4f487d02bd2f591e94a84527de40f3938df",
+      "sourceType": "github",
+      "skillPath": "skills/next/SKILL.md",
+      "computedHash": "0c16be8ff7530ec8468adfc3fb1a49fbccd8b8c6de4bc079f5c2d46d1ef08bab"
+    },
+    "react": {
+      "source": "vercel-labs/json-render",
+      "commit": "372ae4f487d02bd2f591e94a84527de40f3938df",
+      "sourceType": "github",
+      "skillPath": "skills/react/SKILL.md",
+      "computedHash": "dd12accbbb691798bde8ed722603033677cd2dcf5d5479aa01d5750b13daf384"
+    },
+    "react-three-fiber": {
+      "source": "vercel-labs/json-render",
+      "commit": "372ae4f487d02bd2f591e94a84527de40f3938df",
+      "sourceType": "github",
+      "skillPath": "skills/react-three-fiber/SKILL.md",
+      "computedHash": "3cfdae1ac1e20aae5527938e8b56bad1fc6b39198e19d095d090afcaebebb469"
+    },
+    "ui-ux-pro-max": {
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "commit": "11ca2b3bdd555649f278ee348c32a9302b24dcf1",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "computedHash": "e960cc1c18fed7c3a88e4c2129157e35939e5e039b44b1e8d6b333fafa7653bb"
+    }
+  }
+}

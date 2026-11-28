@@ -1,0 +1,7 @@
+{"op":"add","path":"/state/trip","value":{"summary":"Moving across Munich with a van","when":"Sat 5 Dec, 9:00–15:00","kind":"moving","durationUnit":"hours","durationAmount":6,"distanceKm":15,"conditions":["bulky load","cold weather"]}}
+{"op":"add","path":"/state/answers","value":{"biggestItem":"sofa","blanketsStraps":true}}
+{"op":"add","path":"/root","value":"plan"}
+{"op":"add","path":"/elements/plan","value":{"type":"PlanScreen","props":{"title":"Moving day","subtitle":"About six hours around Munich on Saturday, with a bulky load"},"children":["understood","biggest","blankets"]}}
+{"op":"add","path":"/elements/understood","value":{"type":"Understood","props":{"items":[{"label":"Move","value":"Across Munich","tone":"neutral"},{"label":"When","value":"Sat 5 Dec","tone":"neutral"},{"label":"Time","value":"About 6 hours","tone":"neutral"},{"label":"Load","value":"Bulky items","tone":"heads_up"}]},"children":[]}}
+{"op":"add","path":"/elements/biggest","value":{"type":"ChoiceChips","props":{"question":"What's the biggest thing you're moving?","options":[{"value":"sofa","label":"A sofa","hint":"3-seater or similar"},{"value":"bed","label":"A bed or wardrobe"},{"value":"boxes","label":"Boxes and small furniture"}],"value":{"$bindState":"/answers/biggestItem"}},"children":[]}}
+{"op":"add","path":"/elements/blankets","value":{"type":"YesNo","props":{"question":"Want moving blankets and straps?","hint":"Keeps your furniture from getting scratched","value":{"$bindState":"/answers/blanketsStraps"}},"children":[]}}
