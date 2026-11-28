@@ -1,12 +1,13 @@
 "use client";
 
-import { Car, Search, User } from "lucide-react";
+import { CalendarDays, Car, Search, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
   { href: "/", label: "Rent", icon: Car, match: (p: string) => p === "/" },
+  { href: "/trips", label: "Trips", icon: CalendarDays, match: (p: string) => p.startsWith("/trips") },
   { href: "/search", label: "Search", icon: Search, match: (p: string) => p.startsWith("/search") },
   { href: "/profile", label: "Profile", icon: User, match: (p: string) => p.startsWith("/profile") },
 ] as const;
@@ -19,7 +20,7 @@ export function BottomNav() {
       aria-label="Primary"
       className="z-30 shrink-0 border-t border-hairline bg-sheet/95 px-4 pt-2 pb-[max(env(safe-area-inset-bottom),12px)] backdrop-blur-md"
     >
-      <ul className="grid grid-cols-3 gap-1">
+      <ul className="grid grid-cols-4 gap-1">
         {NAV_ITEMS.map((item) => {
           const active = item.match(pathname);
           const Icon = item.icon;

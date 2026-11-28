@@ -7,14 +7,16 @@ import { DefaultChatTransport, type UIMessage } from "ai";
 import { ArrowLeft, ArrowUp, Check, KeyRound, ListChecks, Mic, ShieldCheck, Wallet } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlowContext, type FlowCtx, type PickedOption } from "@/components/flow/flow-context";
-import { EMPTY_DRAFT, ManualFlow, finishDraft, newDraft, type ManualDraft } from "@/components/flow/manual-flow";
+import { EMPTY_DRAFT, ManualFlow, bookingMeta, finishDraft, newDraft, type ManualDraft } from "@/components/flow/manual-flow";
 import { SwipeToConfirm } from "@/components/flow/swipe-to-confirm";
 import { euro, offerRegistry } from "@/components/genui/offer-registry";
 import { planRegistry } from "@/components/genui/plan-registry";
 import { BottomNav } from "@/components/nav/bottom-nav";
 import { COVERS, EXTRAS, VEHICLES, priceOption, type Duration, type VehicleId } from "@/lib/fleet";
+import { saveBooking } from "@/lib/trips";
 import { cn } from "@/lib/utils";
 
 const CarStage = dynamic(() => import("@/components/stage/car-stage"), { ssr: false });
@@ -283,7 +285,24 @@ export function TripApp() {
 
           {screen === "confirm" && picked && (
             <Sheet key="confirm" top="31%">
-              <Confirm picked={picked} trip={trip} duration={duration} onConfirm={() => setScreen("key")} />
+              <Confirm
+                picked={picked}
+                trip={trip}
+                duration={duration}
+                onConfirm={() => {
+                  saveBooking({
+                    ...(mode === "manual"
+                      ? bookingMeta(draft)
+                      : { title: trip?.summary || sentence, when: trip?.when || "Dates to confirm", place: "Munich Hauptbahnhof" }),
+                    vehicle: picked.vehicle,
+                    cover: picked.cover,
+                    extras: picked.extras,
+                    duration,
+                    total: priceOption(picked.vehicle, picked.cover, picked.extras, duration).total,
+                  });
+                  setScreen("key");
+                }}
+              />
             </Sheet>
           )}
 
@@ -643,9 +662,14 @@ function DigitalKey({
         </div>
       </div>
 
-      <button type="button" onClick={onRestart} className="absolute right-5 bottom-[max(env(safe-area-inset-bottom),20px)] text-[14px] text-white/50 underline-offset-4 hover:underline">
-        Plan another trip
-      </button>
+      <div className="absolute inset-x-5 bottom-[max(env(safe-area-inset-bottom),20px)] flex justify-between text-[14px] text-white/50">
+        <Link href="/trips" className="underline-offset-4 hover:underline">
+          See it in trips
+        </Link>
+        <button type="button" onClick={onRestart} className="underline-offset-4 hover:underline">
+          Plan another trip
+        </button>
+      </div>
     </motion.section>
   );
 }
