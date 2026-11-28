@@ -16,6 +16,9 @@ export function jsonRenderResponse(deltas: AsyncGenerator<string>) {
         controller.error(err);
       }
     },
+    cancel() {
+      void deltas.return(undefined);
+    },
   });
 
   const stream = createUIMessageStream({
@@ -30,12 +33,12 @@ export function jsonRenderResponse(deltas: AsyncGenerator<string>) {
   return createUIMessageStreamResponse({ stream });
 }
 
-export function lastUserText(messages: UIMessage[]) {
-  const last = [...messages].reverse().find((m) => m.role === "user");
-  return (
-    last?.parts
-      .map((p) => (p.type === "text" ? p.text : ""))
-      .join(" ")
-      .trim() ?? ""
-  );
+export function lastUserText(messages: UIMessage[] | undefined) {
+  if (!Array.isArray(messages)) return "";
+  const last = [...messages].reverse().find((m) => m?.role === "user");
+  if (!Array.isArray(last?.parts)) return "";
+  return last.parts
+    .map((p) => (p.type === "text" ? p.text : ""))
+    .join(" ")
+    .trim();
 }

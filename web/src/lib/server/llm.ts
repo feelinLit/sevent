@@ -22,9 +22,10 @@ export async function* generate(opts: {
   key: string; // the trip sentence, used to name / find fixtures
   instructions: string;
   prompt: string;
+  signal?: AbortSignal;
 }): AsyncGenerator<string> {
   if (REPLAY === "1") {
-    yield* replay(opts.stage, opts.key);
+    yield* replay(opts.stage, opts.key, opts.signal);
     return;
   }
 
@@ -32,6 +33,9 @@ export async function* generate(opts: {
   let started = false;
   // A hung proxy must not leave Lena staring at "Reading your trip": abort if nothing arrives.
   const abort = new AbortController();
+  const onExternalAbort = () => abort.abort(opts.signal?.reason);
+  if (opts.signal?.aborted) abort.abort(opts.signal.reason);
+  else opts.signal?.addEventListener("abort", onExternalAbort, { once: true });
   const firstChunk = setTimeout(() => abort.abort(new Error("first chunk timeout")), 12_000);
   try {
     const result = streamText({
@@ -50,12 +54,15 @@ export async function* generate(opts: {
       yield delta;
     }
   } catch (err) {
-    console.error(`[llm:${opts.stage}]`, (err as Error).message);
+    if (opts.signal?.aborted) return;
+    console.error(`[llm:${opts.stage}]`, err instanceof Error ? err.message : String(err));
     if (started || REPLAY !== "auto") throw err;
   } finally {
     clearTimeout(firstChunk);
+    opts.signal?.removeEventListener("abort", onExternalAbort);
   }
 
+  if (opts.signal?.aborted) return;
   if (started && full.trim()) {
     void record(opts.stage, opts.key, full);
     return;
@@ -63,7 +70,7 @@ export async function* generate(opts: {
   // Failed before anything streamed (expired key, proxy down, empty stream).
   if (REPLAY === "auto") {
     console.warn(`[llm:${opts.stage}] no output from LLM, replaying fixture`);
-    yield* replay(opts.stage, opts.key);
+    yield* replay(opts.stage, opts.key, opts.signal);
     return;
   }
   throw new Error("The LLM returned nothing.");
@@ -72,11 +79,13 @@ export async function* generate(opts: {
 /* ------------------------------ fixtures ------------------------------ */
 
 function slug(s: string) {
-  return s
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 60);
+  return (
+    s
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 60) || "trip"
+  );
 }
 
 /** New trips are recorded once; existing fixtures are frozen unless RECORD_FIXTURES=1. */
@@ -116,14 +125,16 @@ async function findFixture(stage: Stage, key: string) {
   return path.join(dir, files[0]);
 }
 
-async function* replay(stage: Stage, key: string): AsyncGenerator<string> {
+async function* replay(stage: Stage, key: string, signal?: AbortSignal): AsyncGenerator<string> {
   const file = await findFixture(stage, key);
   if (!file) throw new Error(`No ${stage} fixture recorded yet and the LLM is unavailable.`);
   const text = await readFile(file, "utf8");
   await sleep(700);
+  if (signal?.aborted) return;
   // Stream line by line in small slices so the UI paints progressively, like the real thing.
   for (const line of text.split("\n")) {
     for (let i = 0; i < line.length; i += 48) {
+      if (signal?.aborted) return;
       yield line.slice(i, i + 48);
       await sleep(18);
     }

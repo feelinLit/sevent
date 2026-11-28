@@ -14,17 +14,33 @@ interface Body {
 }
 
 export async function POST(req: Request) {
-  const { messages, sentence, trip, answers, questions }: Body = await req.json();
+  let body: Partial<Body>;
+  try {
+    body = await req.json();
+  } catch {
+    return Response.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+  const sentence = typeof body?.sentence === "string" ? body.sentence.trim().slice(0, 300) : "";
+  if (!sentence) {
+    return Response.json({ error: "Missing trip sentence" }, { status: 400 });
+  }
+  const messages = Array.isArray(body.messages) ? body.messages : [];
   const prompt = [
-    `Lena said: "${String(sentence).slice(0, 300)}"`,
-    `Trip facts: ${JSON.stringify(trip)}`,
-    `She answered: ${JSON.stringify(answers)}`,
-    `Questions she was asked: ${JSON.stringify(questions)}`,
+    `Lena said: "${sentence}"`,
+    `Trip facts: ${JSON.stringify(body.trip ?? {})}`,
+    `She answered: ${JSON.stringify(body.answers ?? {})}`,
+    `Questions she was asked: ${JSON.stringify(body.questions ?? [])}`,
     lastUserText(messages) && `Extra note from Lena: ${lastUserText(messages)}`,
   ]
     .filter(Boolean)
     .join("\n");
   return jsonRenderResponse(
-    generate({ stage: "offer", key: String(sentence), instructions: offerSystemPrompt(), prompt }),
+    generate({
+      stage: "offer",
+      key: sentence,
+      instructions: offerSystemPrompt(),
+      prompt,
+      signal: req.signal,
+    }),
   );
 }
