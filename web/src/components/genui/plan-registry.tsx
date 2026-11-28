@@ -48,7 +48,7 @@ export const { registry: planRegistry } = defineRegistry(planCatalog, {
                   onClick={() => correct(item.label, item.value)}
                   className={cn(
                     "flex h-full min-h-14 w-full flex-col justify-center rounded-2xl px-3.5 py-2.5 text-left transition-colors active:scale-[0.98]",
-                    item.tone === "heads_up" ? "bg-signal/10 ring-1 ring-signal/30" : "bg-white/80 ring-1 ring-hairline hover:bg-white",
+                    item.tone === "heads_up" ? "bg-signal/10 ring-1 ring-signal/30" : "bg-raised/80 ring-1 ring-hairline hover:bg-raised",
                   )}
                 >
                   <span className="flex items-center gap-1.5 text-[12px] text-graphite first-letter:uppercase">
@@ -84,7 +84,7 @@ export const { registry: planRegistry } = defineRegistry(planCatalog, {
                   onClick={() => setValue(o.value)}
                   className={cn(
                     "min-h-11 rounded-full px-4 text-[15px] transition-all active:scale-[0.97]",
-                    on ? "bg-ink text-white" : "bg-white/70 text-ink ring-1 ring-hairline hover:bg-white",
+                    on ? "bg-ink text-on-ink" : "bg-raised/70 text-ink ring-1 ring-hairline hover:bg-raised",
                   )}
                 >
                   {o.label}
@@ -117,7 +117,7 @@ export const { registry: planRegistry } = defineRegistry(planCatalog, {
     YesNo: ({ props, bindings }) => {
       const [value, setValue] = useBoundProp<boolean>(props.value as boolean, bindings?.value);
       return (
-        <motion.label {...enter} className="flex min-h-14 cursor-pointer items-center justify-between gap-4 rounded-2xl bg-white/70 px-4 py-3 ring-1 ring-hairline">
+        <motion.label {...enter} className="flex min-h-14 cursor-pointer items-center justify-between gap-4 rounded-2xl bg-raised/70 px-4 py-3 ring-1 ring-hairline">
           <span>
             <span className="block text-[15px] font-medium">{props.question}</span>
             {props.hint && <span className="block text-[13px] text-graphite">{props.hint}</span>}
@@ -136,7 +136,7 @@ export const { registry: planRegistry } = defineRegistry(planCatalog, {
           </li>
         ));
       return (
-        <motion.div {...enter} className="rounded-2xl bg-white/70 p-4 ring-1 ring-hairline">
+        <motion.div {...enter} className="rounded-2xl bg-raised/70 p-4 ring-1 ring-hairline">
           <p className="text-[15px] font-medium">
             Your {props.item} <span className="font-normal text-graphite">{props.size}</span>
           </p>

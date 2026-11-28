@@ -40,7 +40,7 @@ export function TripsView() {
               onClick={() => setTab(id)}
               className={cn(
                 "h-10 rounded-full text-[15px] font-medium transition-colors",
-                tab === id ? "bg-white text-ink shadow-[0_0_0_1px_var(--hairline)]" : "text-graphite",
+                tab === id ? "bg-raised text-ink shadow-[0_0_0_1px_var(--hairline)]" : "text-graphite",
               )}
             >
               {label}
@@ -50,7 +50,7 @@ export function TripsView() {
         </div>
       </header>
 
-      <section className="mt-5 flex-1 rounded-t-[28px] bg-sheet px-5 pt-5 pb-8 shadow-[0_-1px_0_rgba(0,0,0,0.06)]">
+      <section className="mt-5 flex-1 rounded-t-[28px] bg-sheet px-5 pt-5 pb-8 shadow-[0_-1px_0_rgba(255,255,255,0.06)]">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={tab}
@@ -101,7 +101,7 @@ function UpcomingCard({ trip, next }: { trip: BookedTrip; next: boolean }) {
   const price = priceOption(trip.vehicle, trip.cover, trip.extras, trip.duration);
 
   return (
-    <article className={cn("rounded-[22px] bg-white p-5 ring-1 ring-hairline", trip.cancelled && "opacity-60")}>
+    <article className={cn("rounded-[22px] bg-raised p-5 ring-1 ring-hairline", trip.cancelled && "opacity-60")}>
       <div className="flex items-center justify-between gap-3">
         <span className={cn("text-[13px] font-medium", trip.cancelled ? "text-graphite" : next ? "text-signal-ink" : "text-graphite")}>
           {trip.cancelled ? "Cancelled" : next ? "Your next trip" : "Upcoming"}
@@ -163,7 +163,7 @@ function UpcomingCard({ trip, next }: { trip: BookedTrip; next: boolean }) {
                 <div className="mt-4 rounded-2xl bg-sheet p-3.5">
                   <p className="text-[14px]">Free cancellation until pickup. You pay €0.</p>
                   <div className="mt-3 flex gap-2">
-                    <button type="button" onClick={() => setConfirming(false)} className="h-11 flex-1 rounded-full bg-white text-[14px] font-medium ring-1 ring-hairline">
+                    <button type="button" onClick={() => setConfirming(false)} className="h-11 flex-1 rounded-full bg-raised text-[14px] font-medium ring-1 ring-hairline">
                       Keep it
                     </button>
                     <button
@@ -173,7 +173,7 @@ function UpcomingCard({ trip, next }: { trip: BookedTrip; next: boolean }) {
                         setConfirming(false);
                         setOpen(false);
                       }}
-                      className="h-11 flex-1 rounded-full bg-destructive text-[14px] font-medium text-white"
+                      className="h-11 flex-1 rounded-full bg-destructive text-[14px] font-medium text-on-signal"
                     >
                       Cancel booking
                     </button>
@@ -198,7 +198,7 @@ type Rental = NonNullable<ReturnType<typeof getUserByUsername>>["rentals"][numbe
 function Past({ rentals }: { rentals: Rental[] }) {
   if (!rentals.length) return <Empty title="No trips yet" text="Trips you've finished show up here." />;
   return (
-    <ul className="divide-y divide-hairline overflow-hidden rounded-[22px] bg-white ring-1 ring-hairline">
+    <ul className="divide-y divide-hairline overflow-hidden rounded-[22px] bg-raised ring-1 ring-hairline">
       {rentals.map((r) => {
         const v = VEHICLES[r.vehicleId];
         const city = CITIES_BY_ID[r.cityId];
@@ -229,7 +229,7 @@ function Empty({ title, text }: { title: string; text: string }) {
     <div className="px-1 pt-6">
       <p className="font-display text-[24px] font-semibold tracking-[-0.02em]">{title}</p>
       <p className="mt-1.5 text-[15px] text-graphite">{text}</p>
-      <Link href="/" className="mt-5 inline-flex h-12 items-center rounded-full bg-ink px-6 text-[15px] font-medium text-white">
+      <Link href="/" className="mt-5 inline-flex h-12 items-center rounded-full bg-ink px-6 text-[15px] font-medium text-on-ink">
         Plan a trip
       </Link>
     </div>

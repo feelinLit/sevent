@@ -288,7 +288,7 @@ export function VoiceListener({ SR, onCancel, onDone }: { SR: RecCtor; onCancel:
             style={{ scale: pulse }}
             className={cn(
               "absolute inset-10 overflow-hidden rounded-full transition-colors duration-300",
-              error ? "bg-graphite" : "bg-ink shadow-[0_18px_50px_-18px_rgba(23,21,15,0.6)]",
+              error ? "bg-raised/50 ring-1 ring-hairline" : "bg-raised ring-1 ring-hairline shadow-[0_18px_50px_-18px_rgba(0,0,0,0.8)]",
             )}
           >
             <Wave level={soft} still={!!error} />
@@ -326,7 +326,7 @@ export function VoiceListener({ SR, onCancel, onDone }: { SR: RecCtor; onCancel:
       </div>
 
       <div className="flex items-center justify-between">
-        <button type="button" onClick={cancel} aria-label="Cancel" className="flex size-14 items-center justify-center rounded-full bg-white text-ink ring-1 ring-hairline active:scale-95">
+        <button type="button" onClick={cancel} aria-label="Cancel" className="flex size-14 items-center justify-center rounded-full bg-raised text-ink ring-1 ring-hairline active:scale-95">
           <X className="size-6" />
         </button>
         <button
@@ -334,7 +334,7 @@ export function VoiceListener({ SR, onCancel, onDone }: { SR: RecCtor; onCancel:
           onClick={finish}
           disabled={!heard}
           aria-label="Use these words"
-          className="flex size-14 items-center justify-center rounded-full bg-ink text-white transition-opacity active:scale-95 disabled:opacity-30"
+          className="flex size-14 items-center justify-center rounded-full bg-ink text-on-ink transition-opacity active:scale-95 disabled:opacity-30"
         >
           <Check className="size-6" />
         </button>

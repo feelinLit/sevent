@@ -23,7 +23,7 @@ async function UserProfileContent({ params }: { params: Promise<{ username: stri
         </p>
         <Link
           href="/search"
-          className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-ink px-6 text-[15px] font-medium text-white"
+          className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-ink px-6 text-[15px] font-medium text-on-ink"
         >
           Back to search
         </Link>

@@ -50,7 +50,7 @@ export function UserSearch() {
         </div>
       </header>
 
-      <section className="flex-1 rounded-t-[28px] bg-sheet px-4 pt-4 pb-6 shadow-[0_-1px_0_rgba(0,0,0,0.06)]">
+      <section className="flex-1 rounded-t-[28px] bg-sheet px-4 pt-4 pb-6 shadow-[0_-1px_0_rgba(255,255,255,0.06)]">
         {results.length > 0 ? (
           <ul className="divide-y divide-hairline/70">
             {results.map((user) => {
@@ -62,7 +62,7 @@ export function UserSearch() {
                     className="flex items-center justify-between gap-3 rounded-2xl px-2 py-3 transition-colors hover:bg-studio/60 active:bg-studio"
                   >
                     <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-ink font-display text-[15px] font-semibold text-white">
+                      <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-ink font-display text-[15px] font-semibold text-on-ink">
                         {user.initials}
                       </div>
                       <div className="min-w-0">

@@ -52,7 +52,7 @@ export function SwipeToConfirm({ label, onConfirm }: { label: string; onConfirm:
       }}
     >
       <motion.div className="absolute inset-y-1 left-1 rounded-full bg-signal" style={{ width: fill }} />
-      <motion.span style={{ opacity: labelOpacity }} className="pointer-events-none absolute inset-0 flex items-center justify-center pl-12 text-[16px] font-medium text-white">
+      <motion.span style={{ opacity: labelOpacity }} className="pointer-events-none absolute inset-0 flex items-center justify-center pl-12 text-[16px] font-medium text-on-ink">
         {label}
       </motion.span>
       <motion.div
@@ -72,7 +72,7 @@ export function SwipeToConfirm({ label, onConfirm }: { label: string; onConfirm:
           if (pos > maxDrag * 0.55 || flicked) confirm();
           else animate(x, 0, { type: "spring", stiffness: 500, damping: 35 });
         }}
-        className="absolute top-1 left-1 flex size-14 touch-none cursor-grab items-center justify-center rounded-full bg-white text-ink active:cursor-grabbing"
+        className="absolute top-1 left-1 flex size-14 touch-none cursor-grab items-center justify-center rounded-full bg-raised text-ink active:cursor-grabbing"
       >
         {done ? <Check className="size-6" /> : <ArrowRight className="size-6" />}
       </motion.div>

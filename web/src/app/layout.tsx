@@ -23,13 +23,13 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#e6e6e2",
+  themeColor: "#0e0b0a",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${bricolage.variable} ${instrument.variable} h-full antialiased`}>
-      <body className="min-h-full bg-[#d4d4cf] font-sans text-ink">{children}</body>
+      <body className="min-h-full bg-night font-sans text-ink">{children}</body>
     </html>
   );
 }

@@ -16,7 +16,7 @@ import {
 } from "@/lib/mock-users";
 import { cn } from "@/lib/utils";
 
-const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
+const STYLE_URL = "https://tiles.openfreemap.org/styles/dark";
 const INITIAL_CENTER: [number, number] = [12, 20];
 const INITIAL_ZOOM = 0.25;
 
@@ -153,7 +153,7 @@ export function CityVisitMap({ user }: { user: MockUser }) {
         source: "cities-limits",
         minzoom: 6,
         paint: {
-          "fill-color": ["case", [">", ["get", "tier"], 0], "#ff5f00", "#8b9298"],
+          "fill-color": ["case", [">", ["get", "tier"], 0], "#ff5f00", "#5c534d"],
           "fill-opacity": ["match", ["get", "tier"], 0, 0.08, 1, 0.14, 2, 0.24, 3, 0.36, 0.1],
         },
       });
@@ -167,10 +167,10 @@ export function CityVisitMap({ user }: { user: MockUser }) {
           "line-color": [
             "case",
             ["==", ["get", "selected"], 1],
-            "#17150f",
+            "#f4efea",
             [">", ["get", "tier"], 0],
             "#ff5f00",
-            "#6b6860",
+            "#8a7f78",
           ],
           "line-width": ["case", ["==", ["get", "selected"], 1], 2.2, 1.4],
           "line-dasharray": [2, 1.5],
@@ -183,7 +183,7 @@ export function CityVisitMap({ user }: { user: MockUser }) {
         type: "circle",
         source: "cities-points",
         paint: {
-          "circle-color": ["case", [">", ["get", "tier"], 0], "#ff5f00", "#7e858b"],
+          "circle-color": ["case", [">", ["get", "tier"], 0], "#ff5f00", "#6e655f"],
           "circle-radius": [
             "case",
             ["==", ["get", "selected"], 1],
@@ -192,7 +192,7 @@ export function CityVisitMap({ user }: { user: MockUser }) {
             4.5,
             3,
           ],
-          "circle-stroke-color": ["case", ["==", ["get", "selected"], 1], "#17150f", "#ffffff"],
+          "circle-stroke-color": ["case", ["==", ["get", "selected"], 1], "#f4efea", "#0e0b0a"],
           "circle-stroke-width": ["case", ["==", ["get", "selected"], 1], 2.2, 1.4],
         },
       });
@@ -290,7 +290,7 @@ export function CityVisitMap({ user }: { user: MockUser }) {
 
         <div className="flex items-center gap-1.5 text-[11px] text-graphite tnum" aria-label="Visit frequency legend">
           <span>0</span>
-          <span className="size-3 rounded-[4px] border border-hairline bg-[#dfe4e7]" title="0 trips" />
+          <span className="size-3 rounded-[4px] border border-hairline bg-[#5c534d]" title="0 trips" />
           <span
             className="size-3 rounded-[4px] border border-signal/30"
             style={{ background: "radial-gradient(circle, rgba(255,95,0,0.34) 0%, rgba(255,95,0,0.08) 100%)" }}
@@ -311,7 +311,7 @@ export function CityVisitMap({ user }: { user: MockUser }) {
       </div>
 
       {/* MapLibre GL World Map */}
-      <div className="relative overflow-hidden rounded-[20px] border border-hairline bg-[#f2f3f0]">
+      <div className="relative overflow-hidden rounded-[20px] border border-hairline bg-[#121212]">
         <div
           ref={mapContainerRef}
           className="h-[260px] w-full"
@@ -368,7 +368,7 @@ export function CityVisitMap({ user }: { user: MockUser }) {
                 className={cn(
                   "shrink-0 rounded-full px-3 py-1 text-[12px] font-medium transition-colors tnum",
                   active
-                    ? "bg-ink text-white"
+                    ? "bg-ink text-on-ink"
                     : "bg-studio text-ink ring-1 ring-hairline hover:bg-secondary",
                 )}
               >
@@ -387,7 +387,7 @@ export function CityVisitMap({ user }: { user: MockUser }) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -4 }}
           transition={{ duration: 0.18 }}
-          className="rounded-[20px] border border-hairline bg-white p-4"
+          className="rounded-[20px] border border-hairline bg-raised p-4"
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">

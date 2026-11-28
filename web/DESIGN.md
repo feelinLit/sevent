@@ -1,21 +1,29 @@
 # Sevent: design and voice, v1
 
-## Concept: "studio by day, key at night"
+## Concept: "dusk to night"
 
-The car is the hero, shot on a seamless concrete-grey studio backdrop, like a configurator rather than a chat app.
+The car is the hero, set on a dark warm-asphalt stage, like a configurator rather than a chat app.
+The home screen opens at sunset: the car drives towards you on an endless road out of a SIXT-orange sky, headlights on. Once a trip starts, the car moves into a dark studio with a pool of warm light on the floor.
 The AI does not talk in bubbles: it **composes the screen** below the car, like a bottom sheet in a maps app. That matches the persona bet that Lena trusts AI the way she trusts a maps app with the route.
-The one orchestrated moment comes at the end. After the swipe the studio lights go out, the screen turns to night, and the key glows orange.
+The one orchestrated moment comes at the end. After the swipe the studio lights go out, the stage drops to night, and the key glows orange.
 
 ## Tokens
 
+The app is dark throughout. The darks are warm (taken from the sunset scene), never a cool or flat black.
+
 | Name | Hex | Use |
 |---|---|---|
-| Studio | `#E6E6E2` | backdrop behind the car, app background |
-| Sheet | `#F6F6F4` | the composed sheet the AI fills |
-| Ink | `#17150F` | text, primary buttons |
-| Graphite | `#6B6860` | secondary text |
-| Signal | `#FF5F00` | SIXT-adjacent orange. Action and "heads up" only, never decoration |
-| Night | `#121417` | key screen only |
+| Studio | `#0E0B0A` | stage and app background (asphalt) |
+| Sheet | `#181412` | the composed sheet the AI fills |
+| Raised | `#261F1C` | cards, inputs and chips on the sheet |
+| Ink | `#F4EFEA` | text and primary buttons |
+| On ink | `#120E0C` | text on a primary button |
+| Graphite | `#A69C94` | secondary text (6.1:1 on Raised) |
+| Hairline | `#3A322D` | borders and dividers |
+| Signal | `#FF5F00` | SIXT orange. Action and "heads up" only, never decoration |
+| Signal ink | `#FF7A2F` | orange for text (6.3:1 on Raised) |
+| On signal | `#120E0C` | text on orange: white only reaches 3:1, so it fails AA |
+| Night | `#070605` | key screen only, darker than Studio so the lights still go out |
 
 - **Type:** Bricolage Grotesque for display, prices and numbers (tabular, tight tracking), and Instrument Sans for UI and body.
   - No all-caps labels.

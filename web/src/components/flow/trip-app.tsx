@@ -44,6 +44,9 @@ const EXAMPLES = ["Alpine lake, Saturday to Sunday", "Moving across town on Satu
 
 const sheetSpring = { type: "spring", stiffness: 260, damping: 32 } as const;
 
+/** How much of the screen, from the top, the 3D stage gets on each screen (the sheet covers the rest). */
+const STAGE_HEIGHT: Record<Screen, number> = { home: 0.78, manual: 0.4, plan: 0.46, offer: 0.38, confirm: 0.36, key: 0.62 };
+
 function lastAssistant(messages: UIMessage[]) {
   return [...messages].reverse().find((m) => m.role === "assistant");
 }
@@ -285,26 +288,28 @@ export function TripApp() {
           : "coupe";
 
   const night = screen === "key";
+  const sunset = screen === "home";
 
   return (
     <FlowContext.Provider value={ctx}>
-      <main className="relative mx-auto h-dvh w-full max-w-[430px] overflow-hidden bg-studio shadow-[0_0_0_1px_rgba(0,0,0,0.06)] sm:my-0">
-        {/* stage */}
-        <motion.div
-          className="absolute inset-x-0 top-0"
-          initial={false}
-          animate={{ height: screen === "home" ? "78%" : screen === "manual" ? "40%" : screen === "key" ? "62%" : screen === "offer" ? "38%" : screen === "confirm" ? "36%" : "46%" }}
-          transition={sheetSpring}
-        >
+      <main
+        className={cn(
+          "relative mx-auto h-dvh w-full max-w-[430px] overflow-hidden shadow-[0_0_0_1px_rgba(255,255,255,0.06)] transition-colors duration-700 sm:my-0",
+          "bg-studio",
+        )}
+      >
+        {/* stage: a full-height canvas that never resizes; the car is framed in the part above the sheet */}
+        <div className="absolute inset-0">
           <CarStage
             vehicle={stageVehicle}
-            mode={night ? "night" : "studio"}
-            paint={night ? "#ff5f00" : "#2a2925"}
+            mode={night ? "night" : sunset ? "sunset" : "studio"}
+            paint={night ? "#ff5f00" : "#c9c5c0"}
             autoRotate={screen === "home" || screen === "key"}
             focusY={0.5}
+            stage={STAGE_HEIGHT[screen]}
             unlocked={unlocked}
           />
-        </motion.div>
+        </div>
 
         <TopBar
           screen={screen}
@@ -343,7 +348,7 @@ export function TripApp() {
                   type="button"
                   onClick={showOptions}
                   disabled={plan.status !== "ready" || !planSpec?.root}
-                  className="h-14 w-full rounded-full bg-ink text-[16px] font-medium text-white transition-all active:scale-[0.98] disabled:bg-ink/25"
+                  className="h-14 w-full rounded-full bg-ink text-[16px] font-medium text-on-ink transition-all active:scale-[0.98] disabled:bg-ink/25"
                 >
                   {plan.status === "ready" || !planSpec?.root ? "Show my options" : "Still putting it together"}
                 </button>
@@ -431,7 +436,7 @@ export function TripApp() {
 /* ================================================================== */
 
 function TopBar({ screen, onBack }: { screen: Screen; onBack: () => void }) {
-  const dark = screen === "key";
+  const dark = screen === "key" || screen === "home";
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-between px-4 pt-[max(env(safe-area-inset-top),14px)]">
       {screen !== "home" && screen !== "key" ? (
@@ -439,7 +444,7 @@ function TopBar({ screen, onBack }: { screen: Screen; onBack: () => void }) {
           type="button"
           onClick={onBack}
           aria-label="Back"
-          className="pointer-events-auto flex size-11 items-center justify-center rounded-full bg-white/80 text-ink backdrop-blur active:scale-95"
+          className="pointer-events-auto flex size-11 items-center justify-center rounded-full bg-raised/80 text-ink backdrop-blur active:scale-95"
         >
           <ArrowLeft className="size-5" />
         </button>
@@ -458,7 +463,7 @@ function Sheet({ children, top }: { children: React.ReactNode; top: string }) {
       exit={{ y: "100%", transition: { duration: 0.25 } }}
       transition={sheetSpring}
       style={{ top }}
-      className="absolute inset-x-0 bottom-0 z-20 flex flex-col overflow-hidden rounded-t-[28px] bg-sheet shadow-[0_-1px_0_rgba(0,0,0,0.06)]"
+      className="absolute inset-x-0 bottom-0 z-20 flex flex-col overflow-hidden rounded-t-[28px] bg-sheet shadow-[0_-1px_0_rgba(255,255,255,0.06)]"
     >
       <div aria-hidden className="mx-auto mt-2.5 h-1 w-9 shrink-0 rounded-full bg-ink/15" />
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
@@ -485,7 +490,7 @@ function Thinking({ lines, error, onRetry }: { lines: string[]; error?: string; 
       <div className="px-5 pt-8">
         <p className="font-display text-[24px] font-semibold tracking-[-0.02em]">That didn&apos;t come through.</p>
         <p className="mt-2 text-[15px] text-graphite">Sevent didn&apos;t answer. Your trip is still here, so just try again.</p>
-        <button type="button" onClick={onRetry} className="mt-5 h-12 rounded-full bg-ink px-6 text-white">
+        <button type="button" onClick={onRetry} className="mt-5 h-12 rounded-full bg-ink px-6 text-on-ink">
           Try again
         </button>
       </div>
@@ -531,7 +536,7 @@ function Home({ onSubmit }: { onSubmit: (t: string) => void }) {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0 }}
         transition={{ delay: 0.15, duration: 0.5 }}
-        className="absolute top-[13%] left-5 z-10 max-w-[12ch] font-display text-[44px] leading-[0.95] font-semibold tracking-[-0.045em] text-ink"
+        className="absolute top-[13%] left-5 z-10 max-w-[12ch] font-display text-[44px] leading-[0.95] font-semibold tracking-[-0.045em] text-ink [text-shadow:0_2px_24px_rgba(0,0,0,0.45)]"
       >
         Where to, and when?
       </motion.h1>
@@ -540,14 +545,14 @@ function Home({ onSubmit }: { onSubmit: (t: string) => void }) {
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: "100%" }}
         transition={sheetSpring}
-        className="absolute inset-x-0 bottom-0 z-20 rounded-t-[28px] bg-sheet px-4 pt-4 pb-[calc(max(env(safe-area-inset-bottom),16px)+72px)]"
+        className="absolute inset-x-0 bottom-0 z-20 rounded-t-[28px] bg-sheet px-4 pt-4 pb-[calc(max(env(safe-area-inset-bottom),16px)+72px)] text-ink shadow-[0_-1px_0_rgba(255,255,255,0.06)]"
       >
         <form
           onSubmit={(e) => {
             e.preventDefault();
             onSubmit(text);
           }}
-          className="flex items-end gap-2 rounded-[22px] bg-white p-1.5 pl-4 ring-1 ring-hairline focus-within:ring-2 focus-within:ring-ink"
+          className="flex items-end gap-2 rounded-[22px] bg-raised p-1.5 pl-4 ring-1 ring-hairline focus-within:ring-2 focus-within:ring-signal"
         >
           <label htmlFor="trip" className="sr-only">
             Your trip in one sentence
@@ -565,7 +570,7 @@ function Home({ onSubmit }: { onSubmit: (t: string) => void }) {
               }
             }}
             placeholder="Say where and when, like a text to a friend"
-            className="max-h-28 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-[17px] leading-snug outline-none placeholder:text-graphite/80 field-sizing-content"
+            className="max-h-28 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-[17px] leading-snug text-ink outline-none placeholder:text-graphite field-sizing-content"
           />
           {SR && !text && (
             <button type="button" onClick={() => setListening(true)} aria-label="Say it instead" className="flex size-11 items-center justify-center rounded-full text-ink active:bg-ink/5">
@@ -573,7 +578,7 @@ function Home({ onSubmit }: { onSubmit: (t: string) => void }) {
             </button>
           )}
           {text && (
-            <button type="submit" aria-label="Plan my trip" className="flex size-11 items-center justify-center rounded-full bg-signal text-white active:scale-95">
+            <button type="submit" aria-label="Plan my trip" className="flex size-11 items-center justify-center rounded-full bg-signal text-on-signal active:scale-95">
               <ArrowUp className="size-5" />
             </button>
           )}
@@ -638,9 +643,9 @@ function Correction({ item, onClose, onSubmit }: { item: { label: string; value:
           autoFocus
           value={text}
           onChange={(e) => setText(e.target.value)}
-          className="mt-4 h-13 w-full rounded-2xl bg-white px-4 text-[17px] ring-1 ring-hairline outline-none focus:ring-2 focus:ring-ink"
+          className="mt-4 h-13 w-full rounded-2xl bg-raised px-4 text-[17px] ring-1 ring-hairline outline-none focus:ring-2 focus:ring-ink"
         />
-        <button type="submit" className="mt-3 h-13 w-full rounded-full bg-ink text-[16px] font-medium text-white disabled:opacity-40" disabled={!text.trim()}>
+        <button type="submit" className="mt-3 h-13 w-full rounded-full bg-ink text-[16px] font-medium text-on-ink disabled:opacity-40" disabled={!text.trim()}>
           Update my plan
         </button>
       </motion.form>
@@ -661,7 +666,7 @@ function Confirm({ picked, trip, duration, onConfirm }: { picked: PickedOption; 
       </h2>
       {trip?.when && <p className="mt-1 text-[15px] text-graphite">{trip.when}</p>}
 
-      <dl className="mt-6 divide-y divide-hairline rounded-2xl bg-white ring-1 ring-hairline">
+      <dl className="mt-6 divide-y divide-hairline rounded-2xl bg-raised ring-1 ring-hairline">
         <Row label="Cover" value={c.excess === 0 ? `${c.name}, €0 to pay` : `${c.name}, max ${euro(c.excess)}`} />
         {picked.extras.length > 0 && <Row label="Extras" value={picked.extras.map((e) => EXTRAS[e].name).join(", ")} />}
         <Row label="Driver" value="You, licence checked" icon={<ShieldCheck className="size-4 text-ink" />} />
@@ -722,7 +727,7 @@ function DigitalKey({
           <p className="mt-0.5 font-display text-[26px] leading-tight font-semibold tracking-[-0.025em]">{v.name}</p>
           <p className="mt-1 text-[14px] text-white/55">{trip?.when ?? "Ready when you are"}</p>
         </div>
-        <span className="rounded-lg bg-white px-2 py-1 font-display text-[14px] font-semibold tracking-wide text-ink tnum">M SX 2030</span>
+        <span className="rounded-lg bg-white px-2 py-1 font-display text-[14px] font-semibold tracking-wide text-on-ink tnum">M SX 2030</span>
       </div>
       <p className="mt-4 text-[14px] leading-snug text-white/70">Munich Hauptbahnhof, level −1, bay 14. Walk up, unlock, drive.</p>
 
@@ -733,7 +738,7 @@ function DigitalKey({
           aria-pressed={unlocked}
           className={cn(
             "relative flex size-20 shrink-0 items-center justify-center rounded-full transition-colors",
-            unlocked ? "bg-white text-ink" : "bg-signal text-white",
+            unlocked ? "bg-raised text-ink" : "bg-signal text-on-signal",
           )}
         >
           {!unlocked && <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-signal/40 [animation-duration:2.2s]" />}

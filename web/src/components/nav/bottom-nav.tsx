@@ -37,7 +37,7 @@ export function BottomNav() {
                 <span
                   className={cn(
                     "flex h-7 w-12 items-center justify-center rounded-full transition-colors",
-                    active ? "bg-ink text-white" : "bg-transparent",
+                    active ? "bg-ink text-on-ink" : "bg-transparent",
                   )}
                 >
                   <Icon className="size-[18px]" strokeWidth={active ? 2.2 : 1.8} />

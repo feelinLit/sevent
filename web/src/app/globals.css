@@ -17,6 +17,9 @@
   --color-signal: var(--signal);
   --color-signal-ink: var(--signal-ink);
   --color-night: var(--night);
+  --color-raised: var(--raised);
+  --color-on-ink: var(--on-ink);
+  --color-on-signal: var(--on-signal);
   --color-hairline: var(--hairline);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -57,15 +60,19 @@
 }
 
 :root {
-  /* brand tokens — see DESIGN.md */
-  --studio: #e6e6e2;
-  --sheet: #f6f6f4;
-  --ink: #17150f;
-  --graphite: #6b6860;
-  --signal: #ff5f00;
-  --signal-ink: #c24600; /* orange that passes 4.5:1 on sheet, for text */
-  --night: #121417;
-  --hairline: #d9d8d3;
+  /* brand tokens — see DESIGN.md. Dark throughout: warm asphalt at dusk, SIXT orange for action. */
+  color-scheme: dark;
+  --studio: #0e0b0a; /* asphalt: the stage and app background */
+  --sheet: #181412; /* the sheet the AI composes, slid over the stage */
+  --raised: #261f1c; /* cards, inputs and chips on the sheet */
+  --ink: #f4efea; /* text and primary buttons (headlight white, not pure white) */
+  --on-ink: #120e0c; /* text on a primary button */
+  --graphite: #a69c94; /* secondary text, 6.1:1 on raised */
+  --signal: #ff5f00; /* SIXT orange: action and "heads up" only */
+  --signal-ink: #ff7a2f; /* orange for text, 6.3:1 on raised */
+  --on-signal: #120e0c; /* text on orange: white only reaches 3:1 */
+  --night: #070605; /* key screen: the lights go out */
+  --hairline: #3a322d;
 
   --background: var(--studio);
   --foreground: var(--ink);
@@ -74,14 +81,14 @@
   --popover: var(--sheet);
   --popover-foreground: var(--ink);
   --primary: var(--ink);
-  --primary-foreground: #ffffff;
-  --secondary: #ecebe7;
+  --primary-foreground: var(--on-ink);
+  --secondary: var(--raised);
   --secondary-foreground: var(--ink);
-  --muted: #ecebe7;
+  --muted: var(--raised);
   --muted-foreground: var(--graphite);
   --accent: var(--signal);
-  --accent-foreground: #ffffff;
-  --destructive: #c62828;
+  --accent-foreground: var(--on-signal);
+  --destructive: #ff6b5b;
   --border: var(--hairline);
   --input: var(--hairline);
   --ring: var(--signal);
@@ -94,7 +101,7 @@
   --sidebar: var(--sheet);
   --sidebar-foreground: var(--ink);
   --sidebar-primary: var(--ink);
-  --sidebar-primary-foreground: #fff;
+  --sidebar-primary-foreground: var(--on-ink);
   --sidebar-accent: var(--secondary);
   --sidebar-accent-foreground: var(--ink);
   --sidebar-border: var(--hairline);

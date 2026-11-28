@@ -47,7 +47,7 @@ export const { registry: offerRegistry } = defineRegistry(offerCatalog, {
             ))}
             {Array.from({ length: placeholders }).map((_, i) => (
               <div key={`ph-${i}`} className="w-[86%] shrink-0 snap-center first:ml-5 last:mr-5">
-                <div className="h-[440px] animate-pulse rounded-[22px] bg-white/70 ring-1 ring-hairline" />
+                <div className="h-[440px] animate-pulse rounded-[22px] bg-raised/70 ring-1 ring-hairline" />
               </div>
             ))}
           </div>
@@ -68,7 +68,7 @@ export const { registry: offerRegistry } = defineRegistry(offerCatalog, {
       const v = VEHICLES[props.vehicle as VehicleId];
       const c = COVERS[props.cover as CoverId];
       const extras = (props.extras ?? []).filter((e): e is ExtraId => !!EXTRAS[e as ExtraId]);
-      if (!v) return <div aria-hidden className="h-[440px] animate-pulse rounded-[22px] bg-white/70 ring-1 ring-hairline" />;
+      if (!v) return <div aria-hidden className="h-[440px] animate-pulse rounded-[22px] bg-raised/70 ring-1 ring-hairline" />;
       const price = c ? priceOption(v.id, c.id, extras, duration) : null;
       const risks = (props.risks ?? []).filter((r) => r?.risk).slice(0, 3);
       const best = /best/i.test(props.tag ?? "");
@@ -80,7 +80,7 @@ export const { registry: offerRegistry } = defineRegistry(offerCatalog, {
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
-          className="flex h-full flex-col rounded-[22px] bg-white p-5 ring-1 ring-hairline"
+          className="flex h-full flex-col rounded-[22px] bg-raised p-5 ring-1 ring-hairline"
         >
           <div className="flex items-center justify-between gap-3">
             <span className={cn("text-[13px] font-medium", best ? "text-signal-ink" : "text-graphite")}>{props.tag}</span>
@@ -169,7 +169,7 @@ export const { registry: offerRegistry } = defineRegistry(offerCatalog, {
               type="button"
               disabled={!price}
               onClick={() => option && pick(option)}
-              className="h-13 w-full rounded-full bg-ink text-[16px] font-medium text-white transition-transform active:scale-[0.98] disabled:opacity-40"
+              className="h-13 w-full rounded-full bg-ink text-[16px] font-medium text-on-ink transition-transform active:scale-[0.98] disabled:opacity-40"
             >
               Take this one
             </button>

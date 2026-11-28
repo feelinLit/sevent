@@ -201,7 +201,7 @@ export function ManualFlow({ draft, setDraft, step, setStep, onDone }: Props) {
           type="button"
           onClick={actions.next}
           disabled={actions.disabled}
-          className="h-14 w-full rounded-full bg-ink text-[16px] font-medium text-white transition-all active:scale-[0.98] disabled:bg-ink/25"
+          className="h-14 w-full rounded-full bg-ink text-[16px] font-medium text-on-ink transition-all active:scale-[0.98] disabled:bg-ink/25"
         >
           {actions.label}
         </button>
@@ -260,7 +260,7 @@ function RouteStep({ draft, set }: { draft: ManualDraft; set: Setter }) {
   return (
     <>
       <Title>Where to, and when?</Title>
-      <div className="divide-y divide-hairline overflow-hidden rounded-2xl bg-white ring-1 ring-hairline">
+      <div className="divide-y divide-hairline overflow-hidden rounded-2xl bg-raised ring-1 ring-hairline">
         {(["from", "to"] as const).map((k) => (
           <label key={k} className="flex min-h-13 items-center gap-3 px-4 focus-within:shadow-[inset_3px_0_0_var(--ink)]">
             <span className="w-12 shrink-0 text-[14px] text-graphite">{k === "from" ? "From" : "To"}</span>
@@ -328,7 +328,7 @@ function PlanStep({ draft, set }: { draft: ManualDraft; set: Setter }) {
     <>
       <Title>Mileage and stops</Title>
 
-      <section className="rounded-[20px] bg-white p-4 ring-1 ring-hairline">
+      <section className="rounded-[20px] bg-raised p-4 ring-1 ring-hairline">
         <div className="flex items-baseline justify-between">
           <span className="text-[15px] font-medium">Planned driving</span>
           <span className="font-display text-[22px] font-semibold tracking-[-0.02em] tnum">{km.total} km</span>
@@ -342,7 +342,7 @@ function PlanStep({ draft, set }: { draft: ManualDraft; set: Setter }) {
             />
           )}
           {!draft.unlimitedKm && (
-            <div className="absolute -inset-y-1 w-0.5 bg-ink shadow-[0_0_0_2px_white] transition-all duration-500" style={{ left: `${(included / scale) * 100}%` }} />
+            <div className="absolute -inset-y-1 w-0.5 bg-ink shadow-[0_0_0_2px_var(--sheet)] transition-all duration-500" style={{ left: `${(included / scale) * 100}%` }} />
           )}
         </div>
         <p className="mt-2 text-[13px] text-graphite tnum">
@@ -369,7 +369,7 @@ function PlanStep({ draft, set }: { draft: ManualDraft; set: Setter }) {
         </div>
       </section>
 
-      <section className="mt-4 rounded-[20px] bg-white p-4 ring-1 ring-hairline">
+      <section className="mt-4 rounded-[20px] bg-raised p-4 ring-1 ring-hairline">
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-[15px] font-medium">Stops along your route</span>
           <span className="text-[13px] text-graphite">
@@ -386,7 +386,7 @@ function PlanStep({ draft, set }: { draft: ManualDraft; set: Setter }) {
                   onClick={() => setCat(c as StopCategory | "all")}
                   className={cn(
                     "rounded-full px-3.5 py-1.5 text-[13.5px] transition-colors",
-                    cat === c ? "bg-ink text-white" : "bg-sheet text-ink ring-1 ring-hairline",
+                    cat === c ? "bg-ink text-on-ink" : "bg-sheet text-ink ring-1 ring-hairline",
                   )}
                 >
                   {c === "all" ? "All" : STOP_CATEGORIES[c as StopCategory]}
@@ -410,7 +410,7 @@ function PlanStep({ draft, set }: { draft: ManualDraft; set: Setter }) {
                       aria-pressed={on}
                       className={cn(
                         "h-9 shrink-0 rounded-full px-3.5 text-[13.5px] font-medium transition-colors",
-                        on ? "bg-ink text-white" : "bg-white text-ink ring-1 ring-hairline",
+                        on ? "bg-ink text-on-ink" : "bg-raised text-ink ring-1 ring-hairline",
                       )}
                     >
                       {on ? "Added" : "Add stop"}
@@ -451,7 +451,7 @@ function Choice({
       onClick={onClick}
       className={cn(
         "grid w-full grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 rounded-2xl px-3.5 py-3 text-left transition-[box-shadow,background]",
-        on ? "bg-white ring-[1.5px] ring-ink" : "bg-sheet ring-1 ring-transparent",
+        on ? "bg-raised ring-[1.5px] ring-ink" : "bg-sheet ring-1 ring-transparent",
       )}
     >
       <span className="text-[15px] font-medium">{title}</span>
@@ -486,7 +486,7 @@ function CarStep({ draft, set }: { draft: ManualDraft; set: Setter }) {
                 onClick={() => set("vehicle", v.id)}
                 className={cn(
                   "grid w-full grid-cols-[1fr_auto] gap-x-3 rounded-2xl px-4 py-3 text-left transition-[box-shadow,background]",
-                  on ? "bg-white ring-[1.5px] ring-ink" : "bg-white/60 ring-1 ring-hairline",
+                  on ? "bg-raised ring-[1.5px] ring-ink" : "bg-raised/60 ring-1 ring-hairline",
                 )}
               >
                 <span className="text-[16px] font-medium">
@@ -543,7 +543,7 @@ function CoverStep({ draft, set }: { draft: ManualDraft; set: Setter }) {
               onClick={() => set("cover", c.id)}
               className={cn(
                 "w-full rounded-2xl px-4 py-3 text-left transition-[box-shadow,background]",
-                on ? "bg-white ring-[1.5px] ring-ink" : "bg-white/60 ring-1 ring-hairline",
+                on ? "bg-raised ring-[1.5px] ring-ink" : "bg-raised/60 ring-1 ring-hairline",
               )}
             >
               <span className="flex items-baseline justify-between gap-3">
@@ -579,7 +579,7 @@ function CoverStep({ draft, set }: { draft: ManualDraft; set: Setter }) {
               aria-pressed={w.id === whatIf}
               className={cn(
                 "rounded-full px-3.5 py-1.5 text-[13.5px] transition-colors",
-                w.id === whatIf ? "bg-ink text-white" : "bg-white text-ink ring-1 ring-hairline",
+                w.id === whatIf ? "bg-ink text-on-ink" : "bg-raised text-ink ring-1 ring-hairline",
               )}
             >
               {w.name}
@@ -593,7 +593,7 @@ function CoverStep({ draft, set }: { draft: ManualDraft; set: Setter }) {
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              className="mt-3 rounded-2xl bg-white p-3.5 text-[14px] ring-1 ring-hairline"
+              className="mt-3 rounded-2xl bg-raised p-3.5 text-[14px] ring-1 ring-hairline"
               aria-live="polite"
             >
               <span className="text-graphite">{scenario.what}. </span>
@@ -606,7 +606,7 @@ function CoverStep({ draft, set }: { draft: ManualDraft; set: Setter }) {
                 <button
                   type="button"
                   onClick={() => set("cover", better.id)}
-                  className="mt-2.5 flex h-9 items-center rounded-full bg-ink px-3.5 text-[13.5px] font-medium text-white"
+                  className="mt-2.5 flex h-9 items-center rounded-full bg-ink px-3.5 text-[13.5px] font-medium text-on-ink"
                 >
                   {better.name} covers it · +{euro((better.perDay - COVERS[draft.cover].perDay) * draft.days)}
                 </button>
@@ -618,7 +618,7 @@ function CoverStep({ draft, set }: { draft: ManualDraft; set: Setter }) {
 
       <section className="mt-5">
         <p className="mb-2 text-[15px] font-medium">Extras</p>
-        <ul className="divide-y divide-hairline overflow-hidden rounded-2xl bg-white ring-1 ring-hairline">
+        <ul className="divide-y divide-hairline overflow-hidden rounded-2xl bg-raised ring-1 ring-hairline">
           {extras.map((e) => {
             const on = draft.extras.includes(e.id);
             return (
@@ -637,7 +637,7 @@ function CoverStep({ draft, set }: { draft: ManualDraft; set: Setter }) {
                     aria-hidden
                     className={cn(
                       "flex size-6 items-center justify-center rounded-full transition-colors",
-                      on ? "bg-ink text-white" : "ring-1 ring-hairline",
+                      on ? "bg-ink text-on-ink" : "ring-1 ring-hairline",
                     )}
                   >
                     {on && <Check className="size-3.5" />}
