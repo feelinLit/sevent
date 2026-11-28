@@ -8,10 +8,11 @@ import { ArrowLeft, ArrowUp, Check, KeyRound, ListChecks, Mic, ShieldCheck, Wall
 import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { FlowContext, type FlowCtx, type PickedOption } from "@/components/flow/flow-context";
 import { EMPTY_DRAFT, ManualFlow, bookingMeta, finishDraft, newDraft, type ManualDraft } from "@/components/flow/manual-flow";
 import { SwipeToConfirm } from "@/components/flow/swipe-to-confirm";
+import { VoiceListener, speechRecognition, type RecCtor } from "@/components/flow/voice-listener";
 import { euro, offerRegistry } from "@/components/genui/offer-registry";
 import { planRegistry } from "@/components/genui/plan-registry";
 import { BottomNav } from "@/components/nav/bottom-nav";
@@ -422,28 +423,15 @@ function Thinking({ lines, error, onRetry }: { lines: string[]; error?: string; 
 
 /* ------------------------------- home ------------------------------- */
 
+const noSubscribe = () => () => {};
+const serverNull = () => null;
+const speechRecognitionOrNull = (): RecCtor | null => speechRecognition() ?? null;
+
 function Home({ onSubmit, onManual }: { onSubmit: (t: string) => void; onManual: () => void }) {
   const [text, setText] = useState("");
   const [listening, setListening] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  type Rec = { lang: string; interimResults: boolean; onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void; onend: () => void; start: () => void };
-  const [SR, setSR] = useState<(new () => Rec) | undefined>();
-  useEffect(() => {
-    const w = window as unknown as Record<string, unknown>;
-    const ctor = (w.SpeechRecognition ?? w.webkitSpeechRecognition) as (new () => Rec) | undefined;
-    if (ctor) setSR(() => ctor);
-  }, []);
-
-  const listen = () => {
-    if (!SR) return;
-    const r = new SR();
-    r.lang = "en-GB";
-    r.interimResults = true;
-    r.onresult = (e) => setText(Array.from(e.results).map((x) => x[0].transcript).join(""));
-    r.onend = () => setListening(false);
-    setListening(true);
-    r.start();
-  };
+  const SR = useSyncExternalStore(noSubscribe, speechRecognitionOrNull, serverNull);
 
   return (
     <>
@@ -489,7 +477,7 @@ function Home({ onSubmit, onManual }: { onSubmit: (t: string) => void; onManual:
             className="max-h-28 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-[17px] leading-snug outline-none placeholder:text-graphite/80 field-sizing-content"
           />
           {SR && !text && (
-            <button type="button" onClick={listen} aria-label="Say it instead" className={cn("flex size-11 items-center justify-center rounded-full text-ink", listening && "bg-signal text-white")}>
+            <button type="button" onClick={() => setListening(true)} aria-label="Say it instead" className="flex size-11 items-center justify-center rounded-full text-ink active:bg-ink/5">
               <Mic className="size-5" />
             </button>
           )}
@@ -522,6 +510,19 @@ function Home({ onSubmit, onManual }: { onSubmit: (t: string) => void; onManual:
           Choose step by step
         </button>
       </motion.section>
+      <AnimatePresence>
+        {listening && SR && (
+          <VoiceListener
+            SR={SR}
+            onCancel={() => setListening(false)}
+            onDone={(t) => {
+              setText(t);
+              setListening(false);
+              requestAnimationFrame(() => inputRef.current?.focus());
+            }}
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 }
