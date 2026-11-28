@@ -176,8 +176,8 @@ export function priceOption(
   extraIds: ExtraId[],
   duration: Duration,
 ) {
-  const v = VEHICLES[vehicleId];
-  const c = COVERS[coverId];
+  const v = VEHICLES[vehicleId] ?? VEHICLES[VEHICLE_IDS[0]];
+  const c = COVERS[coverId] ?? COVERS.basic;
   const days = duration.unit === "days" ? Math.max(1, duration.amount) : 1;
   const hourly = duration.unit === "hours";
   const lines: PriceLine[] = [];

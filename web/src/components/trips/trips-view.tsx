@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
 import { euro } from "@/components/genui/offer-registry";
-import { COVERS, EXTRAS, VEHICLES, priceOption } from "@/lib/fleet";
+import { COVERS, EXTRAS, VEHICLE_IDS, VEHICLES, priceOption } from "@/lib/fleet";
 import { CITIES_BY_ID, CURRENT_USER_USERNAME, getUserByUsername } from "@/lib/mock-users";
 import { cancelBooking, useUpcomingTrips, type BookedTrip } from "@/lib/trips";
 import { cn } from "@/lib/utils";
@@ -95,8 +95,8 @@ function Upcoming({ trips }: { trips: BookedTrip[] | null }) {
 function UpcomingCard({ trip, next }: { trip: BookedTrip; next: boolean }) {
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
-  const v = VEHICLES[trip.vehicle];
-  const c = COVERS[trip.cover];
+  const v = VEHICLES[trip.vehicle] ?? VEHICLES[VEHICLE_IDS[0]];
+  const c = COVERS[trip.cover] ?? COVERS.basic;
   const price = priceOption(trip.vehicle, trip.cover, trip.extras, trip.duration);
 
   return (

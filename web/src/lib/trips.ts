@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { priceOption, type CoverId, type Duration, type ExtraId, type VehicleId } from "@/lib/fleet";
+import { COVERS, VEHICLE_IDS, VEHICLES, priceOption, type CoverId, type Duration, type ExtraId, type VehicleId } from "@/lib/fleet";
 
 /** A booked rental that hasn't happened yet. */
 export interface BookedTrip {
@@ -74,7 +74,14 @@ function read(): Stored {
   cacheRaw = raw;
   try {
     const v = raw ? (JSON.parse(raw) as Partial<Stored>) : {};
-    cache = { added: Array.isArray(v.added) ? v.added : [], cancelled: Array.isArray(v.cancelled) ? v.cancelled : [] };
+    const added = Array.isArray(v.added)
+      ? v.added.map((t) => ({
+          ...t,
+          vehicle: VEHICLES[t.vehicle] ? t.vehicle : VEHICLE_IDS[0],
+          cover: COVERS[t.cover] ? t.cover : "basic",
+        }))
+      : [];
+    cache = { added, cancelled: Array.isArray(v.cancelled) ? v.cancelled : [] };
   } catch {
     cache = EMPTY;
   }
