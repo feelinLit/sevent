@@ -1,8 +1,9 @@
 "use client";
 
 import { Check, X } from "lucide-react";
-import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
 
 type Result = ArrayLike<{ transcript: string }> & { isFinal?: boolean };
 export type Rec = {
@@ -25,9 +26,63 @@ export function speechRecognition(): RecCtor | undefined {
 }
 
 /**
- * Full-screen listener: a soft orb that breathes with the voice, the words as they come in,
+ * Full-screen listener: a circle with a live voice wave and rolling ripples, the words as they come in,
  * and two ways out. Hands the transcript back on Done, or when the speaker stops talking.
  */
+/** Three layered sine waves, tapered at the edges, whose height follows the voice. */
+function Wave({ level, still }: { level: MotionValue<number>; still: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const stillRef = useRef(still);
+  useEffect(() => {
+    stillRef.current = still;
+  }, [still]);
+
+  useEffect(() => {
+    const cv = ref.current;
+    const g = cv?.getContext("2d");
+    if (!cv || !g) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = cv.clientWidth;
+    const H = cv.clientHeight;
+    cv.width = W * dpr;
+    cv.height = H * dpr;
+    g.scale(dpr, dpr);
+    const waves = [
+      { color: "rgba(255,95,0,0.55)", speed: 1.6, freq: 1.6, amp: 1, width: 2.5 },
+      { color: "rgba(255,178,122,0.5)", speed: -1.1, freq: 2.3, amp: 0.7, width: 2 },
+      { color: "rgba(255,255,255,0.95)", speed: 2.2, freq: 1.2, amp: 0.85, width: 2.5 },
+    ];
+    let raf = 0;
+    let t = 0;
+    let quiet = 0.16;
+    const draw = () => {
+      t += 1 / 60;
+      const target = stillRef.current ? 0 : 0.16 + level.get() * 0.84;
+      quiet += (target - quiet) * 0.15;
+      g.clearRect(0, 0, W, H);
+      g.lineCap = "round";
+      for (const w of waves) {
+        g.beginPath();
+        for (let x = 0; x <= W; x += 2) {
+          const k = (x / W) * 2 - 1; // -1..1
+          const env = Math.exp(-k * k * 3.2); // calm at the edges, tall in the middle
+          const y = H / 2 + Math.sin(k * Math.PI * w.freq + t * w.speed * 2) * env * w.amp * quiet * H * 0.34;
+          if (x === 0) g.moveTo(x, y);
+          else g.lineTo(x, y);
+        }
+        g.strokeStyle = w.color;
+        g.lineWidth = w.width;
+        g.stroke();
+      }
+      raf = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => cancelAnimationFrame(raf);
+  }, [level]);
+
+  return <canvas ref={ref} className="size-full" />;
+}
+
 export function VoiceListener({ SR, onCancel, onDone }: { SR: RecCtor; onCancel: () => void; onDone: (text: string) => void }) {
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -39,12 +94,10 @@ export function VoiceListener({ SR, onCancel, onDone }: { SR: RecCtor; onCancel:
     done.current = onDone;
   });
 
-  // live loudness, 0..1, smoothed so the orb moves like breath, not like a meter
+  // live loudness, 0..1, smoothed so the circle moves like breath, not like a meter
   const level = useMotionValue(0);
   const soft = useSpring(level, { stiffness: 180, damping: 18, mass: 0.6 });
-  const scale = useTransform(soft, [0, 1], [1, 1.32]);
-  const halo = useTransform(soft, [0, 1], [1.05, 1.75]);
-  const haloOpacity = useTransform(soft, [0, 1], [0.18, 0.42]);
+  const pulse = useTransform(soft, [0, 1], [1, 1.12]);
 
   // speech recognition
   useEffect(() => {
@@ -87,7 +140,7 @@ export function VoiceListener({ SR, onCancel, onDone }: { SR: RecCtor; onCancel:
     };
   }, [SR]);
 
-  // microphone loudness for the orb; purely visual, the transcript doesn't depend on it
+  // microphone loudness for the circle; purely visual, the transcript doesn't depend on it
   useEffect(() => {
     let stream: MediaStream | null = null;
     let ctx: AudioContext | null = null;
@@ -163,20 +216,30 @@ export function VoiceListener({ SR, onCancel, onDone }: { SR: RecCtor; onCancel:
           aria-label={error ? "Try again" : "Stop listening"}
           className="relative flex size-56 items-center justify-center"
         >
-          <motion.span aria-hidden style={{ scale: halo, opacity: haloOpacity }} className="absolute inset-6 rounded-full bg-signal blur-2xl" />
+          {/* ripples that keep rolling out while listening */}
+          {!error &&
+            [0, 1, 2].map((i) => (
+              <motion.span
+                key={i}
+                aria-hidden
+                className="absolute inset-10 rounded-full border border-signal/40"
+                initial={{ scale: 1, opacity: 0 }}
+                animate={{ scale: [1, 1.9], opacity: [0.7, 0] }}
+                transition={{ duration: 2.7, repeat: Infinity, ease: "easeOut", delay: i * 0.9 }}
+              />
+            ))}
+          {/* soft glow that swells with the voice */}
+          <motion.span aria-hidden style={{ scale: pulse }} className={cn("absolute inset-10 rounded-full blur-xl transition-colors", error ? "bg-ink/10" : "bg-signal/25")} />
+          {/* the circle with the live voice wave inside */}
           <motion.span
             aria-hidden
-            animate={error ? { scale: 0.9 } : { scale: [1, 1.04, 1] }}
-            transition={error ? { duration: 0.3 } : { duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute inset-8"
+            style={{ scale: pulse }}
+            className={cn(
+              "absolute inset-10 overflow-hidden rounded-full transition-colors duration-300",
+              error ? "bg-graphite" : "bg-ink shadow-[0_18px_50px_-18px_rgba(23,21,15,0.6)]",
+            )}
           >
-            <motion.span
-              style={{ scale }}
-              className="block size-full rounded-full shadow-[0_24px_60px_-20px_rgba(23,21,15,0.55)]"
-              // ink sphere lit from the top left, with a warm rim where it catches the light
-              animate={{ background: error ? "radial-gradient(circle at 32% 28%, #8c8a85 0%, #3d3b36 55%, #17150f 100%)" : "radial-gradient(circle at 32% 28%, #ffb27a 0%, #ff5f00 30%, #3a1d0a 78%, #17150f 100%)" }}
-              transition={{ duration: 0.4 }}
-            />
+            <Wave level={soft} still={!!error} />
           </motion.span>
         </button>
 
