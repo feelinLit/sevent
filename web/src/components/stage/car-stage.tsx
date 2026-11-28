@@ -1,8 +1,8 @@
 "use client";
 
 import { ContactShadows, Environment, Lightformer, OrbitControls, RoundedBox, useGLTF } from "@react-three/drei";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { VEHICLES, type VehicleId } from "@/lib/fleet";
@@ -49,6 +49,16 @@ const COLORS = {
   night: new THREE.Color("#121417"),
 };
 
+const VEHICLE_SOUNDS: Record<VehicleId, string> = {
+  cabrio: "/car-sounds/porshe%20sound.wav",
+  van: "/car-sounds/van_engine.wav",
+  minivan: "/car-sounds/van_engine.wav",
+  cart: "/car-sounds/car_sound.wav",
+  sedan: "/car-sounds/car_sound.wav",
+  suv: "/car-sounds/car_sound.wav",
+  defender: "/car-sounds/car_sound.wav",
+};
+
 export default function CarStage({
   vehicle,
   paint = "#f2f1ee",
@@ -57,6 +67,35 @@ export default function CarStage({
   focusY = 0.38,
   unlocked = false,
 }: CarStageProps) {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const stopSound = useCallback(() => {
+    if (!audioRef.current) return;
+    audioRef.current.pause();
+    audioRef.current.currentTime = 0;
+  }, []);
+
+  const playVehicleSound = useCallback(
+    (id: VehicleId) => {
+      stopSound();
+      const audio = new Audio(VEHICLE_SOUNDS[id]);
+      audioRef.current = audio;
+      audio.play().catch(() => {});
+    },
+    [stopSound],
+  );
+
+  useEffect(() => {
+    stopSound();
+  }, [vehicle, stopSound]);
+
+  useEffect(() => {
+    return () => {
+      stopSound();
+      document.body.style.cursor = "";
+    };
+  }, [stopSound]);
+
   return (
     <Canvas
       dpr={[1, 2]}
@@ -64,7 +103,7 @@ export default function CarStage({
       gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, outputColorSpace: THREE.SRGBColorSpace }}
       camera={{ fov: 28, near: 0.1, far: 100, position: [6, 2.2, 6] }}
       style={{ touchAction: "pan-y" }}
-      aria-label={`3D view of the ${VEHICLES[vehicle].name}. Drag to turn it.`}
+      aria-label={`3D view of the ${VEHICLES[vehicle].name}. Drag to turn it, click to hear it.`}
       role="img"
       onCreated={(state) => {
         if (process.env.NODE_ENV === "development") (window as unknown as { __r3f: unknown }).__r3f = state;
@@ -77,7 +116,7 @@ export default function CarStage({
       {mode === "night" && <pointLight position={[-3, 1.2, -2]} color="#ff5f00" intensity={unlocked ? 30 : 12} distance={12} />}
       <Suspense fallback={null}>
         <StudioEnvironment mode={mode} />
-        <SwapCar vehicle={vehicle} paint={paint} mode={mode} unlocked={unlocked} />
+        <SwapCar vehicle={vehicle} paint={paint} mode={mode} unlocked={unlocked} onCarClick={playVehicleSound} />
       </Suspense>
       <ContactShadows position={[0, 0.001, 0]} opacity={mode === "night" ? 0.7 : 0.45} scale={14} blur={2.6} far={3} resolution={512} color="#000000" />
     </Canvas>
@@ -152,7 +191,19 @@ function Rig({ vehicle, focusY, autoRotate }: { vehicle: VehicleId; focusY: numb
 
 /* ------------------------------------------------------------------ */
 
-function SwapCar({ vehicle, paint, mode, unlocked }: { vehicle: VehicleId; paint: string; mode: StageMode; unlocked: boolean }) {
+function SwapCar({
+  vehicle,
+  paint,
+  mode,
+  unlocked,
+  onCarClick,
+}: {
+  vehicle: VehicleId;
+  paint: string;
+  mode: StageMode;
+  unlocked: boolean;
+  onCarClick: (id: VehicleId) => void;
+}) {
   // Two slots: the outgoing car drives off left, the new one rolls in from the right.
   const [shown, setShown] = useState(vehicle);
   const [leaving, setLeaving] = useState<VehicleId | null>(null);
@@ -178,7 +229,7 @@ function SwapCar({ vehicle, paint, mode, unlocked }: { vehicle: VehicleId; paint
   return (
     <>
       <group ref={inRef} key={`in-${shown}`}>
-        <Vehicle id={shown} paint={paint} mode={mode} unlocked={unlocked} />
+        <Vehicle id={shown} paint={paint} mode={mode} unlocked={unlocked} onClick={() => onCarClick(shown)} />
       </group>
       {leaving && (
         <group ref={outRef} key={`out-${leaving}`}>
@@ -189,9 +240,39 @@ function SwapCar({ vehicle, paint, mode, unlocked }: { vehicle: VehicleId; paint
   );
 }
 
-function Vehicle({ id, paint, mode, unlocked }: { id: VehicleId; paint: string; mode: StageMode; unlocked: boolean }) {
+function Vehicle({
+  id,
+  paint,
+  mode,
+  unlocked,
+  onClick,
+}: {
+  id: VehicleId;
+  paint: string;
+  mode: StageMode;
+  unlocked: boolean;
+  onClick?: () => void;
+}) {
   const url = VEHICLES[id].model;
-  return url ? <GltfCar url={url} paint={paint} mode={mode} unlocked={unlocked} /> : <PlaceholderVan paint={paint} />;
+  const handleClick = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation();
+    if (e.delta > 5) return;
+    onClick?.();
+  };
+  const handlePointerOver = (e: ThreeEvent<PointerEvent>) => {
+    if (!onClick) return;
+    e.stopPropagation();
+    document.body.style.cursor = "pointer";
+  };
+  const handlePointerOut = () => {
+    document.body.style.cursor = "";
+  };
+
+  return (
+    <group onClick={handleClick} onPointerOver={handlePointerOver} onPointerOut={handlePointerOut}>
+      {url ? <GltfCar url={url} paint={paint} mode={mode} unlocked={unlocked} /> : <PlaceholderVan paint={paint} />}
+    </group>
+  );
 }
 
 function useRoleMaterials(paint: string) {

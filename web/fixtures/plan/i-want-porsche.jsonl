@@ -1,0 +1,9 @@
+{"op":"add","path":"/state/trip","value":{"summary":"A drive in the Porsche 911 4S Cabrio","when":"Sat 5 – Sun 6 Dec","kind":"getaway","durationUnit":"days","durationAmount":2,"distanceKm":150,"conditions":["cold weather","possible snow"]}}
+{"op":"add","path":"/state/answers","value":{"luggage":"weekend_bags","comfortVsPrice":50,"roofDown":false}}
+{"op":"add","path":"/root","value":"main"}
+{"op":"add","path":"/elements/main","value":{"type":"PlanScreen","props":{"title":"Your Porsche weekend","subtitle":"Two days, about 150 km, cold with a chance of snow"},"children":["understood","luggage","tradeoff","roof"]}}
+{"op":"add","path":"/elements/understood","value":{"type":"Understood","props":{"items":[{"label":"Car","value":"Porsche 911 4S Cabrio","tone":"neutral"},{"label":"When","value":"Sat 5 – Sun 6 Dec","tone":"neutral"},{"label":"Seats","value":"Just you","tone":"neutral"},{"label":"Weather","value":"Cold, snow possible","tone":"heads_up"}]},"children":[]}}
+{"op":"add","path":"/elements/luggage","value":{"type":"ChoiceChips","props":{"question":"What are you bringing?","options":[{"value":"weekend_bags","label":"Weekend bags","hint":"Fits the Porsche, up to 2"},{"value":"light","label":"Just a backpack"},{"value":"more","label":"More than 2 bags","hint":"Might not fit"}],"value":{"$bindState":"/answers/luggage"}},"children":[]}}
+{"op":"add","path":"/elements/tradeoff","value":{"type":"TradeoffSlider","props":{"question":"How much cover do you want?","minLabel":"Lower price","maxLabel":"Fewer worries","value":{"$bindState":"/answers/comfortVsPrice"}},"children":[]}}
+{"op":"add","path":"/elements/roof","value":{"type":"YesNo","props":{"question":"Add winter tyres?","hint":"Worth it if you head to the mountains in December","value":{"$bindState":"/answers/winterTyres"}},"children":[]}}
+{"op":"add","path":"/state/answers/winterTyres","value":true}
