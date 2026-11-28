@@ -112,8 +112,8 @@ export default function CarStage({
       {mode === "night" && <pointLight position={[-3, 1.2, -2]} color="#ff5f00" intensity={unlocked ? 30 : 12} distance={12} />}
       <Suspense fallback={null}>
         <StudioEnvironment mode={mode} />
-        <SwapCar vehicle={vehicle} paint={paint} mode={mode} unlocked={unlocked} onCarClick={playVehicleSound} />
       </Suspense>
+      <SwapCar vehicle={vehicle} paint={paint} mode={mode} unlocked={unlocked} onCarClick={playVehicleSound} />
       <ContactShadows position={[0, 0.001, 0]} opacity={mode === "night" ? 0.7 : 0.45} scale={14} blur={2.6} far={3} resolution={512} color="#000000" />
     </Canvas>
   );
@@ -225,11 +225,15 @@ function SwapCar({
   return (
     <>
       <group ref={inRef} key={`in-${shown}`}>
-        <Vehicle id={shown} paint={paint} mode={mode} unlocked={unlocked} onClick={() => onCarClick(shown)} />
+        <Suspense fallback={null}>
+          <Vehicle id={shown} paint={paint} mode={mode} unlocked={unlocked} onClick={() => onCarClick(shown)} />
+        </Suspense>
       </group>
       {leaving && (
         <group ref={outRef} key={`out-${leaving}`}>
-          <Vehicle id={leaving} paint={paint} mode={mode} unlocked={false} />
+          <Suspense fallback={null}>
+            <Vehicle id={leaving} paint={paint} mode={mode} unlocked={false} />
+          </Suspense>
         </group>
       )}
     </>

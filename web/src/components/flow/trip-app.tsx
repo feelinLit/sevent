@@ -27,6 +27,7 @@ interface Trip {
   summary?: string;
   when?: string;
   kind?: "getaway" | "long_drive" | "moving" | "city" | "other";
+  vehicle?: VehicleId;
   durationUnit?: "hours" | "days";
   durationAmount?: number;
   distanceKm?: number;
@@ -45,14 +46,64 @@ function lastAssistant(messages: UIMessage[]) {
   return [...messages].reverse().find((m) => m.role === "assistant");
 }
 
-function guessVehicle(trip: Trip | undefined): VehicleId | null {
-  if (!trip?.kind) return null;
-  const c = (trip.conditions ?? []).join(" ").toLowerCase();
-  if (trip.kind === "moving" || /bulky|load/.test(c)) return "van";
-  if (/track|race|formula|f1|f2|circuit/.test(c)) return "formula";
-  if (/convertible|cabrio|sports|coastal/.test(c)) return "cabrio";
-  if (/group|family|minivan/.test(c)) return "minivan";
-  return "sedan";
+function matchVehicleText(text: string): VehicleId | null {
+  const s = text.toLowerCase();
+  if (!s) return null;
+  if (/\b(formula|f1|f2|race\s*car|single-?seater|track\s*day|circuit)\b/.test(s)) return "formula";
+  if (/\b(porsche|911|cabrio|convertible|open[- ]top|sports\s*car|coastal)\b/.test(s)) return "cabrio";
+  if (/\b(vito|minivan|8-?seat|family|group)\b/.test(s)) return "minivan";
+  if (/\b(iveco|daily|sprinter|cargo\s*van|van|truck|moving|bulky|sofa|bed|wardrobe)\b/.test(s)) return "van";
+  if (/\b(audi|a8|sedan|quattro)\b/.test(s)) return "sedan";
+  return null;
+}
+
+function guessVehicle(
+  trip: Trip | undefined,
+  planSpec?: Spec | null,
+  answers?: Record<string, unknown>,
+): VehicleId | null {
+  // Check selected ChoiceChips options first so tapping a car/style chip updates the 3D model live.
+  if (planSpec?.elements && answers) {
+    for (const el of Object.values(planSpec.elements)) {
+      if (el.type !== "ChoiceChips") continue;
+      const p = el.props as {
+        options?: { value?: string; label?: string; hint?: string | null }[];
+        value?: { $bindState?: string };
+      };
+      const key = p.value?.$bindState?.replace("/answers/", "");
+      if (!key) continue;
+      const selected = answers[key];
+      const opt = p.options?.find((o) => o.value === selected);
+      if (opt) {
+        const hit = matchVehicleText(`${opt.value ?? ""} ${opt.label ?? ""} ${opt.hint ?? ""}`);
+        if (hit) return hit;
+      }
+    }
+  }
+
+  // Check Understood chips (e.g. a "Car" chip after a correction).
+  if (planSpec?.elements) {
+    for (const el of Object.values(planSpec.elements)) {
+      if (el.type !== "Understood") continue;
+      const items = (el.props as { items?: { label?: string; value?: string }[] })?.items ?? [];
+      for (const item of items) {
+        const hit = matchVehicleText(`${item.label ?? ""} ${item.value ?? ""}`);
+        if (hit) return hit;
+      }
+    }
+  }
+
+  if (!trip) return null;
+  if (trip.vehicle && VEHICLES[trip.vehicle]) return trip.vehicle;
+  if (trip.kind === "moving") return "van";
+
+  const fromSummary = matchVehicleText(trip.summary ?? "");
+  if (fromSummary) return fromSummary;
+
+  const fromConditions = matchVehicleText((trip.conditions ?? []).join(" "));
+  if (fromConditions) return fromConditions;
+
+  return trip.kind ? "sedan" : null;
 }
 
 /** Questions on the plan screen, so the offer step knows what the answers mean. */
@@ -98,7 +149,16 @@ export function TripApp() {
 
   /* ---------- plan state: answers bound by the generated controls ---------- */
   const [store, setStore] = useState<StateStore>(() => createStateStore({}));
+  const [answersSnap, setAnswersSnap] = useState<Record<string, unknown>>({});
   const [trip, setTrip] = useState<Trip | undefined>();
+  useEffect(() => {
+    const sync = () => {
+      const snap = store.getSnapshot() as { answers?: Record<string, unknown> };
+      setAnswersSnap(snap.answers ?? {});
+    };
+    sync();
+    return store.subscribe(sync);
+  }, [store]);
   useEffect(() => {
     const s = planSpec?.state as { trip?: Trip; answers?: Record<string, unknown> } | undefined;
     if (!s) return;
@@ -198,12 +258,18 @@ export function TripApp() {
 
   /* ---------- what's on the 3D stage ---------- */
   const offerVehicles = useMemo(() => {
-    if (!offerSpec?.root) return [] as VehicleId[];
+    if (!offerSpec?.root) return [] as (VehicleId | undefined)[];
     const deck = offerSpec.elements[offerSpec.root];
-    return (deck?.children ?? [])
-      .map((k) => (offerSpec.elements[k]?.props as { vehicle?: VehicleId })?.vehicle)
-      .filter((v): v is VehicleId => !!v && !!VEHICLES[v]);
+    return (deck?.children ?? []).map((k) => {
+      const v = (offerSpec.elements[k]?.props as { vehicle?: VehicleId })?.vehicle;
+      return v && VEHICLES[v] ? v : undefined;
+    });
   }, [offerSpec]);
+
+  const planVehicle = useMemo(
+    () => guessVehicle(trip, planSpec, answersSnap),
+    [trip, planSpec, answersSnap],
+  );
 
   const stageVehicle: VehicleId =
     screen === "confirm" || screen === "key"
@@ -211,9 +277,9 @@ export function TripApp() {
       : screen === "manual"
         ? draft.vehicle
         : screen === "offer"
-        ? (offerVehicles[focus] ?? offerVehicles[0] ?? guessVehicle(trip) ?? "sedan")
+        ? (offerVehicles[focus] ?? offerVehicles.find((v): v is VehicleId => !!v) ?? planVehicle ?? "sedan")
         : screen === "plan"
-          ? (guessVehicle(trip) ?? "sedan")
+          ? (planVehicle ?? "sedan")
           : "sedan";
 
   const night = screen === "key";
