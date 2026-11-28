@@ -5,10 +5,11 @@ import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
 import { euro } from "@/components/genui/offer-registry";
-import { COVERS, EXTRAS, VEHICLES, priceOption } from "@/lib/fleet";
+import { COVERS, EXTRAS, VEHICLE_IDS, VEHICLES, priceOption } from "@/lib/fleet";
 import { CITIES_BY_ID, CURRENT_USER_USERNAME, getUserByUsername } from "@/lib/mock-users";
 import { cancelBooking, useUpcomingTrips, type BookedTrip } from "@/lib/trips";
 import { cn } from "@/lib/utils";
+import { SeventLogo } from "@/components/brand/sevent-logo";
 
 type Tab = "upcoming" | "past";
 
@@ -21,7 +22,7 @@ export function TripsView() {
   return (
     <div className="flex min-h-full flex-col">
       <header className="px-5 pt-[max(env(safe-area-inset-top),14px)]">
-        <span className="font-display text-[19px] font-bold tracking-[-0.02em] text-ink">Sevent</span>
+        <SeventLogo className="text-ink" />
         <h1 className="mt-6 font-display text-[40px] leading-none font-semibold tracking-[-0.04em] text-ink">Trips</h1>
 
         <div role="tablist" aria-label="Trips" className="mt-5 grid grid-cols-2 gap-1 rounded-full bg-ink/6 p-1">
@@ -95,8 +96,8 @@ function Upcoming({ trips }: { trips: BookedTrip[] | null }) {
 function UpcomingCard({ trip, next }: { trip: BookedTrip; next: boolean }) {
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
-  const v = VEHICLES[trip.vehicle];
-  const c = COVERS[trip.cover];
+  const v = VEHICLES[trip.vehicle] ?? VEHICLES[VEHICLE_IDS[0]];
+  const c = COVERS[trip.cover] ?? COVERS.basic;
   const price = priceOption(trip.vehicle, trip.cover, trip.extras, trip.duration);
 
   return (

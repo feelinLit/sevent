@@ -17,6 +17,8 @@ export interface FlowCtx {
   /** Lena taps an "understood" chip to correct it */
   correct: (label: string, value: string) => void;
   pick: (option: PickedOption) => void;
+  /** Open this option in the step-by-step flow, everything preselected */
+  adjust: (option: PickedOption) => void;
   focus: number;
   setFocus: (i: number) => void;
 }

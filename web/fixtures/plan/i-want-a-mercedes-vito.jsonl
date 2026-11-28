@@ -1,0 +1,7 @@
+{"op":"add","path":"/state/trip","value":{"summary":"Rent a Mercedes Vito minivan","when":"Sat 28 Nov, today","kind":"other","durationUnit":"days","durationAmount":1,"distanceKm":100,"conditions":[]}}
+{"op":"add","path":"/state/answers","value":{"purpose":"luggage","coverLevel":"smart","comfortOverPrice":50}}
+{"op":"add","path":"/root","value":"main"}
+{"op":"add","path":"/elements/main","value":{"type":"PlanScreen","props":{"title":"Your Mercedes Vito","subtitle":"One day, about 100 km, with room for up to 8 seats of space"},"children":["understood","purpose","price-comfort"]}}
+{"op":"add","path":"/elements/understood","value":{"type":"Understood","props":{"items":[{"label":"Car","value":"Mercedes Vito, 8 seats","tone":"neutral"},{"label":"Start","value":"Today, Munich","tone":"neutral"},{"label":"Length","value":"1 day","tone":"neutral"}]},"children":[]}}
+{"op":"add","path":"/elements/purpose","value":{"type":"ChoiceChips","props":{"question":"What will you carry in the Vito?","options":[{"value":"luggage","label":"Luggage or gear","hint":"Suitcases, bikes or skis"},{"value":"people","label":"Friends or family","hint":"Seats for up to 8"},{"value":"moving","label":"Boxes or small move","hint":"Blankets and straps help"}],"value":{"$bindState":"/answers/purpose"}},"children":[]}}
+{"op":"add","path":"/elements/price-comfort","value":{"type":"TradeoffSlider","props":{"question":"How much cover do you want?","minLabel":"Lower price","maxLabel":"Less to pay if something happens","value":{"$bindState":"/answers/comfortOverPrice"}},"children":[]}}

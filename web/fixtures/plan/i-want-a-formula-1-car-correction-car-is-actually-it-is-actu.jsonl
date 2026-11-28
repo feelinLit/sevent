@@ -1,0 +1,7 @@
+{"op":"add","path":"/state/trip","value":{"summary":"A minivan for a trip with room to spare","when":"Sat 28 Nov, today","kind":"other","durationUnit":"days","durationAmount":1,"distanceKm":150,"conditions":[]}}
+{"op":"add","path":"/state/answers","value":{"cargo":"luggage","priceVsComfort":50,"extraDriver":false}}
+{"op":"add","path":"/root","value":"main"}
+{"op":"add","path":"/elements/main","value":{"type":"PlanScreen","props":{"title":"Your minivan plan","subtitle":"One day, about 150 km, plenty of space on board"},"children":["understood","cargo","tradeoff"]}}
+{"op":"add","path":"/elements/understood","value":{"type":"Understood","props":{"items":[{"label":"Car","value":"Mercedes Vito minivan","tone":"neutral"},{"label":"Seats","value":"Up to 8, just you driving","tone":"neutral"},{"label":"Start","value":"Munich, today","tone":"neutral"}]},"children":[]}}
+{"op":"add","path":"/elements/cargo","value":{"type":"ChoiceChips","props":{"question":"What are you taking along?","options":[{"value":"luggage","label":"Luggage","hint":"Up to 6 suitcases and a stroller"},{"value":"sports_gear","label":"Skis or bikes","hint":"Fits inside"},{"value":"nothing_special","label":"Just me and a bag"}],"value":{"$bindState":"/answers/cargo"}},"children":[]}}
+{"op":"add","path":"/elements/tradeoff","value":{"type":"TradeoffSlider","props":{"question":"What matters more on this drive?","minLabel":"Lowest price","maxLabel":"Most comfort","value":{"$bindState":"/answers/priceVsComfort"}},"children":[]}}

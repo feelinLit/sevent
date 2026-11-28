@@ -4,13 +4,13 @@ import { useChat } from "@ai-sdk/react";
 import { createStateStore, type Spec, type StateStore } from "@json-render/core";
 import { JSONUIProvider, Renderer, useJsonRenderMessage } from "@json-render/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
-import { ArrowLeft, ArrowUp, Check, KeyRound, ListChecks, Mic, ShieldCheck, Wallet } from "lucide-react";
+import { ArrowLeft, ArrowUp, Check, KeyRound, Mic, ShieldCheck, Wallet } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { FlowContext, type FlowCtx, type PickedOption } from "@/components/flow/flow-context";
-import { EMPTY_DRAFT, ManualFlow, bookingMeta, finishDraft, newDraft, type ManualDraft } from "@/components/flow/manual-flow";
+import { EMPTY_DRAFT, ManualFlow, bookingMeta, finishDraft, seedDraft, type ManualDraft } from "@/components/flow/manual-flow";
 import { SwipeToConfirm } from "@/components/flow/swipe-to-confirm";
 import { VoiceListener, speechRecognition, type RecCtor } from "@/components/flow/voice-listener";
 import { euro, offerRegistry } from "@/components/genui/offer-registry";
@@ -19,6 +19,7 @@ import { BottomNav } from "@/components/nav/bottom-nav";
 import { COVERS, EXTRAS, VEHICLES, priceOption, type Duration, type VehicleId } from "@/lib/fleet";
 import { saveBooking } from "@/lib/trips";
 import { cn } from "@/lib/utils";
+import { SeventLogo } from "@/components/brand/sevent-logo";
 
 const CarStage = dynamic(() => import("@/components/stage/car-stage"), { ssr: false });
 
@@ -28,10 +29,15 @@ interface Trip {
   summary?: string;
   when?: string;
   kind?: "getaway" | "long_drive" | "moving" | "city" | "other";
+  vehicle?: VehicleId;
   durationUnit?: "hours" | "days";
   durationAmount?: number;
   distanceKm?: number;
   conditions?: string[];
+  /** known places and pickup date, so "Adjust this one" opens prefilled */
+  from?: string;
+  to?: string;
+  startDate?: string;
 }
 
 const EXAMPLES = ["Alpine lake, Saturday to Sunday", "Moving across town on Saturday", "Home for Christmas, 400 km, 23rd to 27th"];
@@ -42,16 +48,64 @@ function lastAssistant(messages: UIMessage[]) {
   return [...messages].reverse().find((m) => m.role === "assistant");
 }
 
-function guessVehicle(trip: Trip | undefined): VehicleId | null {
-  if (!trip?.kind) return null;
-  const c = (trip.conditions ?? []).join(" ").toLowerCase();
-  if (trip.kind === "moving" || /bulky|load/.test(c)) return "van";
-  if (/off-?road|mud|trail/.test(c)) return "defender";
-  if (/convertible|cabrio|sports|coastal/.test(c)) return "cabrio";
-  if (/group|family|minivan/.test(c)) return "minivan";
-  if (/snow|mountain|ice/.test(c)) return "suv";
-  if (trip.kind === "city") return "cart";
-  return "sedan";
+function matchVehicleText(text: string): VehicleId | null {
+  const s = text.toLowerCase();
+  if (!s) return null;
+  if (/\b(formula|f1|f2|race\s*car|single-?seater|track\s*day|circuit)\b/.test(s)) return "formula";
+  if (/\b(porsche|911|cabrio|convertible|open[- ]top|sports\s*car|coastal)\b/.test(s)) return "cabrio";
+  if (/\b(vito|minivan|8-?seat|family|group)\b/.test(s)) return "minivan";
+  if (/\b(iveco|daily|sprinter|cargo\s*van|van|truck|moving|bulky|sofa|bed|wardrobe)\b/.test(s)) return "van";
+  if (/\b(bmw|m4|coupe)\b/.test(s)) return "coupe";
+  return null;
+}
+
+function guessVehicle(
+  trip: Trip | undefined,
+  planSpec?: Spec | null,
+  answers?: Record<string, unknown>,
+): VehicleId | null {
+  // Check selected ChoiceChips options first so tapping a car/style chip updates the 3D model live.
+  if (planSpec?.elements && answers) {
+    for (const el of Object.values(planSpec.elements)) {
+      if (el.type !== "ChoiceChips") continue;
+      const p = el.props as {
+        options?: { value?: string; label?: string; hint?: string | null }[];
+        value?: { $bindState?: string };
+      };
+      const key = p.value?.$bindState?.replace("/answers/", "");
+      if (!key) continue;
+      const selected = answers[key];
+      const opt = p.options?.find((o) => o.value === selected);
+      if (opt) {
+        const hit = matchVehicleText(`${opt.value ?? ""} ${opt.label ?? ""} ${opt.hint ?? ""}`);
+        if (hit) return hit;
+      }
+    }
+  }
+
+  // Check Understood chips (e.g. a "Car" chip after a correction).
+  if (planSpec?.elements) {
+    for (const el of Object.values(planSpec.elements)) {
+      if (el.type !== "Understood") continue;
+      const items = (el.props as { items?: { label?: string; value?: string }[] })?.items ?? [];
+      for (const item of items) {
+        const hit = matchVehicleText(`${item.label ?? ""} ${item.value ?? ""}`);
+        if (hit) return hit;
+      }
+    }
+  }
+
+  if (!trip) return null;
+  if (trip.vehicle && VEHICLES[trip.vehicle]) return trip.vehicle;
+  if (trip.kind === "moving") return "van";
+
+  const fromSummary = matchVehicleText(trip.summary ?? "");
+  if (fromSummary) return fromSummary;
+
+  const fromConditions = matchVehicleText((trip.conditions ?? []).join(" "));
+  if (fromConditions) return fromConditions;
+
+  return trip.kind ? "coupe" : null;
 }
 
 /** Questions on the plan screen, so the offer step knows what the answers mean. */
@@ -97,7 +151,16 @@ export function TripApp() {
 
   /* ---------- plan state: answers bound by the generated controls ---------- */
   const [store, setStore] = useState<StateStore>(() => createStateStore({}));
+  const [answersSnap, setAnswersSnap] = useState<Record<string, unknown>>({});
   const [trip, setTrip] = useState<Trip | undefined>();
+  useEffect(() => {
+    const sync = () => {
+      const snap = store.getSnapshot() as { answers?: Record<string, unknown> };
+      setAnswersSnap(snap.answers ?? {});
+    };
+    sync();
+    return store.subscribe(sync);
+  }, [store]);
   useEffect(() => {
     const s = planSpec?.state as { trip?: Trip; answers?: Record<string, unknown> } | undefined;
     if (!s) return;
@@ -145,14 +208,32 @@ export function TripApp() {
     );
   }, [offer, store, sentence, trip, planSpec]);
 
-  const startManual = useCallback(() => {
-    setMode("manual");
-    setDraft(newDraft());
-    setManualStep(0);
-    setPicked(null);
-    setUnlocked(false);
-    setScreen("manual");
-  }, []);
+  /** Open the step-by-step flow from the options, prefilled with an option (or the trip alone). */
+  const startManual = useCallback(
+    (option?: Pick<PickedOption, "vehicle" | "cover" | "extras">) => {
+      setMode("manual");
+      setDraft(
+        seedDraft({
+          text: [trip?.summary, sentence].filter(Boolean).join(" "),
+          from: trip?.from,
+          to: trip?.to,
+          startDate: trip?.startDate,
+          when: trip?.when,
+          distanceKm: trip?.distanceKm,
+          conditions: trip?.conditions,
+          days: trip?.durationUnit === "hours" ? 1 : trip?.durationAmount,
+          vehicle: option?.vehicle ?? guessVehicle(trip) ?? undefined,
+          cover: option?.cover,
+          extras: option?.extras,
+        }),
+      );
+      setManualStep(0);
+      setPicked(null);
+      setUnlocked(false);
+      setScreen("manual");
+    },
+    [trip, sentence],
+  );
 
   const finishManual = useCallback(() => {
     const done = finishDraft(draft);
@@ -168,32 +249,40 @@ export function TripApp() {
       setFocus,
       correct: (label, value) => setCorrecting({ label, value }),
       pick: (o) => {
+        setMode("ai");
         setPicked(o);
         setScreen("confirm");
       },
+      adjust: (o) => startManual(o),
     }),
-    [duration, focus],
+    [duration, focus, startManual],
   );
 
   /* ---------- what's on the 3D stage ---------- */
   const offerVehicles = useMemo(() => {
-    if (!offerSpec?.root) return [] as VehicleId[];
+    if (!offerSpec?.root) return [] as (VehicleId | undefined)[];
     const deck = offerSpec.elements[offerSpec.root];
-    return (deck?.children ?? [])
-      .map((k) => (offerSpec.elements[k]?.props as { vehicle?: VehicleId })?.vehicle)
-      .filter((v): v is VehicleId => !!v && !!VEHICLES[v]);
+    return (deck?.children ?? []).map((k) => {
+      const v = (offerSpec.elements[k]?.props as { vehicle?: VehicleId })?.vehicle;
+      return v && VEHICLES[v] ? v : undefined;
+    });
   }, [offerSpec]);
+
+  const planVehicle = useMemo(
+    () => guessVehicle(trip, planSpec, answersSnap),
+    [trip, planSpec, answersSnap],
+  );
 
   const stageVehicle: VehicleId =
     screen === "confirm" || screen === "key"
-      ? (picked?.vehicle ?? "suv")
+      ? (picked?.vehicle ?? "coupe")
       : screen === "manual"
         ? draft.vehicle
         : screen === "offer"
-        ? (offerVehicles[focus] ?? offerVehicles[0] ?? guessVehicle(trip) ?? "suv")
+        ? (offerVehicles[focus] ?? offerVehicles.find((v): v is VehicleId => !!v) ?? planVehicle ?? "coupe")
         : screen === "plan"
-          ? (guessVehicle(trip) ?? "suv")
-          : "suv";
+          ? (planVehicle ?? "coupe")
+          : "coupe";
 
   const night = screen === "key";
 
@@ -221,12 +310,16 @@ export function TripApp() {
           screen={screen}
           onBack={() => {
             if (screen === "manual" && manualStep > 0) setManualStep(manualStep - 1);
-            else setScreen(screen === "offer" ? "plan" : screen === "confirm" ? (mode === "manual" ? "manual" : "offer") : "home");
+            else if (screen === "manual") {
+              // back to the same three options, nothing is fetched again
+              setMode("ai");
+              setScreen("offer");
+            } else setScreen(screen === "offer" ? "plan" : screen === "confirm" ? (mode === "manual" ? "manual" : "offer") : "home");
           }}
         />
 
         <AnimatePresence mode="popLayout" initial={false}>
-          {screen === "home" && <Home key="home" onSubmit={startPlan} onManual={startManual} />}
+          {screen === "home" && <Home key="home" onSubmit={startPlan} />}
 
           {screen === "manual" && (
             <Sheet key="manual" top="34%">
@@ -351,9 +444,7 @@ function TopBar({ screen, onBack }: { screen: Screen; onBack: () => void }) {
           <ArrowLeft className="size-5" />
         </button>
       ) : (
-        <span className={cn("font-display text-[19px] font-bold tracking-[-0.02em]", dark ? "text-white" : "text-ink")}>
-          Sevent
-        </span>
+        <SeventLogo className={dark ? "text-white" : "text-ink"} />
       )}
     </div>
   );
@@ -427,7 +518,7 @@ const noSubscribe = () => () => {};
 const serverNull = () => null;
 const speechRecognitionOrNull = (): RecCtor | null => speechRecognition() ?? null;
 
-function Home({ onSubmit, onManual }: { onSubmit: (t: string) => void; onManual: () => void }) {
+function Home({ onSubmit }: { onSubmit: (t: string) => void }) {
   const [text, setText] = useState("");
   const [listening, setListening] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -501,14 +592,6 @@ function Home({ onSubmit, onManual }: { onSubmit: (t: string) => void; onManual:
             </li>
           ))}
         </ul>
-        <button
-          type="button"
-          onClick={onManual}
-          className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white text-[15px] font-medium text-ink ring-1 ring-hairline transition-transform active:scale-[0.98]"
-        >
-          <ListChecks className="size-[18px]" />
-          Choose step by step
-        </button>
       </motion.section>
       <AnimatePresence>
         {listening && SR && (

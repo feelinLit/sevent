@@ -121,3 +121,55 @@ export const WHAT_IFS = [
   { id: "flat", name: "Flat tyre", what: "A nail punctures a tyre", pays: { basic: 180, smart: 0, worry_free: 0 } },
   { id: "theft", name: "Break-in", what: "Someone forces the door at night", pays: { basic: 1500, smart: 300, worry_free: 0 } },
 ] as const;
+
+/* ---------------- prefill the step-by-step flow from the AI's trip ---------------- */
+
+/** Where Lena lives, so trips start here unless the AI says otherwise. */
+export const HOME_PLACE = "Munich";
+
+const LAKE_PLACES = ["Tegernsee", "Füssen"];
+const MOUNTAIN_PLACES = ["Garmisch-Partenkirchen", "Füssen", "Innsbruck", "Tegernsee", "Salzburg"];
+
+export const knownPlace = (v?: string) => PLACE_NAMES.find((n) => n.toLowerCase() === v?.trim().toLowerCase());
+
+/**
+ * A known destination for a trip the AI described in words: a place named in the text,
+ * else the one whose road distance from `from` is closest to the AI's estimate,
+ * among lake or mountain places when the trip is about those.
+ */
+export function guessDestination(from: string, info: { text?: string; distanceKm?: number; conditions?: string[] }) {
+  const text = (info.text ?? "").toLowerCase();
+  // longest names first, so "Munich Airport" wins over "Munich"
+  const named = [...PLACE_NAMES]
+    .sort((a, b) => b.length - a.length)
+    .find((n) => n !== from && text.includes(n.toLowerCase()) && !from.startsWith(n));
+  if (named) return named;
+
+  const hints = `${text} ${(info.conditions ?? []).join(" ")}`.toLowerCase();
+  const pool = /lake|see\b/.test(hints)
+    ? LAKE_PLACES
+    : /alp|mountain|snow|ski|pass/.test(hints)
+      ? MOUNTAIN_PLACES
+      : PLACE_NAMES;
+  const target = info.distanceKm ?? 100;
+  const candidates = pool.filter((n) => routeKm(from, n) > 0);
+  return candidates.sort((a, b) => Math.abs(routeKm(from, a) - target) - Math.abs(routeKm(from, b) - target))[0] ?? "";
+}
+
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const iso = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/** The pickup date (yyyy-mm-dd) from a label like "Sat 28 – Sun 29 Nov", "Sat 5 Dec, 9:00–15:00" or "Today". */
+export function parseStartDate(when: string | undefined, today = new Date()) {
+  if (!when) return undefined;
+  const w = when.toLowerCase();
+  if (/\btoday\b/.test(w) && !/\d{1,2}\s*[a-z]{3}/.test(w)) return iso(today);
+  const day = w.match(/\b(\d{1,2})\b(?!:)/);
+  const month = MONTHS.findIndex((m) => new RegExp(`\\b${m}`).test(w));
+  if (!day || month < 0) return /\btoday\b/.test(w) ? iso(today) : undefined;
+  const d = new Date(today.getFullYear(), month, Number(day[1]), 12);
+  // "5 Jan" said in November means next year
+  if (d.getTime() < today.getTime() - 86_400_000) d.setFullYear(d.getFullYear() + 1);
+  return iso(d);
+}

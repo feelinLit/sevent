@@ -2,7 +2,7 @@
 // every euro shown in the app is computed by `priceOption` below.
 // Prices are illustrative demo values, not SIXT tariffs.
 
-export type VehicleId = "cart" | "sedan" | "suv" | "van" | "minivan" | "defender" | "cabrio";
+export type VehicleId = "coupe" | "van" | "minivan" | "cabrio" | "formula";
 export type CoverId = "basic" | "smart" | "worry_free";
 export type ExtraId =
   | "winter_tyres"
@@ -30,46 +30,18 @@ export interface Vehicle {
 }
 
 export const VEHICLES: Record<VehicleId, Vehicle> = {
-  cart: {
-    id: "cart",
-    name: "Citybug EV",
-    type: "Micro city EV",
-    model: "/models/cart.glb",
-    seats: 1,
-    luggage: "1 backpack + a crate",
-    range: "90 km",
-    traits: ["tiny", "parks anywhere", "city only", "no motorway", "cheapest"],
-    perDay: 24,
-    perHour: 5,
+  coupe: {
+    id: "coupe",
+    name: "BMW M4",
+    type: "Sports coupe",
+    model: "/models/bmw.glb",
+    seats: 4,
+    luggage: "2 medium suitcases",
+    range: "600 km",
+    traits: ["twin-turbo inline-six", "sporty handling", "rear-wheel drive", "fast motorway cruising"],
+    perDay: 149,
+    perHour: 31,
     drive: "RWD",
-    maxKmTrip: 90,
-  },
-  sedan: {
-    id: "sedan",
-    name: "Audi A8",
-    type: "Premium sedan",
-    model: "/models/sedan.glb",
-    seats: 5,
-    luggage: "2 big suitcases",
-    range: "750 km",
-    traits: ["quiet on the motorway", "long-distance comfort", "quattro AWD", "heated seats"],
-    perDay: 79,
-    perHour: 16,
-    drive: "AWD",
-    maxKmTrip: null,
-  },
-  suv: {
-    id: "suv",
-    name: "Mercedes GLS",
-    type: "Large SUV",
-    model: "/models/suv.glb",
-    seats: 7,
-    luggage: "skis + 4 suitcases",
-    range: "700 km",
-    traits: ["4MATIC AWD", "high ground clearance", "snow and mountain roads", "huge boot"],
-    perDay: 109,
-    perHour: 22,
-    drive: "AWD",
     maxKmTrip: null,
   },
   van: {
@@ -100,20 +72,6 @@ export const VEHICLES: Record<VehicleId, Vehicle> = {
     drive: "RWD",
     maxKmTrip: null,
   },
-  defender: {
-    id: "defender",
-    name: "Land Rover Defender",
-    type: "Rugged 4x4",
-    model: "/models/defender.glb",
-    seats: 5,
-    luggage: "expedition gear + 4 bags",
-    range: "680 km",
-    traits: ["4x4 off-road", "high ground clearance", "snow, mud & mountain tracks", "roof rack"],
-    perDay: 119,
-    perHour: 24,
-    drive: "AWD",
-    maxKmTrip: null,
-  },
   cabrio: {
     id: "cabrio",
     name: "Porsche 911 4S Cabrio",
@@ -127,6 +85,20 @@ export const VEHICLES: Record<VehicleId, Vehicle> = {
     perHour: 39,
     drive: "AWD",
     maxKmTrip: null,
+  },
+  formula: {
+    id: "formula",
+    name: "Formula 2",
+    type: "Open-wheel race car",
+    model: "/models/formula.glb",
+    seats: 1,
+    luggage: "helmet & race suit",
+    range: "300 km",
+    traits: ["single-seater", "track day", "aerodynamic downforce", "high-revving V6"],
+    perDay: 349,
+    perHour: 75,
+    drive: "RWD",
+    maxKmTrip: 300,
   },
 };
 
@@ -204,8 +176,8 @@ export function priceOption(
   extraIds: ExtraId[],
   duration: Duration,
 ) {
-  const v = VEHICLES[vehicleId];
-  const c = COVERS[coverId];
+  const v = VEHICLES[vehicleId] ?? VEHICLES[VEHICLE_IDS[0]];
+  const c = COVERS[coverId] ?? COVERS.basic;
   const days = duration.unit === "days" ? Math.max(1, duration.amount) : 1;
   const hourly = duration.unit === "hours";
   const lines: PriceLine[] = [];

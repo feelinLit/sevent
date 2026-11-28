@@ -1,0 +1,7 @@
+{"op":"add","path":"/state/trip","value":{"summary":"Track day in a Formula 2 race car","when":"Today, Sat 28 Nov","kind":"other","durationUnit":"hours","durationAmount":6,"distanceKm":0,"conditions":["track","cold weather"]}}
+{"op":"add","path":"/state/answers","value":{"coverLevel":"worry_free","helmetOwn":true}}
+{"op":"add","path":"/root","value":"main"}
+{"op":"add","path":"/elements/main","value":{"type":"PlanScreen","props":{"title":"Your track day","subtitle":"A few hours in a single-seater, cold weather expected"},"children":["understood","cover","helmet"]}}
+{"op":"add","path":"/elements/understood","value":{"type":"Understood","props":{"items":[{"label":"Car","value":"Formula 2 race car","tone":"neutral"},{"label":"When","value":"Today, about 6 hours","tone":"neutral"},{"label":"Driver","value":"Just you","tone":"neutral"},{"label":"Cold track","value":"Tyres need warming up","tone":"heads_up"}]},"children":[]}}
+{"op":"add","path":"/elements/cover","value":{"type":"ChoiceChips","props":{"question":"How much do you want to risk on damage?","options":[{"value":"worry_free","label":"Worry-free","hint":"You pay €0"},{"value":"smart","label":"Smart","hint":"You pay max €300"},{"value":"basic","label":"Basic","hint":"You pay max €1,500"}],"value":{"$bindState":"/answers/coverLevel"}},"children":[]}}
+{"op":"add","path":"/elements/helmet","value":{"type":"YesNo","props":{"question":"Do you have your own helmet and race suit?","hint":"The car fits a helmet and race suit, nothing else","value":{"$bindState":"/answers/helmetOwn"}},"children":[]}}

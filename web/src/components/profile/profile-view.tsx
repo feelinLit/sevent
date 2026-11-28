@@ -4,6 +4,7 @@ import { ArrowLeft, MapPin } from "lucide-react";
 import Link from "next/link";
 import { CityVisitMap } from "@/components/profile/city-visit-map";
 import { getUserStats, type MockUser } from "@/lib/mock-users";
+import { SeventLogo } from "@/components/brand/sevent-logo";
 
 export function ProfileView({
   user,
@@ -29,9 +30,7 @@ export function ProfileView({
             <ArrowLeft className="size-5" />
           </Link>
         ) : (
-          <span className="font-display text-[19px] font-bold tracking-[-0.02em] text-ink">
-            Sevent
-          </span>
+          <SeventLogo className="text-ink" />
         )}
 
         <span className="rounded-full bg-sheet px-3 py-1 text-[12px] font-medium text-graphite ring-1 ring-hairline">

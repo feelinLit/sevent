@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { priceOption, type CoverId, type Duration, type ExtraId, type VehicleId } from "@/lib/fleet";
+import { COVERS, VEHICLE_IDS, VEHICLES, priceOption, type CoverId, type Duration, type ExtraId, type VehicleId } from "@/lib/fleet";
 
 /** A booked rental that hasn't happened yet. */
 export interface BookedTrip {
@@ -31,7 +31,7 @@ const DEMO_UPCOMING: BookedTrip[] = [
     title: "Home for Christmas",
     when: "Wed 23 Dec to Sun 27 Dec",
     place: "Munich Hauptbahnhof",
-    vehicle: "sedan",
+    vehicle: "coupe",
     cover: "worry_free",
     extras: ["winter_tyres"],
     duration: { unit: "days", amount: 4 },
@@ -42,7 +42,7 @@ const DEMO_UPCOMING: BookedTrip[] = [
     title: "Ski weekend in Garmisch",
     when: "Sat 9 Jan to Sun 10 Jan",
     place: "Munich Airport, Terminal 2",
-    vehicle: "suv",
+    vehicle: "minivan",
     cover: "smart",
     extras: ["winter_tyres", "snow_chains", "roof_box"],
     duration: { unit: "days", amount: 2 },
@@ -74,7 +74,14 @@ function read(): Stored {
   cacheRaw = raw;
   try {
     const v = raw ? (JSON.parse(raw) as Partial<Stored>) : {};
-    cache = { added: Array.isArray(v.added) ? v.added : [], cancelled: Array.isArray(v.cancelled) ? v.cancelled : [] };
+    const added = Array.isArray(v.added)
+      ? v.added.map((t) => ({
+          ...t,
+          vehicle: VEHICLES[t.vehicle] ? t.vehicle : VEHICLE_IDS[0],
+          cover: COVERS[t.cover] ? t.cover : "basic",
+        }))
+      : [];
+    cache = { added, cancelled: Array.isArray(v.cancelled) ? v.cancelled : [] };
   } catch {
     cache = EMPTY;
   }

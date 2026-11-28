@@ -8,10 +8,14 @@ import { euro } from "@/components/genui/offer-registry";
 import { COVERS, EXTRAS, VEHICLES, priceOption, type CoverId, type ExtraId, type VehicleId } from "@/lib/fleet";
 import {
   EXTRA_KM_RATE,
+  HOME_PLACE,
   INCLUDED_KM_PER_DAY,
   PLACE_NAMES,
   STOP_CATEGORIES,
   WHAT_IFS,
+  guessDestination,
+  knownPlace,
+  parseStartDate,
   plannedKm,
   routeKm,
   stopsAlong,
@@ -46,6 +50,43 @@ export function newDraft(): ManualDraft {
   return { ...EMPTY_DRAFT, start: nextSaturday() };
 }
 
+/** What the AI already knows about the trip, plus the option Lena wants to adjust. */
+export interface DraftSeed {
+  text?: string;
+  from?: string;
+  to?: string;
+  startDate?: string;
+  when?: string;
+  days?: number;
+  distanceKm?: number;
+  conditions?: string[];
+  vehicle?: VehicleId;
+  cover?: CoverId;
+  extras?: ExtraId[];
+}
+
+/** A draft prefilled from what's already chosen: the AI's trip and, if any, one of its options. Call from an event handler. */
+export function seedDraft(seed: DraftSeed): ManualDraft {
+  const d = newDraft();
+  const from = knownPlace(seed.from) ?? HOME_PLACE;
+  const named = knownPlace(seed.to);
+  const to = named && named !== from ? named : guessDestination(from, seed);
+  const start = (seed.startDate && /^\d{4}-\d{2}-\d{2}$/.test(seed.startDate) ? seed.startDate : undefined) ?? parseStartDate(seed.when) ?? d.start;
+  const extras = seed.extras ?? [];
+  return {
+    ...d,
+    from,
+    to,
+    start,
+    days: seed.days ? Math.min(21, Math.max(1, Math.round(seed.days))) : d.days,
+    vehicle: seed.vehicle && VEHICLES[seed.vehicle] ? seed.vehicle : d.vehicle,
+    cover: seed.cover && COVERS[seed.cover] ? seed.cover : d.cover,
+    // unlimited km has its own switch on the plan step
+    unlimitedKm: extras.includes("unlimited_km"),
+    extras: extras.filter((e) => e !== "unlimited_km" && !!EXTRAS[e]),
+  };
+}
+
 export const EMPTY_DRAFT: ManualDraft = {
   from: "Munich Airport",
   to: "",
@@ -53,7 +94,7 @@ export const EMPTY_DRAFT: ManualDraft = {
   days: 3,
   stops: [],
   unlimitedKm: false,
-  vehicle: "suv",
+  vehicle: "coupe",
   cover: "smart",
   extras: [],
 };
@@ -128,7 +169,8 @@ export function ManualFlow({ draft, setDraft, step, setStep, onDone }: Props) {
   return (
     <>
       <div className="px-5 pt-5 pb-48">
-        <Progress step={step} onPick={(i) => i < step && setStep(i)} />
+        {/* once the route is set, every step can be revisited, forwards too */}
+        <Progress step={step} reachable={km.one ? MANUAL_STEPS.length - 1 : 0} onPick={setStep} />
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={step}
@@ -168,7 +210,7 @@ export function ManualFlow({ draft, setDraft, step, setStep, onDone }: Props) {
   );
 }
 
-function Progress({ step, onPick }: { step: number; onPick: (i: number) => void }) {
+function Progress({ step, reachable, onPick }: { step: number; reachable: number; onPick: (i: number) => void }) {
   return (
     <ol className="grid grid-cols-4 gap-1.5" aria-label="Steps">
       {MANUAL_STEPS.map((label, i) => (
@@ -176,7 +218,7 @@ function Progress({ step, onPick }: { step: number; onPick: (i: number) => void 
           <button
             type="button"
             onClick={() => onPick(i)}
-            disabled={i >= step}
+            disabled={i === step || i > Math.max(step, reachable)}
             aria-current={i === step ? "step" : undefined}
             className="flex w-full flex-col gap-1.5 text-left disabled:cursor-default"
           >
