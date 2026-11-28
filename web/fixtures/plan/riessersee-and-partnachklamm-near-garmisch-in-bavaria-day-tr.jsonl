@@ -1,0 +1,8 @@
+{"op":"add","path":"/state/trip","value":{"summary":"Day trip to Riessersee and Partnachklamm near Garmisch","when":"Sat 5 Dec","kind":"getaway","durationUnit":"days","durationAmount":1,"distanceKm":90,"conditions":["snow","cold","mountain roads"]}}
+{"op":"add","path":"/state/answers","value":{"gear":"none","comfort":50,"petAlong":false}}
+{"op":"add","path":"/root","value":"main"}
+{"op":"add","path":"/elements/main","value":{"type":"PlanScreen","props":{"title":"Your day in Garmisch","subtitle":"One day, about 90 km each way, snow and cold likely near Garmisch"},"children":["understood","gear","comfort","pet"]}}
+{"op":"add","path":"/elements/understood","value":{"type":"Understood","props":{"items":[{"label":"Where","value":"Riessersee and Partnachklamm","tone":"neutral"},{"label":"When","value":"This weekend, one day","tone":"neutral"},{"label":"Distance","value":"About 90 km each way","tone":"neutral"},{"label":"Weather","value":"Snow likely","tone":"heads_up"}]},"children":[]}}
+{"op":"add","path":"/elements/gear","value":{"type":"ChoiceChips","props":{"question":"Are you taking any gear?","options":[{"value":"none","label":"Just a daypack"},{"value":"sledge","label":"Sledge or snowshoes"},{"value":"skis","label":"Skis or snowboard"}],"value":{"$bindState":"/answers/gear"}},"children":[]}}
+{"op":"add","path":"/elements/comfort","value":{"type":"TradeoffSlider","props":{"question":"What matters more on the drive?","minLabel":"Lower price","maxLabel":"More comfort","value":{"$bindState":"/answers/comfort"}},"children":[]}}
+{"op":"add","path":"/elements/pet","value":{"type":"YesNo","props":{"question":"Is a dog coming along?","hint":"We will pick a car with room and an easy-clean boot","value":{"$bindState":"/answers/petAlong"}},"children":[]}}

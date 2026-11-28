@@ -29,6 +29,21 @@ answers  ──► /api/offer ─► Sonnet 5.5 ──JSONL patches──► …
 - **Planning state:** the planning step writes trip facts to `/state/trip`, and the controls bind to `/answers/*`. Both are sent to the offer step.
 - **Latency:** `reasoningEffort: "low"` on Sonnet 5.5 cuts time-to-first-token from ~7s to ~1s. A full screen streams in 5–7s.
 
+## From a TikTok, Reel or Short
+
+Lena can paste a video link into the trip box, or share it straight to Sevent on Android (the PWA registers a `share_target` in [`manifest.ts`](src/app/manifest.ts)). iOS has no share target for web apps, so on iPhone she pastes the link.
+
+```
+link ──► /api/video ──► yt-dlp metadata (caption, hashtags, location, subtitles) + oEmbed fallback
+                    └─► thumbnail + facts ──► Sonnet 5.5 (vision) ──► { place, sentence, needsWhen }
+                                                                       └─► prefilled sentence ──► /api/plan
+```
+
+- **yt-dlp is optional.** Install it (`pipx install yt-dlp`) or set `YTDLP_BIN`. Without it, YouTube still works via oEmbed (title and thumbnail only). TikTok's oEmbed no longer returns the caption, so TikTok needs yt-dlp. Instagram is best effort and hasn't been tested with a real Reel.
+- **Share target:** Android only offers "install" and the share sheet over HTTPS, so test it on a deployed URL or a tunnel, not the LAN address.
+- **Privacy:** creator names and handles are never sent to the model or written to fixtures. Fixtures don't keep thumbnails either.
+- **Replay:** results are cached in `fixtures/video/` and follow `DEMO_REPLAY` like plan and offer.
+
 ## Demo safety: replay
 
 Every successful LLM response in dev is saved to `fixtures/{plan,offer}/<trip>.jsonl`. `DEMO_REPLAY` controls when they're used:

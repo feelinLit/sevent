@@ -1,6 +1,6 @@
 import "server-only";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
-import { streamText } from "ai";
+import { generateText, streamText, type ModelMessage } from "ai";
 import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -68,6 +68,22 @@ export async function* generate(opts: {
   }
   throw new Error("The LLM returned nothing.");
 }
+
+/** One-shot call that must answer with a single JSON object (no streaming, no replay). */
+export async function completeJson(opts: { instructions: string; messages: ModelMessage[]; timeoutMs?: number }): Promise<unknown> {
+  const { text } = await generateText({
+    model: provider(MODEL),
+    instructions: opts.instructions,
+    messages: opts.messages,
+    providerOptions: { sixt: { reasoningEffort: "low" } },
+    maxRetries: 0,
+    abortSignal: AbortSignal.timeout(opts.timeoutMs ?? 15_000),
+  });
+  const json = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
+  return JSON.parse(json);
+}
+
+export const replayMode = () => REPLAY;
 
 /* ------------------------------ fixtures ------------------------------ */
 
