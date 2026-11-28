@@ -18,6 +18,7 @@ import { BottomNav } from "@/components/nav/bottom-nav";
 import { COVERS, EXTRAS, VEHICLES, priceOption, type Duration, type VehicleId } from "@/lib/fleet";
 import { saveBooking } from "@/lib/trips";
 import { cn } from "@/lib/utils";
+import { SeventLogo } from "@/components/brand/sevent-logo";
 
 const CarStage = dynamic(() => import("@/components/stage/car-stage"), { ssr: false });
 
@@ -442,9 +443,7 @@ function TopBar({ screen, onBack }: { screen: Screen; onBack: () => void }) {
           <ArrowLeft className="size-5" />
         </button>
       ) : (
-        <span className={cn("font-display text-[19px] font-bold tracking-[-0.02em]", dark ? "text-white" : "text-ink")}>
-          Sevent
-        </span>
+        <SeventLogo className={dark ? "text-white" : "text-ink"} />
       )}
     </div>
   );

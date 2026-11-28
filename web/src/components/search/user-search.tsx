@@ -4,6 +4,7 @@ import { ChevronRight, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { getUserStats, searchUsers } from "@/lib/mock-users";
+import { SeventLogo } from "@/components/brand/sevent-logo";
 
 export function UserSearch() {
   const [query, setQuery] = useState("");
@@ -12,9 +13,7 @@ export function UserSearch() {
   return (
     <div className="flex min-h-full flex-col">
       <header className="px-5 pt-[max(env(safe-area-inset-top),14px)] pb-4">
-        <span className="font-display text-[19px] font-bold tracking-[-0.02em] text-ink">
-          Sevent
-        </span>
+        <SeventLogo className="text-ink" />
         <h1 className="mt-5 font-display text-[32px] leading-tight font-semibold tracking-[-0.03em] text-ink">
           Find a driver
         </h1>
