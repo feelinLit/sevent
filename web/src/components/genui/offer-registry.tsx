@@ -63,7 +63,7 @@ export const { registry: offerRegistry } = defineRegistry(offerCatalog, {
     },
 
     OptionCard: ({ props }) => {
-      const { duration, pick } = useFlow();
+      const { duration, pick, adjust } = useFlow();
       const [open, setOpen] = useState(false);
       const v = VEHICLES[props.vehicle as VehicleId];
       const c = COVERS[props.cover as CoverId];
@@ -72,6 +72,8 @@ export const { registry: offerRegistry } = defineRegistry(offerCatalog, {
       const price = c ? priceOption(v.id, c.id, extras, duration) : null;
       const risks = (props.risks ?? []).filter((r) => r?.risk).slice(0, 3);
       const best = /best/i.test(props.tag ?? "");
+      const option: PickedOption | null =
+        price && c ? { tag: props.tag, vehicle: v.id, cover: c.id, extras, why: props.why, risks } : null;
 
       return (
         <motion.article
@@ -166,20 +168,20 @@ export const { registry: offerRegistry } = defineRegistry(offerCatalog, {
             <button
               type="button"
               disabled={!price}
-              onClick={() =>
-                pick({
-                  tag: props.tag,
-                  vehicle: v.id,
-                  cover: c!.id,
-                  extras,
-                  why: props.why,
-                  risks,
-                } satisfies PickedOption)
-              }
+              onClick={() => option && pick(option)}
               className="h-13 w-full rounded-full bg-ink text-[16px] font-medium text-white transition-transform active:scale-[0.98] disabled:opacity-40"
             >
               Take this one
             </button>
+            {option && (
+              <button
+                type="button"
+                onClick={() => adjust(option)}
+                className="mt-1.5 h-11 w-full rounded-full text-[14.5px] font-medium text-ink transition-colors active:bg-ink/5"
+              >
+                Adjust this one
+              </button>
+            )}
           </div>
         </motion.article>
       );

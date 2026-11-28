@@ -4,13 +4,13 @@ import { useChat } from "@ai-sdk/react";
 import { createStateStore, type Spec, type StateStore } from "@json-render/core";
 import { JSONUIProvider, Renderer, useJsonRenderMessage } from "@json-render/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
-import { ArrowLeft, ArrowUp, Check, KeyRound, ListChecks, Mic, ShieldCheck, Wallet } from "lucide-react";
+import { ArrowLeft, ArrowUp, Check, KeyRound, Mic, ShieldCheck, Wallet } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlowContext, type FlowCtx, type PickedOption } from "@/components/flow/flow-context";
-import { EMPTY_DRAFT, ManualFlow, bookingMeta, finishDraft, newDraft, type ManualDraft } from "@/components/flow/manual-flow";
+import { EMPTY_DRAFT, ManualFlow, bookingMeta, finishDraft, seedDraft, type ManualDraft } from "@/components/flow/manual-flow";
 import { SwipeToConfirm } from "@/components/flow/swipe-to-confirm";
 import { euro, offerRegistry } from "@/components/genui/offer-registry";
 import { planRegistry } from "@/components/genui/plan-registry";
@@ -31,6 +31,10 @@ interface Trip {
   durationAmount?: number;
   distanceKm?: number;
   conditions?: string[];
+  /** known places and pickup date, so "Adjust this one" opens prefilled */
+  from?: string;
+  to?: string;
+  startDate?: string;
 }
 
 const EXAMPLES = ["Alpine lake, Saturday to Sunday", "Moving across town on Saturday", "Home for Christmas, 400 km, 23rd to 27th"];
@@ -142,14 +146,32 @@ export function TripApp() {
     );
   }, [offer, store, sentence, trip, planSpec]);
 
-  const startManual = useCallback(() => {
-    setMode("manual");
-    setDraft(newDraft());
-    setManualStep(0);
-    setPicked(null);
-    setUnlocked(false);
-    setScreen("manual");
-  }, []);
+  /** Open the step-by-step flow from the options, prefilled with an option (or the trip alone). */
+  const startManual = useCallback(
+    (option?: Pick<PickedOption, "vehicle" | "cover" | "extras">) => {
+      setMode("manual");
+      setDraft(
+        seedDraft({
+          text: [trip?.summary, sentence].filter(Boolean).join(" "),
+          from: trip?.from,
+          to: trip?.to,
+          startDate: trip?.startDate,
+          when: trip?.when,
+          distanceKm: trip?.distanceKm,
+          conditions: trip?.conditions,
+          days: trip?.durationUnit === "hours" ? 1 : trip?.durationAmount,
+          vehicle: option?.vehicle ?? guessVehicle(trip) ?? undefined,
+          cover: option?.cover,
+          extras: option?.extras,
+        }),
+      );
+      setManualStep(0);
+      setPicked(null);
+      setUnlocked(false);
+      setScreen("manual");
+    },
+    [trip, sentence],
+  );
 
   const finishManual = useCallback(() => {
     const done = finishDraft(draft);
@@ -165,11 +187,13 @@ export function TripApp() {
       setFocus,
       correct: (label, value) => setCorrecting({ label, value }),
       pick: (o) => {
+        setMode("ai");
         setPicked(o);
         setScreen("confirm");
       },
+      adjust: (o) => startManual(o),
     }),
-    [duration, focus],
+    [duration, focus, startManual],
   );
 
   /* ---------- what's on the 3D stage ---------- */
@@ -218,12 +242,16 @@ export function TripApp() {
           screen={screen}
           onBack={() => {
             if (screen === "manual" && manualStep > 0) setManualStep(manualStep - 1);
-            else setScreen(screen === "offer" ? "plan" : screen === "confirm" ? (mode === "manual" ? "manual" : "offer") : "home");
+            else if (screen === "manual") {
+              // back to the same three options, nothing is fetched again
+              setMode("ai");
+              setScreen("offer");
+            } else setScreen(screen === "offer" ? "plan" : screen === "confirm" ? (mode === "manual" ? "manual" : "offer") : "home");
           }}
         />
 
         <AnimatePresence mode="popLayout" initial={false}>
-          {screen === "home" && <Home key="home" onSubmit={startPlan} onManual={startManual} />}
+          {screen === "home" && <Home key="home" onSubmit={startPlan} />}
 
           {screen === "manual" && (
             <Sheet key="manual" top="34%">
@@ -420,7 +448,7 @@ function Thinking({ lines, error, onRetry }: { lines: string[]; error?: string; 
 
 /* ------------------------------- home ------------------------------- */
 
-function Home({ onSubmit, onManual }: { onSubmit: (t: string) => void; onManual: () => void }) {
+function Home({ onSubmit }: { onSubmit: (t: string) => void }) {
   const [text, setText] = useState("");
   const [listening, setListening] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -511,14 +539,6 @@ function Home({ onSubmit, onManual }: { onSubmit: (t: string) => void; onManual:
             </li>
           ))}
         </ul>
-        <button
-          type="button"
-          onClick={onManual}
-          className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white text-[15px] font-medium text-ink ring-1 ring-hairline transition-transform active:scale-[0.98]"
-        >
-          <ListChecks className="size-[18px]" />
-          Choose step by step
-        </button>
       </motion.section>
     </>
   );
