@@ -89,13 +89,36 @@ export function CityVisitMap({ user }: { user: MockUser }) {
     };
   }, [counts, selectedCity]);
 
+  const districtsGeoJson = useMemo<GeoJSON.FeatureCollection<GeoJSON.LineString>>(() => {
+    return {
+      type: "FeatureCollection",
+      features: CITY_REGIONS.flatMap((city) => {
+        const count = counts[city.id] ?? 0;
+        const geo = CITY_BOUNDARIES[city.id];
+        return geo.districts.map((coords) => ({
+          type: "Feature" as const,
+          properties: {
+            id: city.id,
+            tier: visitTier(count),
+          },
+          geometry: {
+            type: "LineString" as const,
+            coordinates: coords,
+          },
+        }));
+      }),
+    };
+  }, [counts]);
+
   // Keep latest GeoJSON in refs for initial map load
   const pointsRef = useRef(pointsGeoJson);
   const limitsRef = useRef(limitsGeoJson);
+  const districtsRef = useRef(districtsGeoJson);
   useEffect(() => {
     pointsRef.current = pointsGeoJson;
     limitsRef.current = limitsGeoJson;
-  }, [pointsGeoJson, limitsGeoJson]);
+    districtsRef.current = districtsGeoJson;
+  }, [pointsGeoJson, limitsGeoJson, districtsGeoJson]);
 
   useEffect(() => {
     const container = mapContainerRef.current;
@@ -125,6 +148,11 @@ export function CityVisitMap({ user }: { user: MockUser }) {
       map.addSource("cities-limits", {
         type: "geojson",
         data: limitsRef.current,
+      });
+
+      map.addSource("cities-districts", {
+        type: "geojson",
+        data: districtsRef.current,
       });
 
       map.addSource("cities-points", {
@@ -174,6 +202,19 @@ export function CityVisitMap({ user }: { user: MockUser }) {
           ],
           "line-width": ["case", ["==", ["get", "selected"], 1], 2.2, 1.4],
           "line-dasharray": [2, 1.5],
+        },
+      });
+
+      map.addLayer({
+        id: "cities-districts-line",
+        type: "line",
+        source: "cities-districts",
+        minzoom: 9,
+        paint: {
+          "line-color": ["case", [">", ["get", "tier"], 0], "#ff5f00", "#6b6860"],
+          "line-opacity": 0.45,
+          "line-width": 1,
+          "line-dasharray": [1.5, 2],
         },
       });
 
@@ -237,9 +278,11 @@ export function CityVisitMap({ user }: { user: MockUser }) {
     if (!mapReady || !mapRef.current) return;
     const pts = mapRef.current.getSource("cities-points") as maplibregl.GeoJSONSource | undefined;
     const lms = mapRef.current.getSource("cities-limits") as maplibregl.GeoJSONSource | undefined;
+    const dst = mapRef.current.getSource("cities-districts") as maplibregl.GeoJSONSource | undefined;
     pts?.setData(pointsGeoJson);
     lms?.setData(limitsGeoJson);
-  }, [mapReady, pointsGeoJson, limitsGeoJson]);
+    dst?.setData(districtsGeoJson);
+  }, [mapReady, pointsGeoJson, limitsGeoJson, districtsGeoJson]);
 
   const focusCity = useCallback((cityId: CityId) => {
     setSelectedCity(cityId);

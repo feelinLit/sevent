@@ -92,7 +92,7 @@ export function ProfileView({
 
       {/* Interactive Map Sheet */}
       <section className="flex-1 rounded-t-[28px] bg-sheet px-5 pt-5 pb-8 shadow-[0_-1px_0_rgba(0,0,0,0.06)]">
-        <CityVisitMap user={user} />
+        <CityVisitMap key={user.username} user={user} />
       </section>
     </div>
   );
