@@ -45,11 +45,9 @@ function guessVehicle(trip: Trip | undefined): VehicleId | null {
   if (!trip?.kind) return null;
   const c = (trip.conditions ?? []).join(" ").toLowerCase();
   if (trip.kind === "moving" || /bulky|load/.test(c)) return "van";
-  if (/off-?road|mud|trail/.test(c)) return "defender";
+  if (/track|race|formula|f1|f2|circuit/.test(c)) return "formula";
   if (/convertible|cabrio|sports|coastal/.test(c)) return "cabrio";
   if (/group|family|minivan/.test(c)) return "minivan";
-  if (/snow|mountain|ice/.test(c)) return "suv";
-  if (trip.kind === "city") return "cart";
   return "sedan";
 }
 
@@ -185,14 +183,14 @@ export function TripApp() {
 
   const stageVehicle: VehicleId =
     screen === "confirm" || screen === "key"
-      ? (picked?.vehicle ?? "suv")
+      ? (picked?.vehicle ?? "sedan")
       : screen === "manual"
         ? draft.vehicle
         : screen === "offer"
-        ? (offerVehicles[focus] ?? offerVehicles[0] ?? guessVehicle(trip) ?? "suv")
+        ? (offerVehicles[focus] ?? offerVehicles[0] ?? guessVehicle(trip) ?? "sedan")
         : screen === "plan"
-          ? (guessVehicle(trip) ?? "suv")
-          : "suv";
+          ? (guessVehicle(trip) ?? "sedan")
+          : "sedan";
 
   const night = screen === "key";
 

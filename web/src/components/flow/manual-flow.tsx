@@ -53,7 +53,7 @@ export const EMPTY_DRAFT: ManualDraft = {
   days: 3,
   stops: [],
   unlimitedKm: false,
-  vehicle: "suv",
+  vehicle: "sedan",
   cover: "smart",
   extras: [],
 };

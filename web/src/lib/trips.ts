@@ -42,7 +42,7 @@ const DEMO_UPCOMING: BookedTrip[] = [
     title: "Ski weekend in Garmisch",
     when: "Sat 9 Jan to Sun 10 Jan",
     place: "Munich Airport, Terminal 2",
-    vehicle: "suv",
+    vehicle: "minivan",
     cover: "smart",
     extras: ["winter_tyres", "snow_chains", "roof_box"],
     duration: { unit: "days", amount: 2 },

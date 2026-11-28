@@ -19,15 +19,13 @@ export interface CarStageProps {
   unlocked?: boolean;
 }
 
-/** Per-vehicle framing so a 2.6 m city bug and a 5.6 m van both fill the frame. */
+/** Per-vehicle framing so every vehicle fills the frame. */
 const FRAMING: Record<VehicleId, { dist: number; y: number }> = {
-  cart: { dist: 6.2, y: 1.1 },
   sedan: { dist: 8.6, y: 0.6 },
-  suv: { dist: 9.0, y: 0.85 },
   van: { dist: 10.5, y: 1.0 },
   minivan: { dist: 9.2, y: 0.85 },
-  defender: { dist: 9.2, y: 0.9 },
   cabrio: { dist: 8.4, y: 0.55 },
+  formula: { dist: 8.8, y: 0.45 },
 };
 
 interface ModelSpec {
@@ -40,8 +38,8 @@ interface ModelSpec {
 const MODEL_SPECS: Record<string, ModelSpec> = {
   "/models/iveco.glb": { targetLength: 5.6 },
   "/models/vito.glb": { targetLength: 4.89 },
-  "/models/defender.glb": { targetLength: 4.75, exclude: ["Plane.007"] },
   "/models/porsche.glb": { targetLength: 4.52 },
+  "/models/formula.glb": { targetLength: 5.2 },
 };
 
 const COLORS = {
@@ -51,12 +49,10 @@ const COLORS = {
 
 const VEHICLE_SOUNDS: Record<VehicleId, string> = {
   cabrio: "/car-sounds/porshe%20sound.wav",
+  formula: "/car-sounds/formula1.wav",
   van: "/car-sounds/van_engine.wav",
   minivan: "/car-sounds/van_engine.wav",
-  cart: "/car-sounds/car_sound.wav",
   sedan: "/car-sounds/car_sound.wav",
-  suv: "/car-sounds/car_sound.wav",
-  defender: "/car-sounds/car_sound.wav",
 };
 
 export default function CarStage({
