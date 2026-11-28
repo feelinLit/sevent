@@ -1,0 +1,8 @@
+{"op":"add","path":"/state/trip","value":{"summary":"Renting a cargo van for a move","when":"Today, a few hours","kind":"moving","durationUnit":"hours","durationAmount":5,"distanceKm":20,"conditions":["bulky load"]}}
+{"op":"add","path":"/state/answers","value":{"biggestItem":"sofa","helpers":"yes","coverLevel":50}}
+{"op":"add","path":"/root","value":"main"}
+{"op":"add","path":"/elements/main","value":{"type":"PlanScreen","props":{"title":"Your Iveco Daily","subtitle":"A few hours today, about 20 km around Munich, bulky load"},"children":["understood","biggest","sizecheck","helpers"]}}
+{"op":"add","path":"/elements/understood","value":{"type":"Understood","props":{"items":[{"label":"Iveco Daily cargo van","value":"12 m³","tone":"neutral"},{"label":"When","value":"Today, about 5 hours","tone":"neutral"},{"label":"Where","value":"Around Munich","tone":"neutral"},{"label":"Load","value":"Bulky","tone":"heads_up"}]},"children":[]}}
+{"op":"add","path":"/elements/biggest","value":{"type":"ChoiceChips","props":{"question":"What's the biggest thing you're moving?","options":[{"value":"sofa","label":"A sofa","hint":"3-seat fits"},{"value":"bed","label":"A bed or wardrobe"},{"value":"boxes","label":"Boxes only"}],"value":{"$bindState":"/answers/biggestItem"}},"children":[]}}
+{"op":"add","path":"/elements/sizecheck","value":{"type":"SizeCheck","props":{"item":"3-seat sofa","size":"about 220 cm long","fits":["van"],"tooSmall":["cart","sedan","cabrio"]},"children":[]}}
+{"op":"add","path":"/elements/helpers","value":{"type":"YesNo","props":{"question":"Want moving blankets, straps and a hand truck?","hint":"Keeps your furniture safe and saves your back","value":{"$bindState":"/answers/helpers"}},"children":[]}}
