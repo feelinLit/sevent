@@ -8,7 +8,7 @@ import { ArrowLeft, ArrowUp, Check, KeyRound, Mic, ShieldCheck, Wallet } from "l
 import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { FlowContext, type FlowCtx, type PickedOption } from "@/components/flow/flow-context";
 import { EMPTY_DRAFT, ManualFlow, bookingMeta, finishDraft, seedDraft, type ManualDraft } from "@/components/flow/manual-flow";
 import { SwipeToConfirm } from "@/components/flow/swipe-to-confirm";
@@ -150,7 +150,10 @@ export function TripApp() {
   /* ---------- plan state: answers bound by the generated controls ---------- */
   const [store, setStore] = useState<StateStore>(() => createStateStore({}));
   const [answersSnap, setAnswersSnap] = useState<Record<string, unknown>>({});
-  const [trip, setTrip] = useState<Trip | undefined>();
+  const [manualTrip, setManualTrip] = useState<Trip | undefined>();
+  const aiTrip = (planSpec?.state as { trip?: Trip } | undefined)?.trip;
+  const activeTrip = mode === "manual" ? manualTrip : aiTrip;
+
   useEffect(() => {
     const sync = () => {
       const snap = store.getSnapshot() as { answers?: Record<string, unknown> };
@@ -164,17 +167,21 @@ export function TripApp() {
     if (!s) return;
     if (s.trip) {
       store.set("/trip", s.trip);
-      setTrip(s.trip);
     }
     for (const [k, v] of Object.entries(s.answers ?? {})) {
       if (store.get(`/answers/${k}`) === undefined) store.set(`/answers/${k}`, v);
     }
   }, [planSpec?.state, store]);
 
-  const duration: Duration = useMemo(
-    () => ({ unit: trip?.durationUnit === "hours" ? "hours" : "days", amount: Math.max(1, Math.round(trip?.durationAmount ?? 1)) }),
-    [trip],
+  const aiDuration: Duration = useMemo(
+    () => ({ unit: aiTrip?.durationUnit === "hours" ? "hours" : "days", amount: Math.max(1, Math.round(aiTrip?.durationAmount ?? 1)) }),
+    [aiTrip],
   );
+  const activeDuration: Duration = useMemo(
+    () => ({ unit: activeTrip?.durationUnit === "hours" ? "hours" : "days", amount: Math.max(1, Math.round(activeTrip?.durationAmount ?? 1)) }),
+    [activeTrip],
+  );
+  const pickupPlace = mode === "manual" ? draft.from : (aiTrip?.from || "Munich Hauptbahnhof");
 
   /* ---------- actions ---------- */
   const startPlan = useCallback(
@@ -183,7 +190,7 @@ export function TripApp() {
       if (!t) return;
       setSentence(t);
       setStore(createStateStore({}));
-      setTrip(undefined);
+      setManualTrip(undefined);
       setPicked(null);
       setUnlocked(false);
       setMode("ai");
@@ -202,9 +209,9 @@ export function TripApp() {
     setScreen("offer");
     void offer.sendMessage(
       { text: "Build my three options." },
-      { body: { sentence, trip, answers: snap.answers ?? {}, questions: questionsFromSpec(planSpec) } },
+      { body: { sentence, trip: aiTrip, answers: snap.answers ?? {}, questions: questionsFromSpec(planSpec) } },
     );
-  }, [offer, store, sentence, trip, planSpec]);
+  }, [offer, store, sentence, aiTrip, planSpec]);
 
   /** Open the step-by-step flow from the options, prefilled with an option (or the trip alone). */
   const startManual = useCallback(
@@ -212,15 +219,15 @@ export function TripApp() {
       setMode("manual");
       setDraft(
         seedDraft({
-          text: [trip?.summary, sentence].filter(Boolean).join(" "),
-          from: trip?.from,
-          to: trip?.to,
-          startDate: trip?.startDate,
-          when: trip?.when,
-          distanceKm: trip?.distanceKm,
-          conditions: trip?.conditions,
-          days: trip?.durationUnit === "hours" ? 1 : trip?.durationAmount,
-          vehicle: option?.vehicle ?? guessVehicle(trip) ?? undefined,
+          text: [aiTrip?.summary, sentence].filter(Boolean).join(" "),
+          from: aiTrip?.from,
+          to: aiTrip?.to,
+          startDate: aiTrip?.startDate,
+          when: aiTrip?.when,
+          distanceKm: aiTrip?.distanceKm,
+          conditions: aiTrip?.conditions,
+          days: aiTrip?.durationUnit === "hours" ? 1 : aiTrip?.durationAmount,
+          vehicle: option?.vehicle ?? guessVehicle(aiTrip) ?? undefined,
           cover: option?.cover,
           extras: option?.extras,
         }),
@@ -230,19 +237,19 @@ export function TripApp() {
       setUnlocked(false);
       setScreen("manual");
     },
-    [trip, sentence],
+    [aiTrip, sentence],
   );
 
   const finishManual = useCallback(() => {
     const done = finishDraft(draft);
-    setTrip(done.trip);
+    setManualTrip(done.trip);
     setPicked(done.picked);
     setScreen("confirm");
   }, [draft]);
 
   const ctx: FlowCtx = useMemo(
     () => ({
-      duration,
+      duration: aiDuration,
       focus,
       setFocus,
       correct: (label, value) => setCorrecting({ label, value }),
@@ -253,7 +260,7 @@ export function TripApp() {
       },
       adjust: (o) => startManual(o),
     }),
-    [duration, focus, startManual],
+    [aiDuration, focus, startManual],
   );
 
   /* ---------- what's on the 3D stage ---------- */
@@ -267,8 +274,8 @@ export function TripApp() {
   }, [offerSpec]);
 
   const planVehicle = useMemo(
-    () => guessVehicle(trip, planSpec, answersSnap),
-    [trip, planSpec, answersSnap],
+    () => guessVehicle(aiTrip, planSpec, answersSnap),
+    [aiTrip, planSpec, answersSnap],
   );
 
   const stageVehicle: VehicleId =
@@ -379,18 +386,18 @@ export function TripApp() {
             <Sheet key="confirm" top="31%">
               <Confirm
                 picked={picked}
-                trip={trip}
-                duration={duration}
+                trip={activeTrip}
+                duration={activeDuration}
                 onConfirm={() => {
                   saveBooking({
                     ...(mode === "manual"
                       ? bookingMeta(draft)
-                      : { title: trip?.summary || sentence, when: trip?.when || "Dates to confirm", place: "Munich Hauptbahnhof" }),
+                      : { title: aiTrip?.summary || sentence, when: aiTrip?.when || "Dates to confirm", place: aiTrip?.from || "Munich Hauptbahnhof" }),
                     vehicle: picked.vehicle,
                     cover: picked.cover,
                     extras: picked.extras,
-                    duration,
-                    total: priceOption(picked.vehicle, picked.cover, picked.extras, duration).total,
+                    duration: activeDuration,
+                    total: priceOption(picked.vehicle, picked.cover, picked.extras, activeDuration).total,
                   });
                   setScreen("key");
                 }}
@@ -402,7 +409,8 @@ export function TripApp() {
             <DigitalKey
               key="key"
               picked={picked}
-              trip={trip}
+              trip={activeTrip}
+              place={pickupPlace}
               unlocked={unlocked}
               onUnlock={() => {
                 setUnlocked(true);
@@ -514,27 +522,64 @@ function Thinking({ lines, error, onRetry }: { lines: string[]; error?: string; 
 
 /* ------------------------------- home ------------------------------- */
 
+type SpeechRec = {
+  lang: string;
+  interimResults: boolean;
+  onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
+  onerror: () => void;
+  onend: () => void;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+};
+
+const noopSubscribe = () => () => {};
+function getSpeechRecognition(): (new () => SpeechRec) | undefined {
+  if (typeof window === "undefined") return undefined;
+  const w = window as unknown as Record<string, unknown>;
+  return (w.SpeechRecognition ?? w.webkitSpeechRecognition) as (new () => SpeechRec) | undefined;
+}
+
 function Home({ onSubmit }: { onSubmit: (t: string) => void }) {
   const [text, setText] = useState("");
   const [listening, setListening] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  type Rec = { lang: string; interimResults: boolean; onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void; onend: () => void; start: () => void };
-  const [SR, setSR] = useState<(new () => Rec) | undefined>();
+  const recRef = useRef<SpeechRec | null>(null);
+  const SR = useSyncExternalStore(noopSubscribe, getSpeechRecognition, () => undefined);
+
   useEffect(() => {
-    const w = window as unknown as Record<string, unknown>;
-    const ctor = (w.SpeechRecognition ?? w.webkitSpeechRecognition) as (new () => Rec) | undefined;
-    if (ctor) setSR(() => ctor);
+    return () => {
+      recRef.current?.abort();
+      recRef.current = null;
+    };
   }, []);
 
   const listen = () => {
     if (!SR) return;
+    if (listening && recRef.current) {
+      recRef.current.stop();
+      return;
+    }
     const r = new SR();
     r.lang = "en-GB";
     r.interimResults = true;
     r.onresult = (e) => setText(Array.from(e.results).map((x) => x[0].transcript).join(""));
-    r.onend = () => setListening(false);
+    r.onerror = () => {
+      setListening(false);
+      recRef.current = null;
+    };
+    r.onend = () => {
+      setListening(false);
+      recRef.current = null;
+    };
+    recRef.current = r;
     setListening(true);
-    r.start();
+    try {
+      r.start();
+    } catch {
+      setListening(false);
+      recRef.current = null;
+    }
   };
 
   return (
@@ -580,12 +625,12 @@ function Home({ onSubmit }: { onSubmit: (t: string) => void }) {
             placeholder="Say where and when, like a text to a friend"
             className="max-h-28 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-[17px] leading-snug outline-none placeholder:text-graphite/80 field-sizing-content"
           />
-          {SR && !text && (
-            <button type="button" onClick={listen} aria-label="Say it instead" className={cn("flex size-11 items-center justify-center rounded-full text-ink", listening && "bg-signal text-white")}>
+          {SR && !text.trim() && (
+            <button type="button" onClick={listen} aria-label={listening ? "Stop listening" : "Say it instead"} className={cn("flex size-11 items-center justify-center rounded-full text-ink", listening && "bg-signal text-white")}>
               <Mic className="size-5" />
             </button>
           )}
-          {text && (
+          {text.trim() && (
             <button type="submit" aria-label="Plan my trip" className="flex size-11 items-center justify-center rounded-full bg-signal text-white active:scale-95">
               <ArrowUp className="size-5" />
             </button>
@@ -663,7 +708,12 @@ function Confirm({ picked, trip, duration, onConfirm }: { picked: PickedOption; 
 
       <dl className="mt-6 divide-y divide-hairline rounded-2xl bg-white ring-1 ring-hairline">
         <Row label="Cover" value={c.excess === 0 ? `${c.name}, €0 to pay` : `${c.name}, max ${euro(c.excess)}`} />
-        {picked.extras.length > 0 && <Row label="Extras" value={picked.extras.map((e) => EXTRAS[e].name).join(", ")} />}
+        {picked.extras.some((e) => !!EXTRAS[e]) && (
+          <Row
+            label="Extras"
+            value={[...new Set(picked.extras)].map((e) => EXTRAS[e]?.name).filter(Boolean).join(", ")}
+          />
+        )}
         <Row label="Driver" value="You, licence checked" icon={<ShieldCheck className="size-4 text-ink" />} />
         <Row label="Pay with" value="Wallet, on swipe" icon={<Wallet className="size-4 text-ink" />} />
       </dl>
@@ -697,12 +747,14 @@ function Row({ label, value, icon }: { label: string; value: string; icon?: Reac
 function DigitalKey({
   picked,
   trip,
+  place,
   unlocked,
   onUnlock,
   onRestart,
 }: {
   picked: PickedOption;
   trip?: Trip;
+  place: string;
   unlocked: boolean;
   onUnlock: () => void;
   onRestart: () => void;
@@ -724,7 +776,7 @@ function DigitalKey({
         </div>
         <span className="rounded-lg bg-white px-2 py-1 font-display text-[14px] font-semibold tracking-wide text-ink tnum">M SX 2030</span>
       </div>
-      <p className="mt-4 text-[14px] leading-snug text-white/70">Munich Hauptbahnhof, level −1, bay 14. Walk up, unlock, drive.</p>
+      <p className="mt-4 text-[14px] leading-snug text-white/70">{place}, level −1, bay 14. Walk up, unlock, drive.</p>
 
       <div className="mt-6 flex items-center gap-4">
         <button

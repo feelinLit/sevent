@@ -10,9 +10,16 @@ const TRACK_PADDING = 8;
 /** Swipe the knob to the end to confirm. Keyboard: focus + Enter/Space. */
 export function SwipeToConfirm({ label, onConfirm }: { label: string; onConfirm: () => void }) {
   const track = useRef<HTMLDivElement>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const x = useMotionValue(0);
   const [done, setDone] = useState(false);
   const [maxDrag, setMaxDrag] = useState(256);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     const el = track.current;
@@ -34,7 +41,7 @@ export function SwipeToConfirm({ label, onConfirm }: { label: string; onConfirm:
     setDone(true);
     animate(x, maxDrag, { type: "spring", stiffness: 400, damping: 40 });
     navigator.vibrate?.(30);
-    setTimeout(onConfirm, 380);
+    timerRef.current = setTimeout(onConfirm, 380);
   };
 
   return (
