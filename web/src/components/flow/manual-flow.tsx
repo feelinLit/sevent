@@ -42,7 +42,7 @@ export interface ManualDraft {
 function nextSaturday() {
   const d = new Date();
   d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7 || 7));
-  return d.toISOString().slice(0, 10);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 /** Call from an event handler: the default pickup date depends on today. */
@@ -155,7 +155,8 @@ interface Props {
 }
 
 export function ManualFlow({ draft, setDraft, step, setStep, onDone }: Props) {
-  const set = <K extends keyof ManualDraft>(k: K, v: ManualDraft[K]) => setDraft((d) => ({ ...d, [k]: v }));
+  const set = <K extends keyof ManualDraft>(k: K, v: ManualDraft[K]) =>
+    setDraft((d) => ({ ...d, [k]: v, ...((k === "from" || k === "to") && d[k] !== v ? { stops: [] } : {}) }));
   const km = plannedKm(draft.from, draft.to, draft.stops);
   const price = priceOf(draft);
 
@@ -318,6 +319,7 @@ function PlanStep({ draft, set }: { draft: ManualDraft; set: Setter }) {
   const over = Math.max(0, km.total - included);
   const scale = Math.max(km.total, included) * 1.15;
   const stops = stopsAlong(draft.from, draft.to);
+  const addedStopsCount = stops.filter((s) => draft.stops.includes(s.id)).length;
   const shown = stops.filter((s) => cat === "all" || s.cat === cat);
   const unlimited = EXTRAS.unlimited_km.perDay ?? 0;
 
@@ -346,7 +348,7 @@ function PlanStep({ draft, set }: { draft: ManualDraft; set: Setter }) {
           )}
         </div>
         <p className="mt-2 text-[13px] text-graphite tnum">
-          {km.one} km there and back{km.detours ? `, ${km.detours} km for stops` : ""}, {km.local} km around town
+          {km.one * 2} km there and back{km.detours ? `, ${km.detours} km for stops` : ""}, {km.local} km around town
         </p>
 
         <div className="mt-4 grid gap-2" role="radiogroup" aria-label="Mileage">
@@ -373,7 +375,7 @@ function PlanStep({ draft, set }: { draft: ManualDraft; set: Setter }) {
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-[15px] font-medium">Stops along your route</span>
           <span className="text-[13px] text-graphite">
-            {draft.stops.length ? `${draft.stops.length} added` : `${stops.length} nearby`}
+            {addedStopsCount ? `${addedStopsCount} added` : `${stops.length} nearby`}
           </span>
         </div>
         {stops.length ? (

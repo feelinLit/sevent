@@ -166,7 +166,8 @@ export function parseStartDate(when: string | undefined, today = new Date()) {
   const w = when.toLowerCase();
   if (/\btoday\b/.test(w) && !/\d{1,2}\s*[a-z]{3}/.test(w)) return iso(today);
   const day = w.match(/\b(\d{1,2})\b(?!:)/);
-  const month = MONTHS.findIndex((m) => new RegExp(`\\b${m}`).test(w));
+  const monthMatch = w.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/);
+  const month = monthMatch ? MONTHS.indexOf(monthMatch[1]) : -1;
   if (!day || month < 0) return /\btoday\b/.test(w) ? iso(today) : undefined;
   const d = new Date(today.getFullYear(), month, Number(day[1]), 12);
   // "5 Jan" said in November means next year
