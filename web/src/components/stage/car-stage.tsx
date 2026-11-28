@@ -19,12 +19,29 @@ export interface CarStageProps {
   unlocked?: boolean;
 }
 
-/** Per-vehicle framing so a 2.6 m city bug and a 5.1 m SUV both fill the frame. */
+/** Per-vehicle framing so a 2.6 m city bug and a 5.6 m van both fill the frame. */
 const FRAMING: Record<VehicleId, { dist: number; y: number }> = {
   cart: { dist: 6.2, y: 1.1 },
   sedan: { dist: 8.6, y: 0.6 },
   suv: { dist: 9.0, y: 0.85 },
-  van: { dist: 12.5, y: 1.2 },
+  van: { dist: 10.5, y: 1.0 },
+  minivan: { dist: 9.2, y: 0.85 },
+  defender: { dist: 9.2, y: 0.9 },
+  cabrio: { dist: 8.4, y: 0.55 },
+};
+
+interface ModelSpec {
+  /** Normalize scale so longest horizontal axis matches this length (meters), and ground min.y = 0. */
+  targetLength: number;
+  /** Mesh/node names to hide (e.g. baked ground planes). */
+  exclude?: string[];
+}
+
+const MODEL_SPECS: Record<string, ModelSpec> = {
+  "/models/iveco.glb": { targetLength: 5.6 },
+  "/models/vito.glb": { targetLength: 4.89 },
+  "/models/defender.glb": { targetLength: 4.75, exclude: ["Plane.007"] },
+  "/models/porsche.glb": { targetLength: 4.52 },
 };
 
 const COLORS = {
@@ -197,20 +214,53 @@ function useRoleMaterials(paint: string) {
 function GltfCar({ url, paint, mode, unlocked }: { url: string; paint: string; mode: StageMode; unlocked: boolean }) {
   const { scene } = useGLTF(url, false, true);
   const mats = useRoleMaterials(paint);
+  const spec = MODEL_SPECS[url];
 
   const car = useMemo(() => {
     const root = scene.clone(true);
+    const exclude = spec?.exclude ? new Set(spec.exclude) : null;
     root.traverse((o) => {
+      if (exclude?.has(o.name)) {
+        o.visible = false;
+        return;
+      }
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh) return;
       const swap = (mat: THREE.Material) => {
+        if ((mat as THREE.MeshStandardMaterial).map) return mat;
         const role = mat.name.split(".")[0] as keyof typeof mats;
         return mats[role] ?? mat;
       };
       mesh.material = Array.isArray(mesh.material) ? mesh.material.map(swap) : swap(mesh.material);
     });
+
+    if (spec) {
+      root.updateMatrixWorld(true);
+      const box = new THREE.Box3();
+      root.traverse((o) => {
+        if (!o.visible) return;
+        const mesh = o as THREE.Mesh;
+        if (mesh.isMesh) box.expandByObject(mesh);
+      });
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      const len = Math.max(size.x, size.z);
+      const k = len > 0 ? spec.targetLength / len : 1;
+      root.scale.multiplyScalar(k);
+      root.updateMatrixWorld(true);
+      box.makeEmpty();
+      root.traverse((o) => {
+        if (!o.visible) return;
+        const mesh = o as THREE.Mesh;
+        if (mesh.isMesh) box.expandByObject(mesh);
+      });
+      const center = new THREE.Vector3();
+      box.getCenter(center);
+      root.position.set(-center.x, -box.min.y, -center.z);
+    }
+
     return root;
-  }, [scene, mats]);
+  }, [scene, mats, spec]);
 
   // Lights come alive at night; a double flash on unlock.
   useFrame(({ clock }) => {
@@ -255,4 +305,4 @@ function PlaceholderVan({ paint }: { paint: string }) {
   );
 }
 
-for (const v of Object.values(VEHICLES)) if (v.model) useGLTF.preload(v.model, false, true);
+for (const v of Object.values(VEHICLES)) if (v.model && !MODEL_SPECS[v.model]) useGLTF.preload(v.model, false, true);

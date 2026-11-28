@@ -2,7 +2,7 @@
 // every euro shown in the app is computed by `priceOption` below.
 // Prices are illustrative demo values, not SIXT tariffs.
 
-export type VehicleId = "cart" | "sedan" | "suv" | "van";
+export type VehicleId = "cart" | "sedan" | "suv" | "van" | "minivan" | "defender" | "cabrio";
 export type CoverId = "basic" | "smart" | "worry_free";
 export type ExtraId =
   | "winter_tyres"
@@ -74,16 +74,58 @@ export const VEHICLES: Record<VehicleId, Vehicle> = {
   },
   van: {
     id: "van",
-    name: "Mercedes Sprinter",
-    type: "Cargo van, 10 m³",
-    model: null,
+    name: "Iveco Daily",
+    type: "Cargo van, 12 m³",
+    model: "/models/iveco.glb",
     seats: 3,
     luggage: "a sofa, a bed and 20 boxes",
     range: "500 km",
     traits: ["fits a 3-seat sofa", "low loading floor", "rent by the hour", "city friendly for its size"],
     perDay: 89,
     perHour: 19,
-    drive: "FWD",
+    drive: "RWD",
+    maxKmTrip: null,
+  },
+  minivan: {
+    id: "minivan",
+    name: "Mercedes Vito",
+    type: "8-seat minivan",
+    model: "/models/vito.glb",
+    seats: 8,
+    luggage: "6 suitcases + stroller",
+    range: "650 km",
+    traits: ["8 seats", "sliding doors", "group & family trips", "fits skis or bikes"],
+    perDay: 85,
+    perHour: 17,
+    drive: "RWD",
+    maxKmTrip: null,
+  },
+  defender: {
+    id: "defender",
+    name: "Land Rover Defender",
+    type: "Rugged 4x4",
+    model: "/models/defender.glb",
+    seats: 5,
+    luggage: "expedition gear + 4 bags",
+    range: "680 km",
+    traits: ["4x4 off-road", "high ground clearance", "snow, mud & mountain tracks", "roof rack"],
+    perDay: 119,
+    perHour: 24,
+    drive: "AWD",
+    maxKmTrip: null,
+  },
+  cabrio: {
+    id: "cabrio",
+    name: "Porsche 911 4S Cabrio",
+    type: "Sports convertible",
+    model: "/models/porsche.glb",
+    seats: 2,
+    luggage: "2 weekend bags",
+    range: "550 km",
+    traits: ["convertible roof", "450 hp flat-six", "AWD grip", "weekend coastal & alpine drives"],
+    perDay: 189,
+    perHour: 39,
+    drive: "AWD",
     maxKmTrip: null,
   },
 };
