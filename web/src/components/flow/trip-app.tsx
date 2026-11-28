@@ -12,6 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlowContext, type FlowCtx, type PickedOption } from "@/components/flow/flow-context";
 import { EMPTY_DRAFT, ManualFlow, bookingMeta, finishDraft, seedDraft, type ManualDraft } from "@/components/flow/manual-flow";
 import { SwipeToConfirm } from "@/components/flow/swipe-to-confirm";
+import { VEHICLE_SOUNDS } from "@/lib/vehicle-sounds";
 import { euro, offerRegistry } from "@/components/genui/offer-registry";
 import { planRegistry } from "@/components/genui/plan-registry";
 import { BottomNav } from "@/components/nav/bottom-nav";
@@ -672,7 +673,7 @@ function Confirm({ picked, trip, duration, onConfirm }: { picked: PickedOption; 
           <p className="font-display text-[40px] leading-none font-semibold tracking-[-0.035em] tnum">{euro(price.total)}</p>
           <p className="max-w-[18ch] text-right text-[13px] leading-snug text-graphite">All-in, under-23 fee included</p>
         </div>
-        <SwipeToConfirm label="Swipe to book" onConfirm={onConfirm} />
+        <SwipeToConfirm label="Swipe to book" onConfirm={onConfirm} sound={VEHICLE_SOUNDS[picked.vehicle]} />
         <p className="mt-2.5 text-center text-[13px] text-graphite">Nothing added at the counter. Free cancellation until pickup.</p>
       </BottomAction>
     </div>

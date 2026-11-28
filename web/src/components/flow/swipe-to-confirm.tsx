@@ -7,9 +7,10 @@ import { useEffect, useRef, useState } from "react";
 const KNOB = 56;
 const TRACK_PADDING = 8;
 
-/** Swipe the knob to the end to confirm. Keyboard: focus + Enter/Space. */
-export function SwipeToConfirm({ label, onConfirm }: { label: string; onConfirm: () => void }) {
+/** Swipe the knob to the end to confirm. Keyboard: focus + Enter/Space. Optional `sound` plays the moment it confirms. */
+export function SwipeToConfirm({ label, onConfirm, sound }: { label: string; onConfirm: () => void; sound?: string }) {
   const track = useRef<HTMLDivElement>(null);
+  const audio = useRef<HTMLAudioElement | null>(null);
   const x = useMotionValue(0);
   const [done, setDone] = useState(false);
   const [maxDrag, setMaxDrag] = useState(256);
@@ -26,12 +27,24 @@ export function SwipeToConfirm({ label, onConfirm }: { label: string; onConfirm:
     return () => ro.disconnect();
   }, []);
 
+  // Preload so playback starts with no delay; still inside the swipe gesture, so autoplay rules allow it.
+  useEffect(() => {
+    if (!sound) return;
+    const a = new Audio(sound);
+    a.preload = "auto";
+    audio.current = a;
+    return () => {
+      audio.current = null;
+    };
+  }, [sound]);
+
   const fill = useTransform(x, (v) => v + KNOB + 4);
   const labelOpacity = useTransform(x, [0, 120], [1, 0]);
 
   const confirm = () => {
     if (done) return;
     setDone(true);
+    audio.current?.play().catch(() => {});
     animate(x, maxDrag, { type: "spring", stiffness: 400, damping: 40 });
     navigator.vibrate?.(30);
     setTimeout(onConfirm, 380);

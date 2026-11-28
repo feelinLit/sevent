@@ -6,6 +6,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { VEHICLES, type VehicleId } from "@/lib/fleet";
+import { VEHICLE_SOUNDS } from "@/lib/vehicle-sounds";
 
 export type StageMode = "studio" | "night";
 
@@ -46,14 +47,6 @@ const MODEL_SPECS: Record<string, ModelSpec> = {
 const COLORS = {
   studio: new THREE.Color("#e6e6e2"),
   night: new THREE.Color("#121417"),
-};
-
-const VEHICLE_SOUNDS: Record<VehicleId, string> = {
-  cabrio: "/car-sounds/porshe%20sound.wav",
-  formula: "/car-sounds/formula1.wav",
-  van: "/car-sounds/van_engine.wav",
-  minivan: "/car-sounds/van_engine.wav",
-  coupe: "/car-sounds/car_sound.wav",
 };
 
 export default function CarStage({
