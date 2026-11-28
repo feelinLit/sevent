@@ -8,11 +8,12 @@ import { ArrowLeft, ArrowUp, Check, KeyRound, Mic, ShieldCheck, Wallet } from "l
 import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlowContext, type FlowCtx, type PickedOption } from "@/components/flow/flow-context";
 import { EMPTY_DRAFT, ManualFlow, bookingMeta, finishDraft, seedDraft, type ManualDraft } from "@/components/flow/manual-flow";
 import { SwipeToConfirm } from "@/components/flow/swipe-to-confirm";
-import { VoiceListener, speechRecognition, type RecCtor } from "@/components/flow/voice-listener";
+import { VoiceChat } from "@/components/flow/voice-chat";
+import type { LiveTripResult } from "@/lib/live-rental";
 import { euro, offerRegistry } from "@/components/genui/offer-registry";
 import { planRegistry } from "@/components/genui/plan-registry";
 import { BottomNav } from "@/components/nav/bottom-nav";
@@ -208,6 +209,33 @@ export function TripApp() {
     );
   }, [offer, store, sentence, trip, planSpec]);
 
+  const startOfferFromVoice = useCallback(
+    (result: LiveTripResult) => {
+      setSentence(result.sentence);
+      setTrip(result.trip);
+      setStore(createStateStore({ trip: result.trip, answers: result.answers }));
+      setPicked(null);
+      setUnlocked(false);
+      setMode("ai");
+      plan.setMessages([]);
+      offer.setMessages([]);
+      setFocus(0);
+      setScreen("offer");
+      void offer.sendMessage(
+        { text: "Build my three options." },
+        {
+          body: {
+            sentence: result.sentence,
+            trip: result.trip,
+            answers: result.answers,
+            questions: result.questions,
+          },
+        },
+      );
+    },
+    [plan, offer],
+  );
+
   /** Open the step-by-step flow from the options, prefilled with an option (or the trip alone). */
   const startManual = useCallback(
     (option?: Pick<PickedOption, "vehicle" | "cover" | "extras">) => {
@@ -319,7 +347,7 @@ export function TripApp() {
         />
 
         <AnimatePresence mode="popLayout" initial={false}>
-          {screen === "home" && <Home key="home" onSubmit={startPlan} />}
+          {screen === "home" && <Home key="home" onSubmit={startPlan} onVoiceComplete={startOfferFromVoice} />}
 
           {screen === "manual" && (
             <Sheet key="manual" top="34%">
@@ -514,15 +542,10 @@ function Thinking({ lines, error, onRetry }: { lines: string[]; error?: string; 
 
 /* ------------------------------- home ------------------------------- */
 
-const noSubscribe = () => () => {};
-const serverNull = () => null;
-const speechRecognitionOrNull = (): RecCtor | null => speechRecognition() ?? null;
-
-function Home({ onSubmit }: { onSubmit: (t: string) => void }) {
+function Home({ onSubmit, onVoiceComplete }: { onSubmit: (t: string) => void; onVoiceComplete: (res: LiveTripResult) => void }) {
   const [text, setText] = useState("");
   const [listening, setListening] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const SR = useSyncExternalStore(noSubscribe, speechRecognitionOrNull, serverNull);
 
   return (
     <>
@@ -567,8 +590,8 @@ function Home({ onSubmit }: { onSubmit: (t: string) => void }) {
             placeholder="Say where and when, like a text to a friend"
             className="max-h-28 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-[17px] leading-snug outline-none placeholder:text-graphite/80 field-sizing-content"
           />
-          {SR && !text && (
-            <button type="button" onClick={() => setListening(true)} aria-label="Say it instead" className="flex size-11 items-center justify-center rounded-full text-ink active:bg-ink/5">
+          {!text && (
+            <button type="button" onClick={() => setListening(true)} aria-label="Talk to Sevent" className="flex size-11 items-center justify-center rounded-full text-ink active:bg-ink/5">
               <Mic className="size-5" />
             </button>
           )}
@@ -594,14 +617,16 @@ function Home({ onSubmit }: { onSubmit: (t: string) => void }) {
         </ul>
       </motion.section>
       <AnimatePresence>
-        {listening && SR && (
-          <VoiceListener
-            SR={SR}
+        {listening && (
+          <VoiceChat
             onCancel={() => setListening(false)}
-            onDone={(t) => {
-              setText(t);
+            onComplete={(res) => {
               setListening(false);
-              requestAnimationFrame(() => inputRef.current?.focus());
+              onVoiceComplete(res);
+            }}
+            onFallbackText={(t) => {
+              setListening(false);
+              onSubmit(t);
             }}
           />
         )}
