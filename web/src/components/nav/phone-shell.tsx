@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { BottomNav } from "@/components/nav/bottom-nav";
 import { cn } from "@/lib/utils";
 
 export function PhoneShell({ children, className }: { children: ReactNode; className?: string }) {
@@ -11,7 +10,6 @@ export function PhoneShell({ children, className }: { children: ReactNode; class
       )}
     >
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
-      <BottomNav />
     </main>
   );
 }

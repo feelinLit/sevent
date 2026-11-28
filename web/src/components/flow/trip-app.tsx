@@ -15,7 +15,6 @@ import { SwipeToConfirm } from "@/components/flow/swipe-to-confirm";
 import { VoiceListener, speechRecognition, type RecCtor } from "@/components/flow/voice-listener";
 import { euro, offerRegistry } from "@/components/genui/offer-registry";
 import { planRegistry } from "@/components/genui/plan-registry";
-import { BottomNav } from "@/components/nav/bottom-nav";
 import { COVERS, EXTRAS, VEHICLES, priceOption, type Duration, type VehicleId } from "@/lib/fleet";
 import { saveBooking } from "@/lib/trips";
 import { cn } from "@/lib/utils";
@@ -423,11 +422,6 @@ export function TripApp() {
           )}
         </AnimatePresence>
 
-        {screen === "home" && (
-          <div className="absolute inset-x-0 bottom-0 z-30">
-            <BottomNav />
-          </div>
-        )}
       </main>
     </FlowContext.Provider>
   );
@@ -545,7 +539,7 @@ function Home({ onSubmit }: { onSubmit: (t: string) => void }) {
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: "100%" }}
         transition={sheetSpring}
-        className="absolute inset-x-0 bottom-0 z-20 rounded-t-[28px] bg-sheet px-4 pt-4 pb-[calc(max(env(safe-area-inset-bottom),16px)+72px)] text-ink shadow-[0_-1px_0_rgba(255,255,255,0.06)]"
+        className="absolute inset-x-0 bottom-0 z-20 rounded-t-[28px] bg-sheet px-4 pt-4 pb-[max(env(safe-area-inset-bottom),16px)] text-ink shadow-[0_-1px_0_rgba(255,255,255,0.06)]"
       >
         <form
           onSubmit={(e) => {
