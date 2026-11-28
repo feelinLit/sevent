@@ -1,0 +1,671 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Sevent booking steps</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+/* Sevent design tokens, same as web/DESIGN.md: studio backdrop, sheet, ink, graphite, signal orange for action only.
+   Layout: one long horizontal world. The camera pans right from step to step. */
+:root{
+  --studio:#E6E6E2; --sheet:#F6F6F4; --card:#FFFFFF; --ink:#17150F; --graphite:#6B6860; --signal:#FF5F00; --signal-ink:#C24600;
+  --hairline:#D9D8D3; --soft:#ECEBE7; --destructive:#C62828;
+  --fg:var(--ink); --muted:var(--graphite); --line:var(--hairline);
+  --display:"Bricolage Grotesque","Segoe UI",sans-serif; --body:"Instrument Sans","Segoe UI",system-ui,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--studio);color:var(--ink);font-family:var(--body);font-size:15px;overflow:hidden;-webkit-font-smoothing:antialiased}
+.phone{container:app/inline-size;position:relative;width:100%;height:100%;background:var(--studio);overflow:hidden}
+@media (min-width:640px) and (min-height:720px){
+  body{display:grid;place-items:center;background:#D4D4CF}
+  .phone{width:400px;height:min(860px,calc(100vh - 32px));box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+  .side-note{display:block}
+}
+.side-note{display:none;position:fixed;left:24px;bottom:24px;max-width:260px;font-size:13px;color:var(--graphite);line-height:1.45}
+.side-note b{display:block;font-family:var(--display);font-weight:600;font-size:15px;color:var(--ink);margin-bottom:4px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.tnum,.pr,.price,.total,.kv,.row{font-variant-numeric:tabular-nums}
+
+/* top bar */
+.hud{height:60px;display:flex;align-items:center;gap:12px;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));background:var(--studio);color:var(--ink);position:relative;z-index:20;border-bottom:1px solid var(--hairline)}
+.logo{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:-.02em;white-space:nowrap}
+.steps{flex:1;display:flex;gap:2px;justify-content:center;min-width:0;overflow:hidden}
+.step{display:flex;align-items:center;gap:6px;border:0;background:none;padding:6px 8px;border-radius:99px;font-size:13px;font-weight:500;color:var(--graphite);white-space:nowrap}
+.step .n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1px var(--hairline);color:var(--graphite)}
+.step.done{color:var(--ink)}.step.done .n{background:var(--ink);color:#fff;box-shadow:none}
+.step.now{color:var(--ink)}.step.now .n{box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink)}
+.step:disabled{cursor:default}
+.total{font-family:var(--display);font-weight:600;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.total small{font-family:var(--body);font-weight:400;font-size:12.5px;letter-spacing:0;color:var(--graphite);margin-right:6px}
+
+/* world */
+.view{position:relative;height:calc(100% - 60px);overflow:hidden}
+.strip{position:absolute;inset:0 auto 0 0;display:flex;height:100%;transition:transform 1s cubic-bezier(.65,0,.25,1);will-change:transform}
+.strip.now{transition:none}
+.frame{flex:none;height:100%;overflow-y:auto;overflow-x:hidden;padding:24px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px));position:relative}
+#fChar,#fPlan,#fCars,#fBuild,#fDesk{width:calc(var(--vw)*100)}
+h2{font-family:var(--display);font-weight:600;font-size:clamp(24px,2.3vw,30px);line-height:1.05;letter-spacing:-.03em;margin:0 0 6px;text-wrap:balance}
+.lede{color:var(--graphite);margin:4px 0 0;font-size:15px;line-height:1.45;max-width:60ch}
+.cta{border:0;border-radius:999px;min-height:52px;padding:0 24px;font-weight:500;font-size:16px;background:var(--ink);color:#fff;transition:transform .15s var(--ease),background .2s}
+.cta:active{transform:scale(.98)}
+.cta:disabled{background:rgba(23,21,15,.25);cursor:not-allowed}
+.ghost{border:0;box-shadow:inset 0 0 0 1px var(--hairline);background:var(--card);border-radius:999px;min-height:44px;padding:0 16px;font-weight:500;font-size:14px}
+.card{background:var(--card);box-shadow:0 0 0 1px var(--hairline);border-radius:20px;padding:16px 18px}
+.h3{font-family:var(--body);font-weight:600;font-size:15px;color:var(--ink);margin:0 0 12px}
+.ai{font-size:11px;font-weight:500;color:var(--graphite);box-shadow:inset 0 0 0 1px var(--hairline);border-radius:99px;padding:1px 7px;vertical-align:1px}
+
+/* step 1: where and when */
+#fChar{display:flex;flex-direction:column;align-items:center}
+.intro{width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px}
+.big{font-family:var(--display);font-weight:600;font-size:32px;line-height:1;letter-spacing:-.04em;margin:8px 0 4px}
+.form{background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--hairline);overflow:hidden}
+.fr{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 16px;border-top:1px solid var(--hairline);transition:box-shadow .2s}
+.fr:first-child{border-top:0}
+.fr span{color:var(--graphite);font-size:14px;flex:none;width:44px}
+.fr input{flex:1;min-width:0;border:0;background:none;font:500 16px var(--body);color:var(--ink);padding:12px 0;text-align:right}
+.fr input:focus-visible{outline:none}
+.fr:focus-within,.fr:has(input.on){box-shadow:inset 3px 0 0 var(--ink)}
+.fr.two{padding:0;gap:0}.fr.two:focus-within{box-shadow:none}
+.fr.two label{flex:1;display:flex;align-items:center;gap:10px;padding:0 16px;min-height:50px;min-width:0}
+.fr.two label+label{border-left:1px solid var(--hairline);flex:0 0 38%}
+.fr.two span{width:auto}
+.tip{font-size:13.5px;color:var(--graphite);line-height:1.4}
+
+/* step 2: plan */
+.recd summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
+.recd summary::-webkit-details-marker{display:none}
+.recd summary small{display:block;color:var(--graphite);font-size:13px;margin-top:4px;font-weight:400}
+.recd .chev{width:9px;height:9px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:rotate(45deg);transition:transform .25s;flex:none;margin-right:4px}
+.recd[open] .chev{transform:rotate(-135deg)}
+.recd[open] summary{margin-bottom:12px}
+#fPlan{display:flex;flex-direction:column;gap:12px}
+.tiers{display:grid;gap:8px}
+.tier{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;text-align:left;width:100%;background:var(--sheet);border:0;box-shadow:inset 0 0 0 1px transparent;border-radius:14px;padding:11px 13px;transition:box-shadow .2s,background .2s}
+.tier b{font-size:15px;font-weight:600}.tier small{grid-column:1/-1;color:var(--graphite);font-size:13px}
+.tier .pr{font-size:13.5px;font-weight:500;text-align:right}
+.tier.on{box-shadow:inset 0 0 0 1.5px var(--ink);background:var(--card)}
+.chipx{display:flex;gap:4px 12px;flex-wrap:wrap;grid-column:1/-1;margin-top:2px}
+.cv{font-size:12.5px;font-weight:500;color:var(--graphite)}
+.cv.ok{color:var(--ink)}.cv.ok::before{content:"✓ "}.cv.warn{color:var(--signal-ink)}
+.meter{position:relative;height:8px;border-radius:99px;background:var(--soft);overflow:visible;margin:12px 0 6px}
+.meter .fill{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:99px;transition:width .6s var(--ease)}
+.meter .over{position:absolute;top:0;bottom:0;border-radius:0 99px 99px 0;background:repeating-linear-gradient(45deg,var(--signal) 0 4px,transparent 4px 8px);transition:all .6s var(--ease)}
+.meter .lim{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);box-shadow:0 0 0 2px var(--card);transition:left .6s var(--ease)}
+.kmrow{display:flex;justify-content:space-between;font-size:13.5px;color:var(--graphite);font-variant-numeric:tabular-nums}
+.kmrow b{font-family:var(--display);font-weight:600;font-size:16px;color:var(--ink)}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.filters button{border:0;box-shadow:inset 0 0 0 1px var(--hairline);background:var(--card);border-radius:99px;padding:6px 13px;font-size:13.5px;font-weight:500}
+.filters button.on{background:var(--ink);box-shadow:none;color:#fff}
+.recs{display:grid;gap:8px}
+.rec{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 10px;border-radius:14px;background:var(--sheet);box-shadow:inset 0 0 0 1px transparent;transition:box-shadow .2s,background .2s}
+.rec.on{box-shadow:inset 0 0 0 1.5px var(--ink);background:var(--card)}
+.rec .ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:12.5px}
+.rec b{font-size:14.5px;font-weight:600;display:block}.rec small{color:var(--graphite);font-size:12.5px}
+.rec button{border:0;border-radius:99px;padding:7px 12px;font-weight:500;font-size:13px;background:var(--card);box-shadow:inset 0 0 0 1px var(--hairline);white-space:nowrap}
+.rec.on button{background:var(--ink);color:#fff;box-shadow:none}
+
+/* step 3: car picker */
+#fCars{display:flex;flex-direction:column;gap:6px}
+.slotwrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start;margin-top:10px}
+.cabinet{position:relative;min-width:0}
+.slotwrap>*{min-width:0}
+.reels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;position:relative}
+.reel{background:var(--card);box-shadow:0 0 0 1px var(--hairline);border-radius:20px;padding:12px 8px 8px;outline:none;transition:box-shadow .2s}
+.reel.on{box-shadow:0 0 0 1.5px var(--ink)}
+.reel:focus-visible{box-shadow:0 0 0 2px var(--signal)}
+.reel-head{text-align:center;color:var(--ink);padding:0 2px 8px}
+.reel-head b{display:block;font-family:var(--display);font-weight:600;font-size:14px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reel-head small{font-size:12px;color:var(--graphite);font-variant-numeric:tabular-nums}
+.reel-win{position:relative;overflow:hidden;border-radius:14px;background:var(--sheet);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.reel-win::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(var(--sheet),rgba(246,246,244,0) 34%,rgba(246,246,244,0) 66%,var(--sheet))}
+.reel-win::after{content:"";position:absolute;left:0;right:0;top:50%;height:var(--h);transform:translateY(-50%);z-index:3;pointer-events:none;border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline)}
+.reel.on .reel-win::after{border-color:var(--ink)}
+.drum{position:absolute;left:4px;right:4px;top:50%}
+.slot{position:absolute;left:0;right:0;top:0;will-change:transform,opacity,filter;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 4px 6px}
+.slot img{width:118%;height:64%;object-fit:cover;object-position:50% 58%;pointer-events:none}
+.slot .nm{font-size:12px;font-weight:600;text-align:center;line-height:1.15;color:var(--ink);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .pz{font-size:11.5px;font-weight:500;color:var(--graphite);font-variant-numeric:tabular-nums}
+.reel-btns{display:flex;gap:6px;margin-top:8px}
+.reel-btns button{flex:1;border:0;border-radius:99px;background:var(--sheet);color:var(--ink);padding:6px 0;font-size:11px}
+.reel-btns button:hover{background:var(--soft)}
+.pickcard{background:var(--card);box-shadow:0 0 0 1px var(--hairline);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px;position:sticky;top:0}
+.pickcard .ph{aspect-ratio:752/360;background:var(--sheet);border-radius:14px;overflow:hidden;display:grid;place-items:center}
+.pickcard .ph img{width:112%;object-fit:cover;object-position:50% 60%}
+.pickcard h3{font-family:var(--display);font-weight:600;font-size:22px;letter-spacing:-.02em;line-height:1.1;margin:0}
+.pickcard .sub{color:var(--graphite);font-size:13.5px;margin-top:2px}
+.specs{display:flex;gap:6px;flex-wrap:wrap}
+.specs span{font-size:13px;background:var(--sheet);border-radius:99px;padding:4px 11px}
+.rec-badge{font-size:13px;line-height:1.4;background:var(--sheet);color:var(--ink);border-radius:14px;padding:9px 12px}
+.rec-badge b{color:var(--signal-ink);font-weight:600}
+.pickcard .pp{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.pickcard .pp b{font-family:var(--display);font-weight:600;font-size:30px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.pickcard .pp b small{font-family:var(--body);font-size:14px;font-weight:400;letter-spacing:0;color:var(--graphite)}
+.pickcard .pp>small{color:var(--graphite);font-size:13px;font-variant-numeric:tabular-nums}
+.src{font-size:12.5px;color:var(--graphite);margin-top:8px}
+@container app (max-width:1100px){.slotwrap{grid-template-columns:1fr}.pickcard{position:static}}
+.suggest{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:13.5px;color:var(--graphite)}
+@container app (max-width:700px){.reels{grid-template-columns:repeat(5,150px);overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory;margin:0 -16px;padding-left:16px;padding-right:16px}.reel{scroll-snap-align:center}.pickcard .pp b{font-size:24px}h2{font-size:24px}}
+
+@container app (max-width:860px){
+  #fCars{display:flex;flex-direction:column;overflow:hidden;padding-top:16px;padding-bottom:14px}
+  #fCars .lede,#fCars .src{display:none}
+  #fCars h2{margin:0}
+  .slotwrap{display:flex;flex-direction:column;align-items:stretch;flex:1;min-height:0;gap:10px;margin-top:8px}
+  .cabinet{flex:1;min-height:0;display:flex;flex-direction:column}
+  .reels{position:relative;display:block;flex:1;min-height:0;overflow:visible!important;margin:0!important;padding:0!important;touch-action:pan-y}
+  .reel{position:absolute;left:50%;top:0;width:60%;transition:transform .55s var(--ease),opacity .45s,filter .45s;transform-origin:50% 50%}
+  .reel:not(.on) .reel-btns{visibility:hidden}
+  .suggest{margin-top:8px}.suggest span{display:none}
+  .pickcard{flex:0 0 40%;min-height:0;position:static;padding:12px 14px;gap:6px;overflow:hidden;display:grid;grid-template-columns:44% minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;column-gap:12px}
+  .pickcard .ph{grid-column:1;grid-row:1/4;aspect-ratio:auto;height:100%;min-height:0}
+  .pickcard h3{font-size:18px}
+  .pickcard .specs{grid-column:2;grid-row:2;align-self:start}.pickcard .specs span{font-size:12px;padding:3px 9px}
+  .pickcard .rec-badge{grid-column:1/-1;font-size:12px;padding:6px 10px;line-height:1.35;overflow:hidden}
+  .pickcard .pp{grid-column:1/-1;align-self:end}.pickcard .cta{grid-column:1/-1;min-height:48px}
+}
+/* step 4: cover and extras */
+.build{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
+.stage{position:relative;margin-top:14px;background:#FBFBFA;box-shadow:0 0 0 1px var(--hairline);border-radius:22px;overflow:hidden;background-image:linear-gradient(#F0EFEB 1px,transparent 1px),linear-gradient(90deg,#F0EFEB 1px,transparent 1px);background-size:26px 26px}
+.stage svg{display:block;width:100%;height:auto}
+.side{display:flex;flex-direction:column;gap:12px}
+.opt{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;width:100%;background:var(--sheet);border:0;box-shadow:inset 0 0 0 1px transparent;border-radius:14px;padding:9px 12px;margin-bottom:6px;transition:box-shadow .2s,background .2s}
+.opt svg{width:32px;height:32px}.opt b{font-size:14.5px;font-weight:600;display:block}.opt small{font-size:12.5px;color:var(--graphite)}
+.opt .pr{font-size:13px;font-weight:500;text-align:right}
+.opt.on{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.whatif{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.whatif span{font-weight:500;font-size:14px;margin-right:2px}
+.wi{border:0;box-shadow:inset 0 0 0 1px var(--hairline);background:var(--card);border-radius:99px;padding:7px 13px;font-weight:500;font-size:13.5px}
+.verdict{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--card);box-shadow:0 0 0 1px var(--hairline),0 8px 20px -14px rgba(0,0,0,.3);border-radius:16px;padding:10px 14px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 24px)}
+.verdict b{font-weight:600}.verdict .ok{color:var(--ink)}.verdict .bad{color:var(--signal-ink)}
+.verdict button{border:0;border-radius:99px;background:var(--ink);color:#fff;font-weight:500;font-size:13px;padding:6px 12px}
+.it{transform-box:fill-box;transform-origin:center}
+.in-drop{animation:drop .6s var(--ease) both}.in-slide{animation:slide .6s var(--ease) both}.in-pop{animation:pop .45s var(--ease) both}.in-spin{animation:pop .5s var(--ease) both}
+@keyframes drop{0%{transform:translateY(-60px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes slide{0%{transform:translateX(-80px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:none;opacity:1}}
+.mk-in{animation:pop .4s var(--ease) both}
+.flash{animation:flash .6s ease-out}@keyframes flash{0%{stroke-opacity:1}100%{stroke-opacity:.35}}
+
+@container app (max-width:980px){
+  .build>div:first-child{display:contents}
+  .build .stage{position:sticky;top:-24px;z-index:6;margin:8px -16px 0;border-radius:0 0 20px 20px;box-shadow:0 1px 0 var(--hairline)}
+  .build .whatif{margin-top:0}
+}
+/* step 5: driver and confirm */
+.desk{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:24px;margin-top:20px;align-items:start;max-width:1180px}
+.lic{position:relative;width:100%;max-width:580px;border-radius:20px;padding:18px 18px 34px;background:var(--card);box-shadow:0 0 0 1px var(--hairline);display:flex;flex-direction:column;gap:10px}
+.lic-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lic-top b{font-family:var(--display);font-weight:600;font-size:18px;letter-spacing:-.02em}
+.lic-top span{font-size:12px;color:var(--graphite);background:var(--sheet);border-radius:99px;padding:3px 10px;white-space:nowrap}
+.fields{display:grid;gap:4px;align-content:start}
+.f{display:grid;grid-template-columns:28px minmax(0,1fr) 10px;align-items:end;gap:8px}
+.f .n{font-size:12.5px;color:var(--graphite);padding-bottom:9px;font-variant-numeric:tabular-nums}
+.f input{width:100%;border:0;border-bottom:1px solid var(--hairline);background:transparent;font:500 15.5px var(--body);color:var(--ink);padding:8px 2px 7px;border-radius:0}
+.f input::placeholder{color:#A3A19A;font-weight:400}
+.f input:focus{outline:none;border-bottom-color:var(--ink)}
+.f.bad input{border-bottom-color:var(--signal)}
+.f .st{width:8px;height:8px;border-radius:50%;margin-bottom:13px}.f.ok .st{background:var(--ink)}.f.bad .st{background:var(--signal)}
+.hint{font-size:12.5px;color:var(--signal-ink);padding-left:36px;min-height:16px}
+.water{position:absolute;left:18px;bottom:12px;font-size:11.5px;color:#A3A19A}
+.holo{position:absolute;right:16px;bottom:10px;background:var(--ink);color:#fff;border-radius:99px;padding:4px 12px;font-size:12.5px;font-weight:500;animation:pop .4s var(--ease) both}
+.note{margin-top:12px;background:var(--card);box-shadow:0 0 0 1px var(--hairline);border-radius:20px;padding:16px 18px;max-width:580px;font-weight:600;font-size:15px}
+.note .f{grid-template-columns:minmax(0,1fr) 10px;margin-top:4px}
+.note .f input{font-weight:500}
+.tools{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.tbtn{border:0;box-shadow:inset 0 0 0 1px var(--hairline);background:var(--card);border-radius:999px;min-height:44px;padding:0 16px;font-weight:500;font-size:14px}
+.ticket{position:relative;background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 0 0 1px var(--hairline)}
+.t-head{padding:20px 22px 6px}
+.t-head .lbl{font-size:13.5px;color:var(--graphite)}
+.t-route{display:flex;align-items:center;gap:10px;margin-top:4px;font-family:var(--display);font-weight:600;font-size:24px;letter-spacing:-.025em;line-height:1.1;flex-wrap:wrap}
+.t-when{font-size:13.5px;color:var(--graphite);margin-top:6px;font-variant-numeric:tabular-nums}
+.t-body{padding:10px 22px;display:grid;gap:0}
+.row{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:9px 0;border-top:1px solid var(--hairline)}.row:first-child{border-top:0}.row span:first-child{color:var(--graphite)}.row span:last-child{font-weight:500;text-align:right}
+.drv{display:flex;justify-content:space-between;align-items:center;background:var(--sheet);border-radius:14px;padding:10px 14px;margin-top:8px}
+.drv .k{font-size:12.5px;color:var(--graphite)}
+.drv b{font-weight:600;font-size:14.5px;display:block;min-height:1.2em}
+.prog{font-size:12.5px;font-weight:500;border-radius:99px;padding:4px 10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--hairline);color:var(--graphite);font-variant-numeric:tabular-nums}.prog.ok{background:var(--ink);color:#fff;box-shadow:none}
+.perf{border-top:1px solid var(--hairline);margin:6px 22px}
+.t-foot{padding:10px 22px 22px}
+.tot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.tot span{font-weight:500}.tot small{display:block;font-size:13px;color:var(--graphite);font-weight:400;margin-top:2px}
+.tot b{font-family:var(--display);font-weight:600;font-size:36px;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;margin:16px 0 12px;color:var(--graphite);line-height:1.4}
+.agree input{width:18px;height:18px;accent-color:var(--ink);flex:none;margin:1px 0 0}
+.ticket .cta{width:100%}
+.why{font-size:13px;color:var(--graphite);text-align:center;margin-top:8px}
+.stamp{position:absolute;right:18px;top:18px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:500;padding:5px 12px;border-radius:99px;animation:pop .4s var(--ease) both;font-variant-numeric:tabular-nums}
+.stamp small{font-size:12.5px;opacity:.65;margin-left:6px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:11px 18px;font-weight:500;font-size:14px;z-index:30;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
+
+@container app (max-width:980px){.hud{gap:8px}.step{padding:4px}.build,.desk{grid-template-columns:1fr}.steps .l{display:none}}
+@container app (max-width:620px){.logo{display:none}.hud .total small{display:none}.total{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.strip{transition:none}*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+
+<div class="phone" id="app">
+<header class="hud">
+  <div class="logo">Sevent</div>
+  <nav class="steps" id="steps" aria-label="Booking steps"></nav>
+  <div class="total" id="total"><small>All-in</small>€0</div>
+</header>
+
+<div class="view" id="view">
+  <div class="strip" id="strip">
+
+    <!-- 1 · landing: character -->
+    <section class="frame" id="fChar" aria-label="Where to?">
+      <div class="intro">
+        <h1 class="big">Where to, and when?</h1>
+        <div class="form">
+          <label class="fr"><span>From</span><input id="from" list="places" autocomplete="off" placeholder="Pickup place"></label>
+          <label class="fr"><span>To</span><input id="to" list="places" autocomplete="off" placeholder="Destination"></label>
+          <div class="fr two"><label><span>Pickup</span><input type="date" id="start" value="2026-12-05"></label><label><span>Days</span><input type="number" id="days" min="1" max="21" value="3"></label></div>
+        </div>
+        <div class="tip" id="tip"></div>
+        <button class="cta" id="toPlan">Plan the drive</button>
+      </div>
+      <datalist id="places"></datalist>
+    </section>
+
+    <!-- 2 · plan: mileage + stops -->
+    <section class="frame" id="fPlan" aria-label="Plan the drive">
+      <h2>Mileage and stops</h2>
+      <div class="card">
+        <div class="h3">Mileage plan</div>
+        <div class="kmrow"><span>Planned driving</span><b id="kmTotal">0 km</b></div>
+        <div class="meter"><div class="fill" id="mFill"></div><div class="over" id="mOver"></div><div class="lim" id="mLim"></div></div>
+        <div class="kmrow" style="margin-bottom:10px"><span id="kmBreak"></span><span>1 000 km</span></div>
+        <div class="tiers" id="miles"></div>
+      </div>
+      <details class="card recd" id="recd">
+        <summary><span><span class="h3" style="margin:0">Suggested along your route <span class="ai">AI</span></span><small id="recCnt"></small></span><i class="chev" aria-hidden="true"></i></summary>
+        <div class="filters" id="filters"></div>
+        <div class="recs" id="recs"></div>
+      </details>
+      <button class="cta" id="toCars">Choose your car</button>
+    </section>
+
+    <!-- 4 · turntables -->
+    <section class="frame" id="fCars" aria-label="Choose your car">
+      <h2>Pick your car</h2>
+      <p class="lede">Each column is a car class with real offers. Scroll or drag a column up and down. The car in the middle is your pick.</p>
+      <div class="slotwrap">
+        <div class="cabinet" id="cabinet">
+          <div class="reels" id="reels"></div>
+          <div class="suggest"><button class="ghost" id="lever">Suggest the best fit for my trip</button><span id="sugNote">Turns every column to its best match and highlights one.</span></div>
+        </div>
+        <aside class="pickcard" id="pickcard" aria-live="polite"></aside>
+      </div>
+      <p class="src">Real offers and photos from the Sixt MCP test system · Munich Airport · 5–8 Dec 2026 · snapshot taken 28 Nov</p>
+    </section>
+
+    <!-- 5 · cutaway: protection + extras -->
+    <section class="frame" id="fBuild" aria-label="Protection and extras">
+      <div class="build">
+        <div>
+          <h2>Cover and extras for this trip</h2>
+          <p class="lede">The side panel is off so you can see where each extra goes. Ticks mark what your cover pays for. Try a what-if to see what you would pay.</p>
+          <div class="stage"><svg id="cut" viewBox="0 0 1000 520" role="img" aria-label="Cutaway car with your extras"></svg><div id="verdict" class="verdict" hidden></div></div>
+          <div class="whatif" id="whatif"><span>What if…?</span></div>
+        </div>
+        <div class="side">
+          <div class="card"><div class="h3">Cover</div><div class="tiers" id="tiers"></div></div>
+          <div class="card"><div class="h3">Extras</div><div id="opts"></div></div>
+          <button class="cta" id="toDesk">Continue to driver details</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 · desk: licence + ticket -->
+    <section class="frame" id="fDesk" aria-label="Driver details and confirmation">
+      <h2>Driver details and booking</h2>
+      <p class="lede">Prototype: use made-up details. Booking is ready once the licence checks out.</p>
+      <div class="desk">
+        <div>
+          <div class="lic">
+            <div class="lic-top"><b>Driving licence</b><span>Sample · prototype</span></div>
+            <div class="fields">
+              <label class="f" data-k="last"><span class="n">1.</span><input id="last" placeholder="Surname" autocomplete="off"><span class="st"></span></label>
+              <label class="f" data-k="first"><span class="n">2.</span><input id="first" placeholder="Given name(s)" autocomplete="off"><span class="st"></span></label>
+              <label class="f" data-k="dob"><span class="n">3.</span><input id="dob" type="date" aria-label="Date of birth"><span class="st"></span></label>
+              <label class="f" data-k="valid"><span class="n">4b.</span><input id="valid" type="date" aria-label="Valid until"><span class="st"></span></label>
+              <label class="f" data-k="num"><span class="n">5.</span><input id="num" placeholder="Licence number" autocomplete="off"><span class="st"></span></label>
+              <div class="hint" id="hint"></div>
+            </div>
+            <div class="water">Not a real document</div>
+            <div id="holo"></div>
+          </div>
+          <div class="note">Contact for the booking
+            <label class="f" data-k="email"><input id="email" type="email" placeholder="your@email.com" autocomplete="off"><span class="st"></span></label>
+            <label class="f" data-k="phone"><input id="phone" type="tel" placeholder="+49 …" autocomplete="off"><span class="st"></span></label>
+          </div>
+          <div class="tools"><button class="tbtn" id="scan">Scan my licence (demo fill)</button></div>
+        </div>
+        <div class="ticket">
+          <div class="t-head"><div class="lbl">Ready to book</div><div class="t-route" id="tRoute"></div><div class="t-when" id="tWhen"></div></div>
+          <div class="t-body" id="tBody"></div>
+          <div class="perf"></div>
+          <div class="t-foot">
+            <div class="tot"><span>All-in<small>Pay at pickup, no prepayment</small></span><b id="tTotal"></b></div>
+            <label class="agree"><input type="checkbox" id="agree">I’ve checked the details and want to book this car.</label>
+            <button class="cta" id="book">Confirm booking · pay at pickup</button>
+            <div class="why" id="why"></div>
+          </div>
+          <div id="stamp"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+</div>
+<div class="side-note"><b>Mobile prototype</b>Swipe left and right between steps, or use the buttons. On a phone this fills the screen.</div>
+<script>
+const $=s=>document.querySelector(s);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const INK='#17150F';
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+const eur=n=>'€'+n.toFixed(2);
+
+/* ================= data ================= */
+/* projection: equirectangular around 48.3°N, 300 map units per degree of latitude */
+const LON0=9.85,LAT0=49.62,KY=300,KX=KY*Math.cos(48.3*Math.PI/180),KMPX=111.2/KY;
+const P=(lat,lon)=>[+((lon-LON0)*KX).toFixed(1),+((LAT0-lat)*KY).toFixed(1)];
+const MAPW=(13.75-LON0)*KX,MAPH=(LAT0-47.1)*KY;
+const GEO={'Munich':[48.137,11.575],'Munich Airport':[48.353,11.786],'Augsburg':[48.371,10.898],'Nuremberg':[49.452,11.077],'Regensburg':[49.013,12.101],'Ingolstadt':[48.766,11.425],'Landshut':[48.537,12.152],'Rosenheim':[47.856,12.128],'Salzburg':[47.809,13.055],'Tegernsee':[47.712,11.758],'Garmisch-Partenkirchen':[47.492,11.095],'Füssen':[47.570,10.700],'Innsbruck':[47.269,11.404]};
+const PLACES=Object.fromEntries(Object.entries(GEO).map(([n,[la,lo]])=>[n,P(la,lo)]));
+const POIS=[
+  ['food','Lakeside beer garden','Starnberg',47.997,11.345],['food','Monastery brewery','Andechs',47.975,11.183],['food','Alpine dairy café','Oberammergau',47.598,11.068],['food','Riverside bistro','Bad Tölz',47.762,11.556],['food','Old-town tavern','Augsburg',48.369,10.899],['food','Old-town café','Salzburg',47.800,13.044],
+  ['sight','Neuschwanstein Castle','Schwangau',47.5576,10.7498],['sight','Linderhof Palace','Ettal',47.5713,10.9604],['sight','Zugspitze cable car','Grainau',47.4558,10.9906],['sight','Partnach Gorge','Garmisch',47.4683,11.1214],['sight','Lake promenade','Tegernsee',47.711,11.757],['sight','Herrenchiemsee Palace','Chiemsee',47.858,12.401],['sight','English Garden','Munich',48.152,11.592],
+  ['fuel','Fuel & EV fast charging','A9 Garching',48.249,11.632],['fuel','EV charging hub','A95 Starnberg',48.020,11.390],['fuel','Fuel station','Murnau',47.676,11.200],['fuel','Fuel & charging','A8 Irschenberg',47.833,11.917],['fuel','Fuel station','A8 Augsburg-West',48.402,10.835],
+].map(([cat,name,where,la,lo],i)=>{const [x,y]=P(la,lo);return {i,cat,name,where,x,y,lat:la,lon:lo}});
+const CATS={food:['Food','#6B6860','F'],sight:['Sights','#17150F','S'],fuel:['Fuel & charging','#A3A19A','E']};
+const MILES=[{id:'300',name:'300 km included',price:0,limit:300,desc:'Then €0.39 per extra km'},{id:'900',name:'900 km',price:5,limit:900,desc:'Covers most weekend trips'},{id:'unl',name:'Unlimited km',price:9,limit:Infinity,desc:'Drive as far as you like'}];
+const ROWS=[
+  {name:'Economy',cars:[['VW Polo','hatch','#E9EBEE',34],['Fiat 500','hatch','#C0182A',29],['Renault Zoe','ev','#2D8C8A',36],['Opel Corsa','hatch','#E3B505',33],['Toyota Yaris','hatch','#5B6470',37],['Dacia Sandero','hatch','#2F5D9E',31]]},
+  {name:'Standard',cars:[['VW Golf','hatch','#1E2A3A',45],['Skoda Octavia','sedan','#8D949C',52],['VW ID.3','ev','#F0F1F3',49],['Toyota Corolla','sedan','#9E1B22',50],['Peugeot 308','hatch','#3E6E8E',47],['Seat Leon','hatch','#D9D4C7',44]]},
+  {name:'Comfort',cars:[['VW Passat','sedan','#2A2E33',66],['VW Tiguan','suv','#2F6F8F',72],['Tesla Model 3','ev','#1D4E9E',74],['Skoda Superb','sedan','#6F7882',69],['Toyota RAV4','suv','#5F6B57',75],['Cupra Formentor','suv','#7B7F84',71]]},
+  {name:'Premium',cars:[['BMW 5 Series','lux','#16181B',119],['Mercedes E-Class','lux','#B9BEC4',124],['Porsche 911','sport','#C8102E',289],['Audi Q7','suv','#24342B',159],['Mercedes EQE','ev','#E6E2DA',139],['BMW M4','sport','#2E5E8E',229]]},
+  {name:'Family 7–9 seats',cars:[['VW Touran','van','#B8BCC1',79],['Mercedes V-Class','van','#1A1C1F',149],['Skoda Kodiaq 7','suv','#7D2430',89],['Ford Galaxy','van','#2C4A6E',85],['VW Multivan','van','#E8E4DA',129],['Kia Sorento','suv','#3B3F44',94]]},
+].map(r=>({name:r.name,cars:r.cars.map(([n,type,color,price])=>({n,type,color,price}))}));
+const TIERS=[{id:'basic',name:'Basic',price:0,desc:'Included · €950 deductible',covers:{body:950,glass:450,tires:180,theft:950}},{id:'smart',name:'Smart',price:11,desc:'Glass & tires covered · €300 deductible',covers:{body:300,glass:0,tires:0,theft:300}},{id:'peace',name:'Peace of mind',price:18,desc:'Everything covered · €0 deductible',covers:{body:0,glass:0,tires:0,theft:0}}];
+const OPTS=[{id:'child',name:'Child seat',desc:'Clicks onto the rear bench',price:6,per:'day',anim:'drop'},{id:'driver',name:'Additional driver',desc:'Takes the passenger seat',price:9,per:'day',anim:'pop'},{id:'roof',name:'Roof box',desc:'+2 suitcases on the roof',price:12,per:'day',anim:'drop'},{id:'bike',name:'Bike carrier',desc:'Mounts on the tow bar',price:10,per:'day',anim:'slide'},{id:'chains',name:'Snow chains',desc:'Fitted to both axles',price:9,per:'trip',anim:'spin'},{id:'gps',name:'GPS navigator',desc:'On the dashboard',price:4,per:'day',anim:'drop'}];
+const SCEN=[{id:'stone',name:'Stone chip',zone:'glass',what:'A stone hits the windshield'},{id:'scrape',name:'Parking scrape',zone:'body',what:'A bollard scrapes the side'},{id:'flat',name:'Flat tire',zone:'tires',what:'A nail punctures a tire'},{id:'theft',name:'Break-in attempt',zone:'theft',what:'Someone tries the door at night'}];
+
+const st={step:'route',from:'Munich Airport',to:'Garmisch-Partenkirchen',active:'to',start:'2026-12-05',days:3,stops:new Set([15]),cat:'all',miles:'900',row:2,rot:[0,0,1,0,0],tier:'smart',extras:new Set(['gps']),booked:false,res:null};
+const STEPS_D=[['route','Route','fChar'],['plan','Plan','fPlan'],['cars','Car','fCars'],['build','Cover & extras','fBuild'],['desk','Driver & book','fDesk']];
+const mobile=()=>$("#view").clientWidth<=860;
+function steps(){return STEPS_D}
+
+/* ================= camera ================= */
+function setVW(){document.documentElement.style.setProperty('--vw',$('#view').clientWidth/100+'px')}
+function go(step,instant){
+  const list=steps(),s=list.find(x=>x[0]===step)||list[0];st.step=s[0];
+  const x=document.getElementById(s[2]).offsetLeft;
+  $('#strip').classList.toggle('now',!!instant);$('#strip').style.transform=`translateX(${-x}px)`;
+  renderSteps();
+  if(st.step==='cars')renderCars();
+  if(st.step==='desk')renderTicket();
+}
+let reached=0;
+function renderSteps(){
+  const l=steps(),i=l.findIndex(s=>s[0]===st.step);reached=Math.max(reached,i);
+  $('#steps').innerHTML=l.map((s,k)=>`<button class="step ${k<i?'done':k===i?'now':''}" data-go="${s[0]}" ${k<=reached&&!(st.booked&&s[0]!=='desk')?'':'disabled'}><span class="n">${k<i?'✓':k+1}</span><span class="l">${s[1]}</span></button>`).join('');
+  $('#total').innerHTML=`<small>All-in</small>${eur(quote().total)}`;
+}
+$('#steps').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&!b.disabled)go(b.dataset.go)});
+addEventListener('resize',()=>{setVW();go(st.step,true)});
+
+/* ================= route ================= */
+const hav=(a,b)=>{const r=Math.PI/180,dLa=(b[0]-a[0])*r,dLo=(b[1]-a[1])*r,x=Math.sin(dLa/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dLo/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+function routeKm(){if(!GEO[st.from]||!GEO[st.to]||st.from===st.to)return 0;return Math.round(hav(GEO[st.from],GEO[st.to])*1.22)}
+function segDist(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy)));return [Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy),t]}
+function corridor(){
+  if(!routeKm())return [];const a=PLACES[st.from],b=PLACES[st.to];
+  return POIS.map(p=>{const [d,t]=segDist([p.x,p.y],a,b),km=d*KMPX;return {...p,d:km,t,detour:Math.round(km*2*1.3)+3}}).filter(p=>p.d<28).sort((x,y)=>x.t-y.t);
+}
+function plannedKm(){const one=routeKm();const det=corridor().filter(p=>st.stops.has(p.i)).reduce((s,p)=>s+p.detour,0);return {one,det,local:one?40:0,total:one?one*2+det+40:0}}
+function renderRoute(){
+  const one=routeKm();
+  $('#toPlan').disabled=!one;
+  ['from','to'].forEach(k=>{const i=$('#'+k);i.value=st[k]||'';i.className=(st[k]?'ok':'')+(st.active===k?' on':'')});
+  $('#tip').textContent=one?`About ${one} km one way by road.`:!st.from?'Where do you start? Type a place.':!st.to?'Where to? Type a place.':'Pick two different places.';
+}
+$('#places').innerHTML=Object.keys(PLACES).map(n=>`<option value="${n}">`).join('');
+['from','to'].forEach(k=>{const i=$('#'+k);i.addEventListener('focus',()=>{st.active=k;renderRoute()});
+  i.addEventListener('change',()=>{const v=Object.keys(PLACES).find(n=>n.toLowerCase()===i.value.trim().toLowerCase());st[k]=v||null;if(v&&k==='from')st.active='to';renderAll()})});
+$('#start').onchange=e=>{st.start=e.target.value||st.start;renderAll()};
+$('#days').onchange=e=>{st.days=Math.max(1,Math.min(21,+e.target.value||3));e.target.value=st.days;renderAll()};
+$('#toPlan').onclick=()=>go('plan');
+
+/* ================= plan ================= */
+function renderPlan(){
+  const k=plannedKm(),m=MILES.find(x=>x.id===st.miles),lim=Math.min(m.limit,1000),over=Math.max(0,k.total-m.limit);
+  $('#kmTotal').textContent=k.total+' km';
+  $('#kmBreak').textContent=k.one?`${k.one}×2 route + ${k.det} stops + ${k.local} local`:'Pick a route first';
+  $('#mFill').style.width=Math.min(k.total,lim)/10+'%';$('#mOver').style.left=lim/10+'%';$('#mOver').style.width=Math.min(over,1000-lim)/10+'%';
+  $('#mLim').style.left=`calc(${m.limit===Infinity?100:lim/10}% - 1.5px)`;
+  $('#miles').innerHTML=MILES.map(x=>{const ov=Math.max(0,k.total-x.limit);return `<button class="tier ${x.id===st.miles?'on':''}" data-m="${x.id}" aria-pressed="${x.id===st.miles}"><b>${x.name}</b><span class="pr">${x.price?`+€${x.price}/day`:'included'}</span><small>${x.desc}</small><span class="chipx"><span class="cv ${ov?'warn':'ok'}">${ov?`≈${ov} km over · +€${Math.round(ov*.39)}`:'Fits your plan'}</span></span></button>`}).join('');
+  $('#filters').innerHTML=[['all','All'],...Object.entries(CATS).map(([k,v])=>[k,v[0]])].map(([k,l])=>`<button data-c="${k}" class="${st.cat===k?'on':''}">${l}</button>`).join('');
+  const list=corridor().filter(p=>st.cat==='all'||p.cat===st.cat);
+  $('#recCnt').textContent=`${corridor().length} ideas nearby · ${st.stops.size} added`;
+  $('#recs').innerHTML=list.length?list.map(p=>{const c=CATS[p.cat],on=st.stops.has(p.i);return `<div class="rec ${on?'on':''}"><span class="ic" style="background:${c[1]}">${c[2]}</span><span><b>${p.name}</b><small>${p.where} · +${p.detour} km detour</small></span><button data-s="${p.i}" aria-pressed="${on}">${on?'Added':'Add stop'}</button></div>`}).join(''):'<div class="lede">No suggestions near this route yet.</div>';
+}
+function toggleStop(i){if(st.stops.has(i))st.stops.delete(i);else st.stops.add(i);renderAll()}
+$('#miles').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){st.miles=b.dataset.m;renderAll()}});
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){st.cat=b.dataset.c;renderAll()}});
+$('#recs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)toggleStop(+b.dataset.s)});
+$('#toCars').onclick=()=>go('cars');
+
+/* ================= pricing ================= */
+function car(){return ROWS[st.row].cars[((Math.round(st.rot[st.row])%6)+6)%6]}
+function quote(){
+  const d=st.days,c=car(),t=TIERS.find(x=>x.id===st.tier),m=MILES.find(x=>x.id===st.miles),k=plannedKm();
+  const lines=[[`${c.n} or similar · ${d} day${d>1?'s':''}`,c.price*d],[`Cover: ${t.name}`,t.price*d],[`Mileage: ${m.name}`,m.price*d]];
+  const over=Math.max(0,k.total-m.limit);if(over)lines.push([`Extra km (est. ${over} km)`,Math.round(over*.39)]);
+  OPTS.forEach(o=>{if(st.extras.has(o.id))lines.push([o.name,o.per==='day'?o.price*d:o.price])});
+  return {lines,total:lines.reduce((s,l)=>s+l[1],0)};
+}
+
+/* ================= slot-machine reels (real Sixt offers) ================= */
+const FLEET=[{"key": "SEDAN", "name": "Sedan & hatch", "cars": [{"id": "EDAE-11-11", "n": "Peugeot E-208", "body": "Sedan", "seats": 5, "bags": 2, "gear": "Automatic", "ev": true, "hy": false, "day": 20, "total": 59.99, "img": "img/fleet/peugeot-208-5d-blau-2020.png"}, {"id": "MBMR-11-11", "n": "Fiat 500", "body": "Sedan", "seats": 2, "bags": 2, "gear": "Manual", "ev": false, "hy": false, "day": 21.33, "total": 63.99, "img": "img/fleet/fiat-500-hatch-2d-white-2023-JV.png"}, {"id": "PDAR-11-11", "n": "BMW 520", "body": "Sedan", "seats": 5, "bags": 5, "gear": "Automatic", "ev": false, "hy": false, "day": 26.33, "total": 78.98, "img": "img/fleet/bmw-5-sedan-4d-grey-2024-JV.png"}, {"id": "SDAR-11-11", "n": "Peugeot 508", "body": "Sedan", "seats": 5, "bags": 4, "gear": "Automatic", "ev": false, "hy": false, "day": 27.66, "total": 82.98, "img": "img/fleet/peugeot-508-4d-grey-2021.png"}, {"id": "GDAE-11-11", "n": "BMW i3", "body": "Sedan", "seats": 5, "bags": 4, "gear": "Automatic", "ev": true, "hy": false, "day": 27.66, "total": 82.98, "img": "img/fleet/bmw-i3-sedan-white-2027.png"}, {"id": "UDAH-11-11", "n": "Volvo S90", "body": "Sedan", "seats": 5, "bags": 4, "gear": "Automatic", "ev": false, "hy": true, "day": 29.99, "total": 89.98, "img": "img/fleet/volvo-s90-4d-grau-2020.png"}, {"id": "CDAE-11-11", "n": "MG 4", "body": "Sedan", "seats": 5, "bags": 3, "gear": "Automatic", "ev": true, "hy": false, "day": 35.66, "total": 106.97, "img": "img/fleet/mg-4-hatch-4d-white-2023-JV.png"}, {"id": "EDMR-11-11", "n": "Seat Ibiza", "body": "Sedan", "seats": 5, "bags": 2, "gear": "Manual", "ev": false, "hy": false, "day": 35.66, "total": 106.97, "img": "img/fleet/seat-ibiza-hatch-4d-grey-2021-JV.png"}]}, {"key": "SUV", "name": "SUV", "cars": [{"id": "CFAE-11-11", "n": "Hyundai KONA", "body": "SUV", "seats": 5, "bags": 3, "gear": "Automatic", "ev": true, "hy": false, "day": 23.66, "total": 70.98, "img": "img/fleet/hyundai-kona-suv-black-2024.png"}, {"id": "DFMR-11-11", "n": "Audi Q2", "body": "SUV", "seats": 5, "bags": 3, "gear": "Manual", "ev": false, "hy": false, "day": 26.99, "total": 80.98, "img": "img/fleet/audi-q2-suv-silver-2021.png"}, {"id": "IFAH-11-11", "n": "MG EHS", "body": "SUV", "seats": 5, "bags": 4, "gear": "Automatic", "ev": false, "hy": true, "day": 27.66, "total": 82.98, "img": "img/fleet/mg-ehs-suv-white-2022.png"}, {"id": "GFAE-11-11", "n": "BMW IX1", "body": "SUV", "seats": 5, "bags": 4, "gear": "Automatic", "ev": true, "hy": false, "day": 28.66, "total": 85.98, "img": "img/fleet/bmw-ix1-suv-silver-2023.png"}, {"id": "EFAE-11-11", "n": "Citroen e-C3", "body": "SUV", "seats": 5, "bags": 2, "gear": "Automatic", "ev": true, "hy": false, "day": 35.32, "total": 105.97, "img": "img/fleet/citroen-c3-e-bev-5d-blue-2024.png"}, {"id": "EFMR-11-11", "n": "VW T-Cross", "body": "SUV", "seats": 5, "bags": 3, "gear": "Manual", "ev": false, "hy": false, "day": 39.33, "total": 117.98, "img": "img/fleet/vw-t-cross-5d-suv-white-2024.png"}, {"id": "CFMR-11-11", "n": "VW Taigo", "body": "SUV", "seats": 5, "bags": 4, "gear": "Manual", "ev": false, "hy": false, "day": 42.32, "total": 126.97, "img": "img/fleet/vw-taigo-suv-white-2022.png"}, {"id": "PFAE-11-11", "n": "Tesla Model Y Long Range / Performance", "body": "SUV", "seats": 5, "bags": 4, "gear": "Automatic", "ev": true, "hy": false, "day": 43.33, "total": 129.98, "img": "img/fleet/tesla-y-4d-suv-weiss-2021.png"}]}, {"key": "WAGON", "name": "Estate", "cars": [{"id": "CWAE-11-11", "n": "MG 5", "body": "Wagon", "seats": 5, "bags": 4, "gear": "Automatic", "ev": true, "hy": false, "day": 23.66, "total": 70.98, "img": "img/fleet/mg-mg5-stw-silver-2022.png"}, {"id": "PWAE-11-11", "n": "VW ID.7 Tourer", "body": "Wagon", "seats": 5, "bags": 6, "gear": "Automatic", "ev": true, "hy": false, "day": 24.33, "total": 72.98, "img": "img/fleet/vw-id7-stationwagon-grey-2025.png"}, {"id": "IWAE-11-11", "n": "Skoda Octavia Estate", "body": "Wagon", "seats": 5, "bags": 4, "gear": "Automatic", "ev": true, "hy": false, "day": 24.66, "total": 73.98, "img": "img/fleet/skoda-octavia-combi-stw-black-2025.png"}, {"id": "CWMR-11-11", "n": "VW Golf Estate", "body": "Wagon", "seats": 5, "bags": 4, "gear": "Manual", "ev": false, "hy": false, "day": 24.99, "total": 74.98, "img": "img/fleet/vw-golf-variant-stw-4d-grey-2022.png"}, {"id": "PWAR-11-11", "n": "BMW 520 Touring", "body": "Wagon", "seats": 5, "bags": 5, "gear": "Automatic", "ev": false, "hy": false, "day": 26.99, "total": 80.98, "img": "img/fleet/bmw-5-touring-stw-black-2024.png"}, {"id": "SWMR-11-11", "n": "VW Arteon Shooting Brake", "body": "Wagon", "seats": 5, "bags": 6, "gear": "Manual", "ev": false, "hy": false, "day": 27.99, "total": 83.98, "img": "img/fleet/vw-passat-stw-silver-2024.png"}, {"id": "SWAR-11-11", "n": "VW Passat Estate", "body": "Wagon", "seats": 5, "bags": 6, "gear": "Automatic", "ev": false, "hy": false, "day": 29.33, "total": 87.98, "img": "img/fleet/vw-passat-stw-silver-2024.png"}, {"id": "SWAC-11-11", "n": "NIO ET5 Touring", "body": "Wagon", "seats": 5, "bags": 6, "gear": "Automatic", "ev": true, "hy": false, "day": 29.33, "total": 87.98, "img": "img/fleet/nio-et5-4d-stw-blue-2024.png"}]}, {"key": "VAN", "name": "Van & MPV", "cars": [{"id": "IVMR-11-11", "n": "VW Touran", "body": "Van", "seats": 7, "bags": 2, "gear": "Manual", "ev": false, "hy": false, "day": 26.66, "total": 79.98, "img": "img/fleet/vw-touran-van-grey-2021.png"}, {"id": "CVAV-11-11", "n": "Peugeot Rifter", "body": "Van", "seats": 7, "bags": 4, "gear": "Automatic", "ev": false, "hy": false, "day": 27.99, "total": 83.98, "img": "img/fleet/peugeot-rifter-long-van-green-2024.png"}, {"id": "SVMR-11-11", "n": "VW Caddy Maxi", "body": "Van", "seats": 7, "bags": 4, "gear": "Manual", "ev": false, "hy": false, "day": 35.66, "total": 106.97, "img": "img/fleet/vw-caddy-maxi-silver-2021.png"}, {"id": "LVMR-11-11", "n": "Nissan Primastar", "body": "Van", "seats": 9, "bags": 8, "gear": "Manual", "ev": false, "hy": false, "day": 43.66, "total": 130.97, "img": "img/fleet/nissan-primastar-van-white-2022.png"}, {"id": "DVAR-11-11", "n": "BMW 2 Series Active Tourer", "body": "Van", "seats": 5, "bags": 4, "gear": "Automatic", "ev": false, "hy": false, "day": 53.32, "total": 159.96, "img": "img/fleet/bmw-2-active-tourer-van-4d-black-2022-JV.png"}, {"id": "UVAR-11-11", "n": "Mercedes-Benz V-Class Long", "body": "Van", "seats": 8, "bags": 8, "gear": "Automatic", "ev": false, "hy": false, "day": 56.66, "total": 169.98, "img": "img/fleet/mb-v-class-long-van-blue-2020.png"}]}, {"key": "COUPE", "name": "Coupé & convertible", "cars": [{"id": "ITAR-11-11", "n": "Mazda MX-5 Roadster", "body": "Convertible", "seats": 4, "bags": 2, "gear": "Automatic", "ev": false, "hy": false, "day": 29.66, "total": 88.98, "img": "img/fleet/mazda-mx5-2d-grau-offen-2018.png"}, {"id": "STAR-11-11", "n": "BMW 2 Series Convertible", "body": "Convertible", "seats": 4, "bags": 3, "gear": "Automatic", "ev": false, "hy": false, "day": 31.66, "total": 94.97, "img": "img/fleet/bmw-2er-cabrio-2d-weiss-offen-2017.png"}, {"id": "GLAE-11-11", "n": "BMW i4", "body": "Gran Coupe", "seats": 5, "bags": 4, "gear": "Automatic", "ev": true, "hy": false, "day": 33.32, "total": 99.97, "img": "img/fleet/bmw-i4-4d-white-2023.png"}, {"id": "ULAE-11-11", "n": "Audi e-tron", "body": "Gran Coupe", "seats": 5, "bags": 4, "gear": "Automatic", "ev": true, "hy": false, "day": 36.32, "total": 108.97, "img": "img/fleet/audi-a6-etron-sportback-silver-2025.png"}, {"id": "WLAR-11-11", "n": "Audi A7 Sportback", "body": "Gran Coupe", "seats": 4, "bags": 4, "gear": "Automatic", "ev": false, "hy": false, "day": 51.66, "total": 154.97, "img": "img/fleet/audi-a7-4d-grey-2021.png"}, {"id": "XTAR-11-11", "n": "BMW 8 Series Convertible", "body": "Convertible", "seats": 4, "bags": 3, "gear": "Automatic", "ev": false, "hy": false, "day": 51.99, "total": 155.96, "img": "img/fleet/bmw-8-convertible-2d-black-2023-JV.png"}, {"id": "JEAR-11-11", "n": "BMW 2 Series Coupé", "body": "Coupe", "seats": 4, "bags": 2, "gear": "Automatic", "ev": false, "hy": false, "day": 56.99, "total": 170.97, "img": "img/fleet/bmw-2-coupe-2d-white-2026-US.png"}, {"id": "GEAR-11-11", "n": "BMW 4 Series Coupé", "body": "Coupe", "seats": 4, "bags": 4, "gear": "Automatic", "ev": false, "hy": false, "day": 62.65, "total": 187.96, "img": "img/fleet/bmw-4-2d-coupe-grey-2021.png"}]}];
+st.rot=FLEET.map(()=>0);st.row=2;
+const nOf=r=>FLEET[r].cars.length,idxOf=r=>((Math.round(st.rot[r])%nOf(r))+nOf(r))%nOf(r);
+function car(){const R=FLEET[st.row],c=R.cars[idxOf(st.row)];return {...c,price:c.day,reel:R.name,type:R.key==='SUV'?'suv':R.key==='VAN'?'van':'sedan',color:'#8D949C'}}
+let reelH=130,builtW=0,builtH=0,recReel=null,recWhy='';
+function buildReels(){
+  const w=$('#reels').clientWidth||900;builtW=w;builtH=$('#reels').clientHeight;const colW=Math.max(w/5,150);reelH=Math.round(Math.max(104,Math.min(150,(colW-22)*.72)));
+  if(mobile())reelH=Math.round(Math.max(70,Math.min(140,(builtH-96)/2.25)));
+  $('#reels').innerHTML=FLEET.map((R,r)=>{const n=R.cars.length,a=360/n,rad=reelH/2/Math.tan(Math.PI/n);
+    return `<div class="reel ${r===st.row?'on':''}" data-r="${r}" tabindex="0" aria-label="${R.name} reel">
+      <div class="reel-head"><b>${R.name}</b><small>from €${Math.min(...R.cars.map(c=>c.day)).toFixed(2)}/day</small></div>
+      <div class="reel-win" data-r="${r}" style="height:${Math.round(reelH*2.25)}px;--h:${reelH}px"><div class="drum" id="drum${r}">
+      ${R.cars.map((c,k)=>`<div class="slot" data-k="${k}" style="height:${reelH}px;margin-top:${-reelH/2}px"><img src="${c.img}" alt="" draggable="false" onerror="this.style.visibility='hidden'"><span class="nm">${c.n}</span><span class="pz">€${c.day.toFixed(2)}/day</span></div>`).join('')}
+      </div></div>
+      <div class="reel-btns"><button data-r="${r}" data-d="-1" aria-label="Previous ${R.name}">▲</button><button data-r="${r}" data-d="1" aria-label="Next ${R.name}">▼</button></div></div>`}).join('');
+  FLEET.forEach((_,r)=>setReel(r,0));
+}
+const shown=[],rAnim=[];
+function drawReel(r){
+  const d=$('#drum'+r);if(!d)return;const n=nOf(r),v=shown[r];
+  d.querySelectorAll('.slot').forEach(el=>{let o=((+el.dataset.k-v)%n+n)%n;if(o>n/2)o-=n;const a=Math.abs(o);
+    el.style.transform=`translateY(${(o*reelH*.92).toFixed(1)}px)`;
+    el.style.opacity=a>1.6?0:(1-a*.62).toFixed(3);
+    el.style.filter=a<.05?'none':`blur(${(a*2.2).toFixed(2)}px) saturate(${(1-a*.5).toFixed(2)})`;el.style.zIndex=10-Math.round(a*3)});
+}
+/* animate the shown position toward st.rot[r]; cards wrap around without jumping */
+function setReel(r,ms){
+  cancelAnimationFrame(rAnim[r]);const to=st.rot[r];
+  if(!ms||reduce||shown[r]===undefined){shown[r]=to;drawReel(r);return}
+  const from=shown[r],t0=performance.now();
+  const tick=t=>{let k=Math.min(1,(t-t0)/ms);k=k<1?1-Math.pow(1-k,3)+Math.sin(k*Math.PI)*.02:1;shown[r]=from+(to-from)*k;drawReel(r);if(k<1)rAnim[r]=requestAnimationFrame(tick)};
+  rAnim[r]=requestAnimationFrame(tick);
+}
+function renderPick(){
+  document.querySelectorAll('.reel').forEach(e=>{const r=+e.dataset.r,d=r-st.row,on=d===0;e.classList.toggle('on',on);
+    if(mobile()){const ad=Math.abs(d);e.style.transform=`translateX(-50%) translateX(${d*82}%) scale(${on?1.04:.94})`;e.style.opacity=on?1:ad===1?.5:0;e.style.filter=on?'none':`blur(${ad*1.4}px) saturate(.6)`;e.style.zIndex=10-ad;e.style.pointerEvents=ad>1?'none':''}
+    else{e.style.transform='';e.style.opacity='';e.style.filter='';e.style.zIndex='';e.style.pointerEvents=''}});
+  const c=car();
+  $('#pickcard').innerHTML=`<div class="ph"><img src="${c.img}" alt="${c.n}"></div>
+    <div><h3>${c.n}</h3><div class="sub">or similar · ${c.reel}${c.body&&!c.reel.toLowerCase().includes(c.body.toLowerCase())?' · '+c.body:''}</div></div>
+    <div class="specs"><span>${c.seats} seats</span><span>${c.bags} bags</span><span>${c.gear}</span>${c.ev?'<span class="ev">Electric</span>':c.hy?'<span class="ev">Hybrid</span>':''}</div>
+    ${recReel===st.row&&recWhy?`<div class="rec-badge"><b>Best for your trip.</b> ${recWhy}</div>`:''}
+    <div class="pp"><b>€${c.day.toFixed(2)}<small> /day</small></b><small>€${(c.day*st.days).toFixed(2)} for ${st.days} day${st.days>1?'s':''}</small></div>
+    <button class="cta" id="takeCar">Take this one</button>`;
+  renderSteps();
+}
+function renderCars(){if(!builtW||Math.abs(builtW-$('#reels').clientWidth)>40||Math.abs(builtH-$('#reels').clientHeight)>30)buildReels();renderPick()}
+function step(r,d){st.rot[r]=Math.round(st.rot[r])+d;st.row=r;setReel(r,380);renderPick()}
+$('#reels').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){step(+b.dataset.r,+b.dataset.d);return}const R=e.target.closest('.reel');if(R&&!dragMoved){st.row=+R.dataset.r;renderPick()}});
+let wheelT=0;
+$('#reels').addEventListener('wheel',e=>{const w=e.target.closest('.reel-win');if(!w)return;e.preventDefault();const n=performance.now();if(n<wheelT||Math.abs(e.deltaY)<4)return;wheelT=n+140;step(+w.dataset.r,e.deltaY>0?1:-1)},{passive:false});
+let rdrag=null,dragMoved=false;
+$('#reels').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const w=e.target.closest('.reel-win')||e.target.closest('.reel');if(!w)return;const r=+w.dataset.r;rdrag={r,x:e.clientX,y:e.clientY,s:st.rot[r],h:false};dragMoved=false;w.setPointerCapture(e.pointerId)});
+$('#reels').addEventListener('pointermove',e=>{if(!rdrag)return;const dx=e.clientX-rdrag.x,dy=e.clientY-rdrag.y;if(Math.abs(dx)>6||Math.abs(dy)>4)dragMoved=true;if(Math.abs(dx)>Math.abs(dy)*1.3&&Math.abs(dx)>10){rdrag.h=true;return}if(rdrag.h||rdrag.r!==st.row&&mobile())return;st.rot[rdrag.r]=rdrag.s+dy/reelH;setReel(rdrag.r,0)});
+const rEnd=e=>{if(!rdrag)return;const d=rdrag;rdrag=null;const r=d.r;
+  if(d.h){const dx=(e&&e.clientX||d.x)-d.x;if(Math.abs(dx)>40)st.row=Math.max(0,Math.min(FLEET.length-1,st.row+(dx<0?1:-1)));renderPick();setTimeout(()=>dragMoved=false,0);return}
+  st.rot[r]=Math.round(st.rot[r]);st.row=r;setReel(r,300);renderPick();setTimeout(()=>dragMoved=false,0)};
+$('#reels').addEventListener('pointerup',rEnd);$('#reels').addEventListener('pointercancel',rEnd);
+$('#reels').addEventListener('keydown',e=>{const R=e.target.closest('.reel');if(!R)return;const r=+R.dataset.r;
+  if(e.key==='ArrowUp'){step(r,-1);e.preventDefault()}if(e.key==='ArrowDown'){step(r,1);e.preventDefault()}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const nr=Math.max(0,Math.min(FLEET.length-1,r+(e.key==='ArrowRight'?1:-1)));st.row=nr;document.querySelector(`.reel[data-r="${nr}"]`).focus();renderPick();e.preventDefault()}});
+$('#pickcard').addEventListener('click',e=>{if(e.target.closest('#takeCar'))go('build')});
+/* lever: spin every reel, land each on its best car for this trip, then recommend one reel */
+function bestFor(){
+  const k=plannedKm(),stops=corridor().filter(p=>st.stops.has(p.i)),charge=stops.some(p=>p.cat==='fuel');
+  const needBags=st.extras.has('roof')?2:3;
+  const picks=FLEET.map(R=>{const ok=R.cars.map((c,i)=>({c,i})).filter(x=>x.c.bags>=needBags);const l=(ok.length?ok:R.cars.map((c,i)=>({c,i})));
+    l.sort((a,b)=>(charge&&b.c.ev)-(charge&&a.c.ev)||a.c.day-b.c.day);return l[0].i});
+  const rec=k.total>350||stops.length>1?2:k.total>250?1:0;
+  const c=FLEET[rec].cars[picks[rec]];
+  const why=`${k.total} km and ${stops.length} stop${stops.length===1?'':'s'} planned, room for ${c.bags} bags${c.ev&&charge?', and a charging stop on your route':''}.`;
+  return {picks,rec,why};
+}
+let spinning=false;
+$('#lever').onclick=()=>{
+  if(spinning)return;spinning=true;
+  const {picks,rec,why}=bestFor();let longest=0;
+  FLEET.forEach((R,r)=>{const n=nOf(r),cur=idxOf(r),delta=((picks[r]-cur)%n+n)%n,ms=reduce?1:800+r*140;
+    st.rot[r]=Math.round(st.rot[r])+delta+n;setReel(r,ms);longest=Math.max(longest,ms)});
+  setTimeout(()=>{recReel=rec;recWhy=why;st.row=rec;renderPick();spinning=false},longest+80);
+};
+function startGL(){}function stopGL(){}
+
+/* ================= cutaway ================= */
+const BODY='#2A2925';
+const OUT='M118 408 L110 300 Q108 262 128 232 L168 176 Q176 166 192 165 L590 160 Q612 160 626 172 L722 252 L860 276 Q896 284 904 316 L908 372 Q908 404 884 408 L822 408 A62 62 0 0 0 698 408 L314 408 A62 62 0 0 0 190 408 Z';
+function wheelSVG(cx){return `<circle cx="${cx}" cy="408" r="56" fill="#1F1E1B"/><circle cx="${cx}" cy="408" r="33" fill="#CFCDC6"/>${[0,72,144,216,288].map(a=>`<path d="M${cx} 408 L${cx+Math.cos(a*Math.PI/180)*30} ${408+Math.sin(a*Math.PI/180)*30}" stroke="#8E8B84" stroke-width="7" stroke-linecap="round"/>`).join('')}<circle cx="${cx}" cy="408" r="8" fill="#5E5C56"/>`}
+function chainSVG(cx){return `<circle cx="${cx}" cy="408" r="56" fill="none" stroke="#DDE3EA" stroke-width="4" stroke-dasharray="9 5"/>${Array.from({length:16},(_,i)=>{const a=i*22.5*Math.PI/180;return `<path d="M${cx+Math.cos(a)*44} ${408+Math.sin(a)*44} L${cx+Math.cos(a)*58} ${408+Math.sin(a)*58}" stroke="#DDE3EA" stroke-width="3"/>`}).join('')}`}
+function cutScene(){
+  const s=[];
+  s.push(`<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="${BODY}"/><path d="M0 0 V8" stroke="#6B6860" stroke-width="2"/></pattern></defs>`);
+  s.push(`<line x1="0" y1="464" x2="1000" y2="464" stroke="#CFCDC6" stroke-width="2"/>`);
+  s.push(`<path d="M130 392 L124 300 Q124 268 142 242 L180 190 Q186 182 198 181 L584 176 Q600 176 612 186 L700 258 L700 392 Z" fill="#EEEDE9"/><path d="M712 268 L858 292 Q886 298 890 322 L892 392 L712 392 Z" fill="#E4E6EA"/>`);
+  s.push(`<rect x="742" y="310" width="112" height="66" rx="8" fill="#A3A19A"/><path d="M760 310 V296 M790 310 V296 M820 310 V296" stroke="#6B6860" stroke-width="10" stroke-linecap="round"/>`);
+  s.push(`<path d="M130 372 H312" stroke="#4A4842" stroke-width="5"/><path d="M140 262 H306" stroke="#4A4842" stroke-width="5" stroke-linecap="round"/>`);
+  s.push(`<g><rect x="138" y="314" width="76" height="58" rx="8" fill="#B9B6AE"/><rect x="220" y="318" width="72" height="54" rx="8" fill="#6B6860"/></g>`);
+  s.push(`<rect x="330" y="322" width="124" height="28" rx="11" fill="#5E5C56"/><path d="M332 336 L312 236 Q310 222 324 220 L344 220 Q356 222 358 234 L376 328 Z" fill="#7A7770"/><rect x="310" y="194" width="32" height="24" rx="8" fill="#5E5C56"/>`);
+  /* front seat and steering wheel instead of a drawn driver */
+  s.push(`<g transform="translate(196 0)"><rect x="330" y="322" width="110" height="28" rx="11" fill="#5E5C56"/><path d="M332 336 L312 236 Q310 222 324 220 L344 220 Q356 222 358 234 L376 328 Z" fill="#7A7770"/><rect x="310" y="194" width="32" height="24" rx="8" fill="#5E5C56"/></g><path d="M640 300 L612 252" stroke="#4A4842" stroke-width="6" stroke-linecap="round"/><ellipse cx="606" cy="242" rx="7" ry="20" transform="rotate(-30 606 242)" fill="none" stroke="#4A4842" stroke-width="5"/>`);
+  s.push(`<g data-it="child" class="it"><path d="M352 326 L342 254 Q342 238 358 236 L396 236 Q410 238 408 254 L414 326 Z" fill="#8E8B84"/><rect x="356" y="300" width="52" height="24" rx="8" fill="#A8A59D"/><path d="M370 252 V300 M392 252 V300" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`);
+  s.push(`<g data-it="driver" class="it"><rect x="476" y="160" width="112" height="30" rx="15" fill="#17150F"/><text x="532" y="180" text-anchor="middle" font-family="Instrument Sans,sans-serif" font-weight="600" font-size="14" fill="#fff">+1 driver</text></g>`);
+  s.push(`<g data-it="gps" class="it"><path d="M664 238 L668 250" stroke="#1F1E1B" stroke-width="4"/><rect x="646" y="212" width="38" height="26" rx="5" fill="#1F1E1B"/><rect x="650" y="216" width="30" height="18" rx="3" fill="#C6CED3"/><path d="M653 230 Q662 218 676 221" stroke="#fff" stroke-width="2" fill="none"/></g>`);
+  s.push(`<path d="${OUT}" fill="none" stroke="${BODY}" stroke-width="16" stroke-linejoin="round"/><path d="${OUT}" fill="none" stroke="url(#hatch)" stroke-width="12" stroke-linejoin="round"/>`);
+  s.push(`<path d="M120 392 H900 V408 H822 A62 62 0 0 0 698 408 H314 A62 62 0 0 0 190 408 H120Z" fill="${BODY}"/><path d="M632 180 L714 250" stroke="#C6CED3" stroke-width="7" stroke-linecap="round"/><path d="M136 236 L172 186" stroke="#C6CED3" stroke-width="7" stroke-linecap="round"/>`);
+  s.push(`<rect x="212" y="148" width="356" height="8" rx="4" fill="#4A4842"/>`);
+  s.push(`<g data-it="roof" class="it"><path d="M234 146 Q244 104 304 100 L516 104 Q560 108 568 146 Z" fill="#3A3833"/><path d="M262 120 Q300 108 520 112" stroke="rgba(255,255,255,.35)" stroke-width="3" fill="none"/></g>`);
+  s.push(`<g data-it="bike" class="it"><rect x="96" y="398" width="26" height="8" rx="3" fill="#4A4842"/><circle cx="28" cy="390" r="26" fill="none" stroke="#4A4842" stroke-width="5"/><circle cx="92" cy="390" r="26" fill="none" stroke="#4A4842" stroke-width="5"/><path d="M28 390 L48 356 H80 L92 390 M48 356 L62 390 H28 M80 356 L76 344 H66" stroke="#4A4842" stroke-width="4" fill="none" stroke-linejoin="round"/></g>`);
+  s.push(wheelSVG(252)+wheelSVG(760));
+  s.push(`<g data-it="chains" class="it">${chainSVG(252)}${chainSVG(760)}</g>`);
+  s.push(`<g id="prot"></g><g id="dmg"></g>`);
+  $('#cut').innerHTML=s.join('');
+}
+const IC=b=>`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#ECEBE7"/><g fill="none" stroke="#17150F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${b}</g></svg>`;
+const ICON={child:IC('<path d="M15 11h8a3 3 0 0 1 3 3v8h2v6H16a3 3 0 0 1-3-3V13a2 2 0 0 1 2-2z"/>'),driver:IC('<path d="M12 29a6 6 0 0 1 12 0M20 29a6 6 0 0 1 9-5"/><circle cx="18" cy="16" r="3.5"/><circle cx="25.5" cy="17" r="3"/>'),roof:IC('<path d="M10 24q1.5-9 10-9t10 9zM10 27h20"/>'),bike:IC('<circle cx="13" cy="24" r="4.5"/><circle cx="27" cy="24" r="4.5"/><path d="M13 24l4-8h7l3 8M17 16l3 8"/>'),chains:IC('<circle cx="20" cy="20" r="8"/><circle cx="20" cy="20" r="8" stroke-dasharray="3 3" transform="scale(1.3) translate(-4.6 -4.6)"/>'),gps:IC('<rect x="11" y="13" width="18" height="12" rx="2"/><path d="M20 25v3"/>')};
+/* covered zones get a quiet tick marker */
+function mark(x,y,k=1){return `<g transform="translate(${x} ${y}) scale(${k})"><g class="mk-in"><g class="mk"><circle r="14" fill="#17150F" stroke="#fff" stroke-width="3"/><path d="M-5.5 0 L-1.5 4 L5.5 -4" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></g></g>`}
+const ANG={glass:[[742,186,1]],tires:[[168,446,.85],[848,446,.85]],body:[[400,74,1]],theft:[[420,214,.9]]};
+function renderProt(anim){
+  const t=TIERS.find(x=>x.id===st.tier),h=[];
+  if(t.id==='peace')h.push(`<g id="shield"><rect x="40" y="70" width="920" height="420" rx="40" fill="none" stroke="#17150F" stroke-opacity=".35" stroke-width="2" stroke-dasharray="8 8"/></g>`);
+  else if(t.id==='smart')h.push(`<g id="shield" fill="none" stroke="#17150F" stroke-opacity=".35" stroke-width="2" stroke-dasharray="8 8"><path d="M628 146 L742 240 L766 222 L652 128Z"/>${[252,760].map(cx=>`<path d="M${cx-74} 408 A74 74 0 0 1 ${cx+74} 408"/>`).join('')}</g>`);
+  Object.entries(ANG).forEach(([z,l])=>{if(t.covers[z]===0)l.forEach(([x,y,k])=>h.push(`<g data-mark="${z}">${mark(x,y,k)}</g>`))});
+  $('#prot').innerHTML=h.join('');if(!anim)$('#prot').querySelectorAll('.mk-in').forEach(e=>e.classList.remove('mk-in'));
+  $('#tiers').innerHTML=TIERS.map(x=>`<button class="tier ${x.id===st.tier?'on':''}" data-t="${x.id}" aria-pressed="${x.id===st.tier}"><b>${x.name}</b><span class="pr">${x.price?`+€${x.price}/day`:'included'}</span><small>${x.desc}</small><span class="chipx">${[['body','Body'],['glass','Glass'],['tires','Tires'],['theft','Theft']].map(([k,l])=>`<span class="cv ${x.covers[k]===0?'ok':''}">${l} ${x.covers[k]===0?'covered':'up to €'+x.covers[k]}</span>`).join('')}</span></button>`).join('');
+}
+function renderExtras(anim){
+  $('#opts').innerHTML=OPTS.map(o=>`<button class="opt ${st.extras.has(o.id)?'on':''}" data-o="${o.id}" aria-pressed="${st.extras.has(o.id)}">${ICON[o.id]}<span><b>${o.name}</b><small>${o.desc}</small></span><span class="pr">+€${o.price}${o.per==='day'?'/day':''}<br><small>${st.extras.has(o.id)?'Added':'Add'}</small></span></button>`).join('');
+  document.querySelectorAll('#cut [data-it]').forEach(g=>{const on=st.extras.has(g.dataset.it);on?g.removeAttribute('hidden'):g.setAttribute('hidden','');
+    if(on&&g.dataset.it===anim){const o=OPTS.find(x=>x.id===anim);g.classList.remove('in-drop','in-slide','in-pop','in-spin');void g.getBBox();g.classList.add('in-'+o.anim)}});
+}
+$('#tiers').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t!==st.tier){st.tier=b.dataset.t;renderProt(true);$('#verdict').hidden=true;$('#dmg').innerHTML='';renderSteps()}});
+$('#opts').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const id=b.dataset.o;st.extras.has(id)?st.extras.delete(id):st.extras.add(id);renderExtras(id);renderSteps()});
+$('#whatif').insertAdjacentHTML('beforeend',SCEN.map(x=>`<button class="wi" data-w="${x.id}">${x.name}</button>`).join(''));
+const A=(el,fr,ms,ease='linear')=>el.animate(fr,{duration:reduce?1:ms,easing:ease,fill:'forwards'}).finished;
+const tx=(x,y=0)=>`translate(${x}px,${y}px)`;
+let wBusy=false;
+async function whatIf(id){
+  if(wBusy)return;wBusy=true;const d=$('#dmg');d.innerHTML='';$('#verdict').hidden=true;
+  const sc=SCEN.find(x=>x.id===id),t=TIERS.find(x=>x.id===st.tier),pay=t.covers[sc.zone],safe=!pay;
+  const add=h=>{d.insertAdjacentHTML('beforeend',h);return d.lastElementChild};
+  const guard=()=>{const s=$('#shield');if(s){s.classList.remove('flash');void s.getBBox();s.classList.add('flash')}$('#prot').querySelectorAll(`[data-mark="${sc.zone}"] .mk`).forEach(a=>a.animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:400}))};
+  const [from,to]={stone:[[1000,120],[722,224]],scrape:[[980,464],[620,464]],flat:[[60,462],[230,462]],theft:[[1040,300],[660,300]]}[id];
+  const o=add({stone:`<circle r="7" fill="#8D96A3"/>`,scrape:`<rect x="-12" y="-70" width="24" height="70" rx="6" fill="#A3A19A"/>`,flat:`<path d="M0 0 H18" stroke="#8E8B84" stroke-width="4"/>`,theft:`<path d="M-26 0 H16 L24 -8" stroke="#4A4842" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`}[id]);
+  await A(o,[{transform:tx(...from)},{transform:tx(...to)}],650,'ease-out');
+  if(safe){guard();await A(o,[{transform:tx(...to)},{transform:tx(from[0],from[1]-60)}],450,'ease-in');o.remove()}
+  else{o.remove();add({stone:`<g stroke="#fff" stroke-width="2.5">${[0,60,120,180,240,300].map(a=>`<path d="M700 230 l${Math.cos(a*Math.PI/180)*26} ${Math.sin(a*Math.PI/180)*26}"/>`).join('')}</g>`,scrape:`<path d="M600 398 L560 402 L520 396 L470 401" stroke="#fff" stroke-width="3" fill="none"/>`,flat:`<ellipse cx="252" cy="458" rx="66" ry="10" fill="#1E1E24"/>`,theft:`<text x="640" y="300" font-family="Instrument Sans,sans-serif" font-weight="600" font-size="16" fill="#C24600">Door forced</text>`}[id])}
+  const better=TIERS.find(x=>!x.covers[sc.zone]&&x.price>t.price);
+  $('#verdict').innerHTML=safe?`<span>${sc.what}.</span><b class="ok">Covered, you pay €0</b>`:`<span>${sc.what}.</span><b class="bad">You pay up to €${pay}</b>${better?`<button data-up="${better.id}">${better.name} covers it · +€${better.price*st.days}</button>`:''}`;
+  $('#verdict').hidden=false;wBusy=false;
+}
+$('#whatif').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b)whatIf(b.dataset.w)});
+$('#verdict').addEventListener('click',e=>{const b=e.target.closest('[data-up]');if(b){st.tier=b.dataset.up;renderProt(true);$('#verdict').hidden=true;$('#dmg').innerHTML='';renderSteps()}});
+$('#toDesk').onclick=()=>go('desk');
+
+/* ================= desk ================= */
+const RET=()=>{const d=new Date(st.start+'T12:00');d.setDate(d.getDate()+st.days);return d};
+const fmt=(d)=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const age=v=>{const b=new Date(v),t=new Date('2026-11-28');let a=t.getFullYear()-b.getFullYear();if(t<new Date(t.getFullYear(),b.getMonth(),b.getDate()))a--;return a};
+const RULES={last:v=>v.trim().length>=2||'Surname needs at least 2 letters',first:v=>v.trim().length>=2||'Given name needs at least 2 letters',dob:v=>!v?'Add your date of birth':age(v)>=18||'Drivers must be 18 or older',valid:v=>!v?'Add the expiry date':new Date(v)>RET()||'The licence must be valid until after your return',num:v=>/^[A-Za-z0-9]{6,}$/.test(v.replace(/\s/g,''))||'Licence number: at least 6 letters or digits',email:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)||'Check the email address',phone:v=>v.replace(/\D/g,'').length>=7||'Phone needs at least 7 digits'};
+const touched=new Set();
+function check(){
+  let ok=0,err='';Object.keys(RULES).forEach(k=>{const r=RULES[k]($('#'+k).value),el=document.querySelector(`.f[data-k="${k}"]`),g=r===true;if(g)ok++;el.classList.toggle('ok',g);el.classList.toggle('bad',!g&&touched.has(k));if(!g&&touched.has(k)&&!err)err=r});
+  $('#hint').textContent=err;const all=ok===7;
+  const nm=[$('#first').value.trim(),$('#last').value.trim()].filter(Boolean).join(' ');
+  const dn=$('#drvName');if(dn)dn.textContent=nm||'—';const pg=$('#prog');if(pg){pg.textContent=all?'Checked':`${ok} of 7`;pg.classList.toggle('ok',all)}
+  $('#holo').innerHTML=all?'<div class="holo">Licence checked</div>':'';
+  if(st.booked)return;const can=all&&$('#agree').checked;$('#book').disabled=false;/* prototype: always clickable for demos */
+  $('#why').textContent=can?'':!all?`Fill in ${7-ok} more field${7-ok===1?'':'s'} on the licence and contact details.`:'Tick the box to confirm you want to book.';
+}
+function renderTicket(){
+  const q=quote(),stops=corridor().filter(p=>st.stops.has(p.i));
+  $('#tRoute').innerHTML=`${st.from||'—'} <span style="opacity:.5">→</span> ${st.to||'—'}`;
+  $('#tWhen').textContent=`${fmt(new Date(st.start+'T12:00'))} → ${fmt(RET())} · ${plannedKm().total} km planned`;
+  $('#tBody').innerHTML=q.lines.map(([a,b])=>`<div class="row"><span>${a}</span><span>${eur(b)}</span></div>`).join('')+(stops.length?`<div class="row"><span>Stops: ${stops.map(p=>p.name).join(', ')}</span><span>€0.00</span></div>`:'')+`<div class="drv"><div><div class="k">Driver</div><b id="drvName">—</b></div><span class="prog" id="prog">0 of 7</span></div>`;
+  $('#tTotal').textContent=eur(q.total);check();
+}
+document.querySelectorAll('.f input').forEach(i=>{i.addEventListener('input',check);i.addEventListener('blur',()=>{touched.add(i.id);check()})});
+$('#agree').addEventListener('change',check);
+$('#scan').onclick=async()=>{if(st.booked)return;const S={last:'Müller',first:'Alex',dob:'1996-04-12',valid:'2033-04-11',num:'B072RRE2I55',email:'alex.mueller@example.com',phone:'+49 151 2345 6789'},w=ms=>new Promise(r=>setTimeout(r,ms));
+  for(const [k,v] of Object.entries(S)){const el=$('#'+k);touched.add(k);if(el.type==='date'){el.value=v;check();await w(200);continue}el.value='';for(const c of v){el.value+=c;check();await w(reduce?0:24)}}};
+$('#book').onclick=()=>{const b=$('#book');b.disabled=true;b.textContent='Booking…';setTimeout(()=>{st.booked=true;st.res=String(Math.floor(1e9+Math.random()*9e9));
+  $('#stamp').innerHTML=`<div class="stamp">Booked<small>${st.res}</small></div>`;document.querySelector('.t-head .lbl').textContent='Your trip';b.textContent='Plan another trip';b.disabled=false;b.onclick=()=>location.reload();
+  $('#why').textContent=`Reservation ${st.res}. You pay at pickup.`;document.querySelectorAll('.f input,#agree').forEach(e=>e.disabled=true);renderSteps()},1000)};
+
+/* ================= swipe between steps (touch) ================= */
+(()=>{let t=null;const v=$('#view');
+  v.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||e.target.closest('.reel-win,.reels,input,button,.stage'))return;t={x:e.clientX,y:e.clientY}});
+  v.addEventListener('pointerup',e=>{if(!t)return;const dx=e.clientX-t.x,dy=e.clientY-t.y;t=null;if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
+    const l=steps(),i=l.findIndex(s=>s[0]===st.step),j=i+(dx<0?1:-1);if(j<0||j>=l.length||j>reached)return;go(l[j][0])});
+  v.addEventListener('pointercancel',()=>t=null);
+})();
+/* ================= boot ================= */
+function renderAll(){renderRoute();renderPlan();renderSteps()}
+setVW();cutScene();renderProt(false);renderExtras(null);renderAll();go('route',true);
+</script>
+
+</body></html>
