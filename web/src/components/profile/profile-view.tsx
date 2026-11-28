@@ -46,7 +46,7 @@ export function ProfileView({
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="truncate font-display text-[26px] leading-tight font-semibold tracking-[-0.025em] text-ink">
+              <h1 className="truncate font-display text-[26px] leading-tight font-semibold tracking-[-0.005em] text-ink">
                 {user.name}
               </h1>
               {isSelf && (
@@ -69,19 +69,19 @@ export function ProfileView({
         {/* Compact Stats */}
         <div className="mt-4 grid grid-cols-3 gap-2">
           <div className="rounded-[18px] bg-sheet px-3.5 py-3 ring-1 ring-hairline/80">
-            <p className="font-display text-[22px] font-semibold tracking-[-0.02em] text-ink tnum">
+            <p className="font-display text-[22px] font-semibold text-ink tnum">
               {stats.totalTrips}
             </p>
             <p className="text-[12px] text-graphite">Trips</p>
           </div>
           <div className="rounded-[18px] bg-sheet px-3.5 py-3 ring-1 ring-hairline/80">
-            <p className="font-display text-[22px] font-semibold tracking-[-0.02em] text-ink tnum">
+            <p className="font-display text-[22px] font-semibold text-ink tnum">
               {stats.citiesVisited}
             </p>
             <p className="text-[12px] text-graphite">Cities</p>
           </div>
           <div className="rounded-[18px] bg-sheet px-3.5 py-3 ring-1 ring-hairline/80">
-            <p className="truncate font-display text-[22px] font-semibold tracking-[-0.02em] text-ink">
+            <p className="truncate font-display text-[22px] font-semibold text-ink">
               {stats.topCity?.name ?? "—"}
             </p>
             <p className="text-[12px] text-graphite">Most visited</p>

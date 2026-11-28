@@ -14,7 +14,7 @@ export function UserSearch() {
     <div className="flex min-h-full flex-col">
       <header className="px-5 pt-[max(env(safe-area-inset-top),14px)] pb-4">
         <SeventLogo className="text-ink" />
-        <h1 className="mt-5 font-display text-[32px] leading-tight font-semibold tracking-[-0.03em] text-ink">
+        <h1 className="mt-5 font-headline text-[44px] text-ink">
           Find a driver
         </h1>
         <p className="mt-1 text-[14px] text-graphite">

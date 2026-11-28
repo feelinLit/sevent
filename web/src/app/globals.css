@@ -7,9 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-instrument);
-  --font-heading: var(--font-bricolage);
-  --font-display: var(--font-bricolage);
+  --font-sans: var(--font-archivo);
+  --font-heading: var(--font-archivo);
+  --font-display: var(--font-archivo);
   --color-studio: var(--studio);
   --color-sheet: var(--sheet);
   --color-ink: var(--ink);
@@ -125,7 +125,16 @@
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior: none;
   }
-  .font-display { font-family: var(--font-bricolage); font-optical-sizing: auto; }
+  /* Titles, prices, numbers: Archivo, semi-condensed. */
+  .font-display { font-family: var(--font-archivo); font-stretch: 87.5%; }
+  /* Headline: Archivo condensed Black in sentence case, after SIXT's Helvetica Now Display. Hero and page titles only. */
+  .font-headline {
+    font-family: var(--font-archivo);
+    font-stretch: 75%;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    line-height: 0.96;
+  }
   .tnum { font-variant-numeric: tabular-nums; }
   :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
 }

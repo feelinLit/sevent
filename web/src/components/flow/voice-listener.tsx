@@ -308,7 +308,7 @@ export function VoiceListener({ SR, onCancel, onDone }: { SR: RecCtor; onCancel:
             <div
               ref={transcriptRef}
               className={cn(
-                "max-h-40 w-full overflow-y-auto px-2 font-display text-[24px] leading-[1.2] font-semibold tracking-[-0.02em] [mask-image:linear-gradient(to_bottom,transparent,black_1.25rem)] pt-5 transition-opacity",
+                "max-h-40 w-full overflow-y-auto px-2 font-display text-[24px] leading-[1.2] font-semibold [mask-image:linear-gradient(to_bottom,transparent,black_1.25rem)] pt-5 transition-opacity",
                 error && "opacity-50",
               )}
             >
@@ -317,7 +317,7 @@ export function VoiceListener({ SR, onCancel, onDone }: { SR: RecCtor; onCancel:
               {!error && <span aria-hidden className="ml-0.5 inline-block h-[0.95em] w-[2px] translate-y-[3px] animate-pulse bg-signal" />}
             </div>
           ) : (
-            !error && <p className="pt-5 font-display text-[24px] leading-tight font-semibold tracking-[-0.02em] text-ink">Listening</p>
+            !error && <p className="pt-5 font-display text-[24px] leading-tight font-semibold text-ink">Listening</p>
           )}
           <p className={cn("mx-auto mt-2 max-w-[30ch] text-[15px]", error ? "text-[16px] text-ink" : "text-graphite")}>
             {error ?? (heard ? "Pause when you're done, or tap the tick." : "Say where and when, like you'd tell a friend.")}

@@ -280,7 +280,7 @@ export function CityVisitMap({ user }: { user: MockUser }) {
       {/* Header + Legend */}
       <div className="flex items-end justify-between gap-3">
         <div>
-          <h2 className="font-display text-[20px] font-semibold tracking-[-0.02em] text-ink">
+          <h2 className="font-display text-[20px] font-semibold text-ink">
             World map
           </h2>
           <p className="text-[13px] text-graphite">

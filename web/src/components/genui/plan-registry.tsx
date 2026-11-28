@@ -25,7 +25,7 @@ export const { registry: planRegistry } = defineRegistry(planCatalog, {
     PlanScreen: ({ props, children }) => (
       <div className="flex flex-col gap-7">
         <header>
-          <h2 className="font-display text-[34px] leading-[1.02] font-semibold tracking-[-0.03em] text-ink">
+          <h2 className="font-display text-[34px] leading-[1.02] font-semibold tracking-[-0.01em] text-ink">
             {props.title}
           </h2>
           {props.subtitle && <p className="mt-2 text-[15px] leading-snug text-graphite">{props.subtitle}</p>}

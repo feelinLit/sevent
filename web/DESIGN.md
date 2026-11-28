@@ -25,8 +25,12 @@ The app is dark throughout. The darks are warm (taken from the sunset scene), ne
 | On signal | `#120E0C` | text on orange: white only reaches 3:1, so it fails AA |
 | Night | `#070605` | key screen only, darker than Studio so the lights still go out |
 
-- **Type:** Bricolage Grotesque for display, prices and numbers (tabular, tight tracking), and Instrument Sans for UI and body.
-  - No all-caps labels.
+- **Type:** one family, Archivo (Google Fonts, width axis 62–125%). It's a free stand-in for SIXT's Helvetica Now, which is licensed to sixt.com only, so never copy their font files.
+  - **Headline** (`font-headline`): Archivo at 75% width, Black 900, sentence case, line height 0.96. It's SIXT's Display Condensed Black weight without the caps, so it doesn't fight the lowercase logo. Use it for the home hero and page titles only, one per screen.
+  - **Display** (`font-display`): Archivo at 87.5% width, semibold. Use it for card titles, prices and numbers (`tnum`), with tracking no tighter than -0.015em.
+  - **UI and body** (`font-sans`): Archivo at normal width.
+  - The logo stays Lexend Black outlines. It's a drawing, not set type, the same way SIXT's wordmark isn't Helvetica.
+  - No all-caps labels or headlines.
   - No eyebrow labels above headings.
 - **Layout:** a phone column, max 430px, centred on desktop. The 3D stage takes the top ~42% and the sheet slides up over it. Text is left-aligned. Primary actions sit at the bottom, in the thumb zone.
 - **Radius hierarchy:** the sheet 28px, cards 20px, chips fully round. There's no shared soft shadow on everything; elevation comes only from the sheet edge.

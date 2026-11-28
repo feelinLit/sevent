@@ -482,7 +482,7 @@ function Thinking({ lines, error, onRetry }: { lines: string[]; error?: string; 
   if (error)
     return (
       <div className="px-5 pt-8">
-        <p className="font-display text-[24px] font-semibold tracking-[-0.02em]">That didn&apos;t come through.</p>
+        <p className="font-display text-[24px] font-semibold">That didn&apos;t come through.</p>
         <p className="mt-2 text-[15px] text-graphite">Sevent didn&apos;t answer. Your trip is still here, so just try again.</p>
         <button type="button" onClick={onRetry} className="mt-5 h-12 rounded-full bg-ink px-6 text-on-ink">
           Try again
@@ -497,7 +497,7 @@ function Thinking({ lines, error, onRetry }: { lines: string[]; error?: string; 
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
-          className="font-display text-[26px] leading-tight font-semibold tracking-[-0.02em]"
+          className="font-display text-[26px] leading-tight font-semibold"
         >
           {lines[i]}
         </motion.p>
@@ -530,7 +530,7 @@ function Home({ onSubmit }: { onSubmit: (t: string) => void }) {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0 }}
         transition={{ delay: 0.15, duration: 0.5 }}
-        className="absolute top-[13%] left-5 z-10 max-w-[12ch] font-display text-[44px] leading-[0.95] font-semibold tracking-[-0.045em] text-ink [text-shadow:0_2px_24px_rgba(0,0,0,0.45)]"
+        className="absolute top-[13%] left-5 z-10 max-w-[9ch] font-headline text-[52px] text-ink [text-shadow:0_2px_24px_rgba(0,0,0,0.45)]"
       >
         Where to, and when?
       </motion.h1>
@@ -629,7 +629,7 @@ function Correction({ item, onClose, onSubmit }: { item: { label: string; value:
         <p className="text-[13px] text-graphite">
           {item.label}: I had &ldquo;{item.value}&rdquo;
         </p>
-        <label htmlFor="fix" className="mt-1 block font-display text-[24px] font-semibold tracking-[-0.02em]">
+        <label htmlFor="fix" className="mt-1 block font-display text-[24px] font-semibold">
           What&apos;s it actually?
         </label>
         <input
@@ -655,7 +655,7 @@ function Confirm({ picked, trip, duration, onConfirm }: { picked: PickedOption; 
   const price = priceOption(picked.vehicle, picked.cover, picked.extras, duration);
   return (
     <div className="flex min-h-full flex-col px-5 pt-6 pb-60">
-      <h2 className="font-display text-[30px] leading-[1.04] font-semibold tracking-[-0.03em]">
+      <h2 className="font-display text-[30px] leading-[1.04] font-semibold tracking-[-0.01em]">
         {v.name} <span className="font-sans text-[16px] font-normal tracking-normal text-graphite">or similar</span>
       </h2>
       {trip?.when && <p className="mt-1 text-[15px] text-graphite">{trip.when}</p>}
@@ -669,7 +669,7 @@ function Confirm({ picked, trip, duration, onConfirm }: { picked: PickedOption; 
 
       <BottomAction>
         <div className="mb-4 flex items-end justify-between gap-4">
-          <p className="font-display text-[40px] leading-none font-semibold tracking-[-0.035em] tnum">{euro(price.total)}</p>
+          <p className="font-display text-[40px] leading-none font-semibold tracking-[-0.01em] tnum">{euro(price.total)}</p>
           <p className="max-w-[18ch] text-right text-[13px] leading-snug text-graphite">All-in, under-23 fee included</p>
         </div>
         <SwipeToConfirm label="Swipe to book" onConfirm={onConfirm} />
@@ -718,7 +718,7 @@ function DigitalKey({
       <div className="flex items-start justify-between">
         <div>
           <p className="text-[14px] text-white/55">Your key</p>
-          <p className="mt-0.5 font-display text-[26px] leading-tight font-semibold tracking-[-0.025em]">{v.name}</p>
+          <p className="mt-0.5 font-display text-[26px] leading-tight font-semibold tracking-[-0.005em]">{v.name}</p>
           <p className="mt-1 text-[14px] text-white/55">{trip?.when ?? "Ready when you are"}</p>
         </div>
         <span className="rounded-lg bg-white px-2 py-1 font-display text-[14px] font-semibold tracking-wide text-on-ink tnum">M SX 2030</span>
@@ -740,7 +740,7 @@ function DigitalKey({
           <span className="sr-only">{unlocked ? "Unlocked" : "Unlock"}</span>
         </button>
         <div aria-live="polite">
-          <p className="font-display text-[22px] font-semibold tracking-[-0.02em]">{unlocked ? "Unlocked. Drive safe." : "Unlock"}</p>
+          <p className="font-display text-[22px] font-semibold">{unlocked ? "Unlocked. Drive safe." : "Unlock"}</p>
           <p className="text-[14px] text-white/55">{unlocked ? "Your cover is on from now." : "Hold your phone near the car"}</p>
         </div>
       </div>

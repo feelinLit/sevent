@@ -15,7 +15,7 @@ async function UserProfileContent({ params }: { params: Promise<{ username: stri
   if (!user) {
     return (
       <div className="flex min-h-full flex-col items-center justify-center px-6 text-center">
-        <p className="font-display text-[24px] font-semibold tracking-[-0.02em] text-ink">
+        <p className="font-display text-[24px] font-semibold text-ink">
           Driver not found
         </p>
         <p className="mt-2 text-[15px] text-graphite">

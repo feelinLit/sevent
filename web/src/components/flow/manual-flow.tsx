@@ -191,7 +191,7 @@ export function ManualFlow({ draft, setDraft, step, setStep, onDone }: Props) {
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-sheet via-sheet/95 to-sheet/0 px-5 pt-8 pb-[max(env(safe-area-inset-bottom),20px)]">
         {step >= 2 && (
           <div className="mb-3 flex items-end justify-between gap-4">
-            <p className="font-display text-[32px] leading-none font-semibold tracking-[-0.035em] tnum">{euro(price.total)}</p>
+            <p className="font-display text-[32px] leading-none font-semibold tracking-[-0.01em] tnum">{euro(price.total)}</p>
             <p className="text-right text-[13px] leading-snug text-graphite">
               All-in for {draft.days} {draft.days === 1 ? "day" : "days"}
             </p>
@@ -236,7 +236,7 @@ type Setter = <K extends keyof ManualDraft>(k: K, v: ManualDraft[K]) => void;
 function Title({ children, sub }: { children: React.ReactNode; sub?: string }) {
   return (
     <header className="mb-5">
-      <h2 className="font-display text-[30px] leading-[1.04] font-semibold tracking-[-0.03em]">{children}</h2>
+      <h2 className="font-display text-[30px] leading-[1.04] font-semibold tracking-[-0.01em]">{children}</h2>
       {sub && <p className="mt-1.5 text-[15px] leading-snug text-graphite">{sub}</p>}
     </header>
   );
@@ -331,7 +331,7 @@ function PlanStep({ draft, set }: { draft: ManualDraft; set: Setter }) {
       <section className="rounded-[20px] bg-raised p-4 ring-1 ring-hairline">
         <div className="flex items-baseline justify-between">
           <span className="text-[15px] font-medium">Planned driving</span>
-          <span className="font-display text-[22px] font-semibold tracking-[-0.02em] tnum">{km.total} km</span>
+          <span className="font-display text-[22px] font-semibold tnum">{km.total} km</span>
         </div>
         <div className="relative mt-3 h-2 rounded-full bg-ink/8" aria-hidden>
           <div className="absolute inset-y-0 left-0 rounded-full bg-ink transition-all duration-500" style={{ width: `${(Math.min(km.total, included) / scale) * 100}%` }} />

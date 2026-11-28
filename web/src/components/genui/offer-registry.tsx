@@ -40,7 +40,7 @@ export const { registry: offerRegistry } = defineRegistry(offerCatalog, {
       const placeholders = loading ? Math.max(0, 3 - count) : 0;
       return (
         <div className="flex flex-col gap-4">
-          <h2 className="px-5 font-display text-[26px] leading-[1.04] font-semibold tracking-[-0.03em]">{props.headline}</h2>
+          <h2 className="px-5 font-display text-[26px] leading-[1.04] font-semibold tracking-[-0.01em]">{props.headline}</h2>
           <div className="-mb-2 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {Children.map(children, (c, i) => (
               <SnapItem index={i}>{c}</SnapItem>
@@ -86,7 +86,7 @@ export const { registry: offerRegistry } = defineRegistry(offerCatalog, {
             <span className={cn("text-[13px] font-medium", best ? "text-signal-ink" : "text-graphite")}>{props.tag}</span>
             <span className="text-[13px] text-graphite">{v.type}</span>
           </div>
-          <h3 className="mt-1.5 font-display text-[24px] leading-tight font-semibold tracking-[-0.02em]">
+          <h3 className="mt-1.5 font-display text-[24px] leading-tight font-semibold">
             {v.name} <span className="font-sans text-[15px] font-normal tracking-normal text-graphite">or similar</span>
           </h3>
           {props.why && <p className="mt-1.5 text-[14px] leading-snug text-ink/75">{props.why}</p>}
@@ -100,7 +100,7 @@ export const { registry: offerRegistry } = defineRegistry(offerCatalog, {
                   className="flex w-full items-end justify-between text-left"
                 >
                   <span>
-                    <span className="block font-display text-[34px] leading-none font-semibold tracking-[-0.03em] tnum">{euro(price.total)}</span>
+                    <span className="block font-display text-[34px] leading-none font-semibold tracking-[-0.01em] tnum">{euro(price.total)}</span>
                     <span className="mt-1 block text-[13px] text-graphite">all-in for {duration.amount} {duration.unit === "hours" ? "hours" : duration.amount === 1 ? "day" : "days"}</span>
                   </span>
                   <span className="flex items-center gap-1 text-[13px] text-graphite">

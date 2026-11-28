@@ -23,7 +23,7 @@ export function TripsView() {
     <div className="flex min-h-full flex-col">
       <header className="px-5 pt-[max(env(safe-area-inset-top),14px)]">
         <SeventLogo className="text-ink" />
-        <h1 className="mt-6 font-display text-[40px] leading-none font-semibold tracking-[-0.04em] text-ink">Trips</h1>
+        <h1 className="mt-6 font-headline text-[48px] text-ink">Trips</h1>
 
         <div role="tablist" aria-label="Trips" className="mt-5 grid grid-cols-2 gap-1 rounded-full bg-ink/6 p-1">
           {(
@@ -108,7 +108,7 @@ function UpcomingCard({ trip, next }: { trip: BookedTrip; next: boolean }) {
         </span>
         <span className="text-[13px] text-graphite tnum">{trip.res}</span>
       </div>
-      <h2 className="mt-1.5 font-display text-[24px] leading-tight font-semibold tracking-[-0.02em]">{trip.title}</h2>
+      <h2 className="mt-1.5 font-display text-[24px] leading-tight font-semibold">{trip.title}</h2>
       <p className="mt-1 text-[15px] text-ink/80">{trip.when}</p>
 
       <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[14px]">
@@ -129,7 +129,7 @@ function UpcomingCard({ trip, next }: { trip: BookedTrip; next: boolean }) {
         className="mt-4 flex w-full items-end justify-between border-t border-hairline pt-3 text-left"
       >
         <span>
-          <span className="block font-display text-[28px] leading-none font-semibold tracking-[-0.03em] tnum">{euro(trip.total)}</span>
+          <span className="block font-display text-[28px] leading-none font-semibold tracking-[-0.01em] tnum">{euro(trip.total)}</span>
           <span className="mt-1 block text-[13px] text-graphite">All-in, pay at pickup</span>
         </span>
         <span className="flex items-center gap-1 text-[13px] text-graphite">
@@ -227,7 +227,7 @@ function Past({ rentals }: { rentals: Rental[] }) {
 function Empty({ title, text }: { title: string; text: string }) {
   return (
     <div className="px-1 pt-6">
-      <p className="font-display text-[24px] font-semibold tracking-[-0.02em]">{title}</p>
+      <p className="font-display text-[24px] font-semibold">{title}</p>
       <p className="mt-1.5 text-[15px] text-graphite">{text}</p>
       <Link href="/" className="mt-5 inline-flex h-12 items-center rounded-full bg-ink px-6 text-[15px] font-medium text-on-ink">
         Plan a trip
