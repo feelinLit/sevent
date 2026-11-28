@@ -1,0 +1,36 @@
+{
+  "brand": "Sevent",
+  "tagline": "The next generation of SIXT",
+  "brief": "Sevent is SIXT's next generation: AI-native car rental for young renters. Say where and when, get three rentals built for that trip, and the key lands on your phone. The logo should feel like SIXT's own family, one step further.",
+  "adjectives": ["next-generation", "confident", "fast", "SIXT family"],
+  "criteria": "Success: unmistakably SIXT family (heavy geometric type, SIXT orange), tells six becomes seven, reads at 16 px, works in one colour.",
+  "industry": "consumer-app",
+  "mockups": ["app-icon", "website", "signage", "favicon-tab", "tshirt", "business-card"],
+  "nav": ["Rent", "Trips", "Profile"],
+  "brand_color": "#FF5F00",
+  "tile_color": "#17150F",
+  "greyscale": false,
+  "final": true,
+  "designer": "Sevent team, hackaTUM 2026",
+  "concepts": [
+    {
+      "name": "The v becomes 7",
+      "symbol": "sevent-symbol.svg",
+      "lockup": "sevent-logo.svg",
+      "stacked": "sevent-stacked.svg",
+      "symbol_on_tile": "sevent-symbol-on-dark.svg",
+      "symbol_on_dark": "sevent-symbol-on-dark.svg",
+      "lockup_on_tile": "sevent-logo-on-dark.svg",
+      "lockup_on_dark": "sevent-logo-on-dark.svg",
+      "stacked_on_tile": "sevent-stacked-on-dark.svg",
+      "stacked_on_dark": "sevent-stacked-on-dark.svg",
+      "idea": "The v's right arm rises into an orange 7: Se7ent, the number after six.",
+      "rationale": [
+        "SIXT DNA: heavy geometric letters, SIXT orange, one arm rising like SIXT's x",
+        "Tells the story in one glance: six becomes seven",
+        "The v7 symbol stands alone as app icon and favicon"
+      ]
+    }
+  ],
+  "recommendation": "Final: use the horizontal logo by default, the v7 symbol for icons, and the white-and-orange version on dark."
+}
