@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Children, useEffect, useRef, useState } from "react";
 import { useFlow, type PickedOption } from "@/components/flow/flow-context";
 import { offerCatalog } from "@/lib/catalog";
-import { COVERS, EXTRAS, VEHICLES, priceOption, type CoverId, type ExtraId, type VehicleId } from "@/lib/fleet";
+import { COVERS, EXTRAS, VEHICLE_IDS, VEHICLES, priceOption, type CoverId, type ExtraId, type VehicleId } from "@/lib/fleet";
 import { cn } from "@/lib/utils";
 
 export const euro = (n: number) =>
@@ -62,12 +62,12 @@ export const { registry: offerRegistry } = defineRegistry(offerCatalog, {
       );
     },
 
-    OptionCard: ({ props }) => {
+    OptionCard: ({ props, loading }) => {
       const { duration, pick, adjust } = useFlow();
       const [open, setOpen] = useState(false);
-      const v = VEHICLES[props.vehicle as VehicleId];
+      const v = VEHICLES[props.vehicle as VehicleId] ?? (!loading ? VEHICLES[VEHICLE_IDS[0]] : undefined);
       const c = COVERS[props.cover as CoverId];
-      const extras = (props.extras ?? []).filter((e): e is ExtraId => !!EXTRAS[e as ExtraId]);
+      const extras = [...new Set(props.extras ?? [])].filter((e): e is ExtraId => !!EXTRAS[e as ExtraId]);
       if (!v) return <div aria-hidden className="h-[440px] animate-pulse rounded-[22px] bg-white/70 ring-1 ring-hairline" />;
       const price = c ? priceOption(v.id, c.id, extras, duration) : null;
       const risks = (props.risks ?? []).filter((r) => r?.risk).slice(0, 3);
