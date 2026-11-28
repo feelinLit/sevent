@@ -96,6 +96,11 @@ export function finishDraft(d: ManualDraft) {
   return { picked, trip };
 }
 
+/** How the booking is listed on the trips page. */
+export function bookingMeta(d: ManualDraft) {
+  return { title: `${d.from} → ${d.to}`, when: `${fmtDay(d.start)} to ${fmtDay(d.start, d.days)}`, place: d.from };
+}
+
 /* ------------------------------------------------------------------ */
 /* Flow                                                                */
 /* ------------------------------------------------------------------ */
