@@ -208,16 +208,18 @@ export function priceOption(
   const c = COVERS[coverId];
   const days = duration.unit === "days" ? Math.max(1, duration.amount) : 1;
   const hourly = duration.unit === "hours";
+  // Renting by the hour never costs more than the same started days at the day rate.
+  const startedDays = Math.max(1, Math.ceil(duration.amount / 24));
   const lines: PriceLine[] = [];
 
   lines.push({
     label: hourly ? `${v.name}, ${duration.amount} h` : `${v.name}, ${days} ${days === 1 ? "day" : "days"}`,
-    amount: hourly ? v.perHour * duration.amount : v.perDay * days,
+    amount: hourly ? Math.min(v.perHour * duration.amount, v.perDay * startedDays) : v.perDay * days,
   });
   if (c.perDay > 0) {
     lines.push({
       label: `${c.name} cover`,
-      amount: hourly ? Math.ceil((c.perDay / 24) * duration.amount * 2) : c.perDay * days,
+      amount: hourly ? Math.min(Math.ceil((c.perDay / 24) * duration.amount * 2), c.perDay * startedDays) : c.perDay * days,
     });
   }
   for (const id of extraIds) {

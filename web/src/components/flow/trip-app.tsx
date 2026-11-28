@@ -4,11 +4,11 @@ import { useChat } from "@ai-sdk/react";
 import { createStateStore, type Spec, type StateStore } from "@json-render/core";
 import { JSONUIProvider, Renderer, useJsonRenderMessage } from "@json-render/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
-import { ArrowLeft, ArrowUp, Check, KeyRound, ListChecks, Mic, ShieldCheck, Wallet } from "lucide-react";
+import { ArrowLeft, ArrowUp, Check, KeyRound, ListChecks, Mic, Play, ShieldCheck, Wallet, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { FlowContext, type FlowCtx, type PickedOption } from "@/components/flow/flow-context";
 import { EMPTY_DRAFT, ManualFlow, bookingMeta, finishDraft, newDraft, type ManualDraft } from "@/components/flow/manual-flow";
 import { SwipeToConfirm } from "@/components/flow/swipe-to-confirm";
@@ -422,9 +422,137 @@ function Thinking({ lines, error, onRetry }: { lines: string[]; error?: string; 
 
 /* ------------------------------- home ------------------------------- */
 
+/* ---------------------------- video links ---------------------------- */
+
+const VIDEO_RE = /https?:\/\/(?:[\w-]+\.)*(?:tiktok\.com|instagram\.com|youtube\.com|youtu\.be)\/[^\s<>"']+/i;
+const WHEN_CHIPS = ["This weekend", "Next weekend", "Sat to Sun"];
+const PLATFORM_LABEL = { tiktok: "From the TikTok", instagram: "From the Reel", youtube: "From the Short" } as const;
+
+interface VideoRead {
+  url: string;
+  platform: keyof typeof PLATFORM_LABEL;
+  place: string | null;
+  region: string | null;
+  seen: string;
+  sentence: string;
+  needsWhen: boolean;
+  confidence: "high" | "medium" | "low";
+  thumb?: string;
+}
+const noSubscribe = () => () => {};
+/** Share-target params; TikTok and Instagram put the link in `text`, some apps use `url`. */
+function sharedFromLocation() {
+  const sp = new URLSearchParams(window.location.search);
+  return [sp.get("text"), sp.get("url")].filter(Boolean).join(" ").slice(0, 600);
+}
+
+/** Drop ?text= once read, so going back to home (or reloading) doesn't read the video again. */
+function consumeShare() {
+  if (window.location.search) window.history.replaceState(null, "", window.location.pathname);
+}
+
+async function requestVideo(raw: string): Promise<VideoRead> {
+  const res = await fetch("/api/video", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: raw }) });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error ?? "Couldn't read that video.");
+  return body as VideoRead;
+}
+
+type VideoState ={ url: string; state: "reading" } | { url: string; state: "done"; read: VideoRead } | { url: string; state: "error"; error: string };
+
+function VideoCard({ video, onClose }: { video: VideoState; onClose: () => void }) {
+  const read = video.state === "done" ? video.read : null;
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="mb-3 flex items-center gap-3 rounded-[18px] bg-white p-2 pr-3 ring-1 ring-hairline"
+      aria-live="polite"
+    >
+      <div className="relative flex h-[72px] w-[54px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-ink/5">
+        {/* eslint-disable-next-line @next/next/no-img-element -- data URL from our own API */}
+        {read?.thumb ? <img src={read.thumb} alt="" className="size-full object-cover" /> : <Play className={cn("size-5 text-graphite", video.state === "reading" && "animate-pulse")} />}
+      </div>
+      <div className="min-w-0 flex-1">
+        {video.state === "reading" && (
+          <>
+            <p className="text-[13px] text-graphite">Watching the video</p>
+            <p className="mt-1 h-4 w-3/4 animate-pulse rounded bg-ink/10" />
+          </>
+        )}
+        {read && (
+          <>
+            <p className="text-[13px] text-graphite">{PLATFORM_LABEL[read.platform]}</p>
+            <p className="truncate text-[16px] font-medium text-ink">{read.place ?? "Somewhere like this"}</p>
+            <p className="truncate text-[13px] text-graphite">{read.region ? `${read.region} · ${read.seen}` : read.seen}</p>
+          </>
+        )}
+        {video.state === "error" && <p className="text-[14px] leading-snug text-ink">{video.error}</p>}
+      </div>
+      <button type="button" onClick={onClose} aria-label="Remove video" className="flex size-9 shrink-0 items-center justify-center rounded-full text-graphite active:bg-ink/5">
+        <X className="size-4" />
+      </button>
+    </motion.div>
+  );
+}
+
 function Home({ onSubmit, onManual }: { onSubmit: (t: string) => void; onManual: () => void }) {
   const [text, setText] = useState("");
   const [listening, setListening] = useState(false);
+  const [video, setVideo] = useState<VideoState | null>(null);
+  const [dismissedShare, setDismissedShare] = useState(false);
+  const reading = useRef<string | null>(null);
+
+  // Arrived through the share sheet (/?text=<link>). Read on the client so "/" stays prerendered.
+  const shared = useSyncExternalStore(noSubscribe, sharedFromLocation, () => "");
+  const sharedUrl = shared.match(VIDEO_RE)?.[0];
+  const shown: VideoState | null = video ?? (sharedUrl && !dismissedShare ? { url: sharedUrl, state: "reading" } : null);
+
+  /** Kicks off the request; state only changes in the promise callbacks (after the round trip). */
+  const fetchRead = useCallback((raw: string, url: string) => {
+    reading.current = url;
+    requestVideo(raw).then(
+      (read) => {
+        consumeShare();
+        if (reading.current !== url) return; // dismissed meanwhile
+        setVideo({ url, state: "done", read });
+        setText(read.sentence);
+      },
+      (err: Error) => {
+        consumeShare();
+        if (reading.current !== url) return;
+        setVideo({ url, state: "error", error: `${err.message} Say where it is and I'll take it from there.` });
+        setText(raw.replace(url, "").replace(/\s+/g, " ").trim());
+      },
+    );
+  }, []);
+
+  const readVideo = (raw: string) => {
+    const url = raw.match(VIDEO_RE)?.[0];
+    if (!url || reading.current === url) return;
+    setVideo({ url, state: "reading" });
+    fetchRead(raw, url);
+  };
+
+  useEffect(() => {
+    if (sharedUrl) fetchRead(shared, sharedUrl);
+  }, [shared, sharedUrl, fetchRead]);
+
+  const closeVideo = () => {
+    consumeShare();
+    reading.current = null;
+    setVideo(null);
+    setDismissedShare(true);
+  };
+  const busy = shown?.state === "reading";
+  const read = shown?.state === "done" ? shown.read : null;
+  /** A link still sitting in the box gets read first; the trip starts from the sentence it yields. */
+  const submit = (t: string) => {
+    if (busy) return;
+    const url = t.match(VIDEO_RE)?.[0];
+    if (url && reading.current !== url) readVideo(t);
+    else onSubmit(t);
+  };
   const inputRef = useRef<HTMLTextAreaElement>(null);
   type Rec = { lang: string; interimResults: boolean; onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void; onend: () => void; start: () => void };
   const [SR, setSR] = useState<(new () => Rec) | undefined>();
@@ -463,10 +591,11 @@ function Home({ onSubmit, onManual }: { onSubmit: (t: string) => void; onManual:
         transition={sheetSpring}
         className="absolute inset-x-0 bottom-0 z-20 rounded-t-[28px] bg-sheet px-4 pt-4 pb-[calc(max(env(safe-area-inset-bottom),16px)+72px)]"
       >
+        {shown && <VideoCard video={shown} onClose={closeVideo} />}
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            onSubmit(text);
+            submit(text);
           }}
           className="flex items-end gap-2 rounded-[22px] bg-white p-1.5 pl-4 ring-1 ring-hairline focus-within:ring-2 focus-within:ring-ink"
         >
@@ -478,14 +607,19 @@ function Home({ onSubmit, onManual }: { onSubmit: (t: string) => void; onManual:
             ref={inputRef}
             rows={1}
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => {
+              const v = e.target.value;
+              // Pasted or shared in one go (not typed letter by letter): read the video right away.
+              if (v.length - text.length > 8 && VIDEO_RE.test(v)) readVideo(v);
+              setText(v);
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
-                onSubmit(text);
+                submit(text);
               }
             }}
-            placeholder="Say where and when, like a text to a friend"
+            placeholder="Say where and when, or paste a TikTok"
             className="max-h-28 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-[17px] leading-snug outline-none placeholder:text-graphite/80 field-sizing-content"
           />
           {SR && !text && (
@@ -494,18 +628,18 @@ function Home({ onSubmit, onManual }: { onSubmit: (t: string) => void; onManual:
             </button>
           )}
           {text && (
-            <button type="submit" aria-label="Plan my trip" className="flex size-11 items-center justify-center rounded-full bg-signal text-white active:scale-95">
+            <button type="submit" disabled={busy} aria-label="Plan my trip" className="flex size-11 items-center justify-center rounded-full bg-signal text-white active:scale-95 disabled:opacity-40">
               <ArrowUp className="size-5" />
             </button>
           )}
         </form>
-        <p className="mt-4 mb-2 px-1 text-[13px] text-graphite">Or try one of these</p>
+        <p className="mt-4 mb-2 px-1 text-[13px] text-graphite">{read?.needsWhen ? "When do you want to go?" : "Or try one of these"}</p>
         <ul className="flex flex-col gap-1">
-          {EXAMPLES.map((e) => (
+          {(read?.needsWhen ? WHEN_CHIPS : EXAMPLES).map((e) => (
             <li key={e}>
               <button
                 type="button"
-                onClick={() => onSubmit(e)}
+                onClick={() => onSubmit(read?.needsWhen ? `${text.replace(/[.\s]+$/, "")}, ${e.toLowerCase()}` : e)}
                 className="flex min-h-11 w-full items-center rounded-xl px-1 text-left text-[16px] text-ink transition-colors hover:text-signal-ink active:bg-ink/5"
               >
                 {e}
