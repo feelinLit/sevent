@@ -2,6 +2,7 @@
 
 import { createContext, useContext } from "react";
 import type { CoverId, Duration, ExtraId, VehicleId } from "@/lib/fleet";
+import type { FriendPick } from "@/lib/network";
 
 export interface PickedOption {
   tag: string;
@@ -21,6 +22,8 @@ export interface FlowCtx {
   adjust: (option: PickedOption) => void;
   focus: number;
   setFocus: (i: number) => void;
+  /** The one option a friend took on this kind of trip, if any (see lib/network.ts) */
+  friendPick: { index: number; pick: FriendPick } | null;
 }
 
 export const FlowContext = createContext<FlowCtx | null>(null);

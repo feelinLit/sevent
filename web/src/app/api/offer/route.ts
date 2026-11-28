@@ -1,5 +1,6 @@
 import type { UIMessage } from "ai";
 import { offerSystemPrompt } from "@/lib/catalog";
+import { friendPicksFor, networkHint } from "@/lib/network";
 import { generate } from "@/lib/server/llm";
 import { jsonRenderResponse, lastUserText } from "@/lib/server/ui-stream";
 
@@ -21,6 +22,7 @@ export async function POST(req: Request) {
     `She answered: ${JSON.stringify(answers)}`,
     `Questions she was asked: ${JSON.stringify(questions)}`,
     lastUserText(messages) && `Extra note from Lena: ${lastUserText(messages)}`,
+    networkHint(friendPicksFor(trip as Parameters<typeof friendPicksFor>[0], String(sentence))),
   ]
     .filter(Boolean)
     .join("\n");

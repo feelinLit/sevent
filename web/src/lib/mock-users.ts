@@ -1,4 +1,4 @@
-import type { VehicleId } from "@/lib/fleet";
+import type { CoverId, ExtraId, VehicleId } from "@/lib/fleet";
 
 export type CityId =
   | "san_francisco"
@@ -33,6 +33,12 @@ export interface MockRental {
   tripTitle: string;
   dateLabel: string;
   durationLabel: string;
+  /** What the trip was, so Lena's options can show "a friend took this" (see lib/network.ts). */
+  kind?: "getaway" | "long_drive" | "moving" | "city" | "other";
+  /** Where it went, as lower-case snippets matched against Lena's trip. */
+  places?: string[];
+  cover?: CoverId;
+  extras?: ExtraId[];
 }
 
 export interface MockUser {
@@ -44,6 +50,8 @@ export interface MockUser {
   bio: string;
   initials: string;
   rentals: MockRental[];
+  /** Usernames of people in this user's network */
+  friends?: string[];
 }
 
 export const CITY_REGIONS: CityRegion[] = [
@@ -78,6 +86,7 @@ export const MOCK_USERS: MockUser[] = [
     memberSince: "2024",
     bio: "Weekend alpine escapes, city errands, and zero hidden fees.",
     initials: "LW",
+    friends: ["nadia", "sofia", "marcus", "julian", "tobias"],
     rentals: [
       { id: "l1", cityId: "munich", vehicleId: "coupe", tripTitle: "Alpine lake weekend", dateLabel: "Oct 2026", durationLabel: "2 days" },
       { id: "l2", cityId: "munich", vehicleId: "van", tripTitle: "Moving flat across Schwabing", dateLabel: "Sep 2026", durationLabel: "5 hours" },
@@ -137,6 +146,7 @@ export const MOCK_USERS: MockUser[] = [
     rentals: [
       { id: "j1", cityId: "london", vehicleId: "coupe", tripTitle: "Oxfordshire summit", dateLabel: "Oct 2026", durationLabel: "2 days" },
       { id: "j2", cityId: "london", vehicleId: "minivan", tripTitle: "Kent coast family trip", dateLabel: "Sep 2026", durationLabel: "3 days" },
+      { id: "j8", cityId: "munich", vehicleId: "van", tripTitle: "Brother's move across Munich", dateLabel: "Oct 2026", durationLabel: "5 hours", kind: "moving", places: ["munich", "across town"], cover: "smart", extras: ["blankets_straps", "hand_truck"] },
       { id: "j3", cityId: "london", vehicleId: "van", tripTitle: "Soho equipment drop", dateLabel: "Jul 2026", durationLabel: "3 hours" },
       { id: "j4", cityId: "london", vehicleId: "coupe", tripTitle: "Bath weekend", dateLabel: "May 2026", durationLabel: "2 days" },
       { id: "j5", cityId: "singapore", vehicleId: "coupe", tripTitle: "Sentosa & East Coast", dateLabel: "Aug 2026", durationLabel: "2 days" },
@@ -155,7 +165,7 @@ export const MOCK_USERS: MockUser[] = [
     rentals: [
       { id: "n1", cityId: "zurich", vehicleId: "coupe", tripTitle: "City errand sprint", dateLabel: "Oct 2026", durationLabel: "3 hours" },
       { id: "n2", cityId: "zurich", vehicleId: "coupe", tripTitle: "Appenzell ridge hike", dateLabel: "Aug 2026", durationLabel: "2 days" },
-      { id: "n3", cityId: "munich", vehicleId: "coupe", tripTitle: "Bavaria autumn trip", dateLabel: "Sep 2026", durationLabel: "2 days" },
+      { id: "n3", cityId: "munich", vehicleId: "coupe", tripTitle: "Eibsee and Garmisch weekend", dateLabel: "Sep 2026", durationLabel: "2 days", kind: "getaway", places: ["eibsee", "garmisch", "zugspitze"], cover: "smart", extras: ["winter_tyres"] },
       { id: "n4", cityId: "cape_town", vehicleId: "cabrio", tripTitle: "Chapman's Peak drive", dateLabel: "Jun 2026", durationLabel: "3 days" },
       { id: "n5", cityId: "cape_town", vehicleId: "cabrio", tripTitle: "Winelands weekend", dateLabel: "Mar 2026", durationLabel: "2 days" },
     ],

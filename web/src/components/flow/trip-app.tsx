@@ -16,6 +16,7 @@ import { VoiceListener, speechRecognition, type RecCtor } from "@/components/flo
 import { euro, offerRegistry } from "@/components/genui/offer-registry";
 import { planRegistry } from "@/components/genui/plan-registry";
 import { COVERS, EXTRAS, VEHICLES, priceOption, type Duration, type VehicleId } from "@/lib/fleet";
+import { friendPicksFor, matchFriendOption } from "@/lib/network";
 import { saveBooking } from "@/lib/trips";
 import { cn } from "@/lib/utils";
 import { SeventLogo } from "@/components/brand/sevent-logo";
@@ -244,11 +245,21 @@ export function TripApp() {
     setScreen("confirm");
   }, [draft]);
 
+  /* ---------- network: the option a friend took on this kind of trip ---------- */
+  const friendPick = useMemo(() => {
+    if (!offerSpec?.root) return null;
+    const options = (offerSpec.elements[offerSpec.root]?.children ?? []).map(
+      (k) => (offerSpec.elements[k]?.props ?? {}) as { vehicle?: string; cover?: string; extras?: string[] },
+    );
+    return matchFriendOption(options, friendPicksFor(trip, sentence));
+  }, [offerSpec, trip, sentence]);
+
   const ctx: FlowCtx = useMemo(
     () => ({
       duration,
       focus,
       setFocus,
+      friendPick,
       correct: (label, value) => setCorrecting({ label, value }),
       pick: (o) => {
         setMode("ai");
@@ -257,7 +268,7 @@ export function TripApp() {
       },
       adjust: (o) => startManual(o),
     }),
-    [duration, focus, startManual],
+    [duration, focus, startManual, friendPick],
   );
 
   /* ---------- what's on the 3D stage ---------- */
