@@ -178,25 +178,26 @@ export function priceOption(
 ) {
   const v = VEHICLES[vehicleId] ?? VEHICLES[VEHICLE_IDS[0]];
   const c = COVERS[coverId] ?? COVERS.basic;
-  const days = duration.unit === "days" ? Math.max(1, duration.amount) : 1;
   const hourly = duration.unit === "hours";
+  const amount = Math.max(1, Math.round(Number.isFinite(duration.amount) ? duration.amount : 1));
+  const days = hourly ? 1 : amount;
   const lines: PriceLine[] = [];
 
   lines.push({
-    label: hourly ? `${v.name}, ${duration.amount} h` : `${v.name}, ${days} ${days === 1 ? "day" : "days"}`,
-    amount: hourly ? v.perHour * duration.amount : v.perDay * days,
+    label: hourly ? `${v.name}, ${amount} h` : `${v.name}, ${days} ${days === 1 ? "day" : "days"}`,
+    amount: hourly ? v.perHour * amount : v.perDay * days,
   });
   if (c.perDay > 0) {
     lines.push({
       label: `${c.name} cover`,
-      amount: hourly ? Math.ceil((c.perDay / 24) * duration.amount * 2) : c.perDay * days,
+      amount: hourly ? Math.ceil((c.perDay / 24) * amount * 2) : c.perDay * days,
     });
   }
-  for (const id of extraIds) {
+  for (const id of new Set(extraIds)) {
     const e = EXTRAS[id];
     if (!e) continue;
-    const amount = e.once ?? (e.perDay ?? 0) * days;
-    lines.push({ label: e.name, amount });
+    const extraAmount = e.once ?? (e.perDay ?? 0) * days;
+    lines.push({ label: e.name, amount: extraAmount });
   }
   lines.push({
     label: "Under-23 driver fee",

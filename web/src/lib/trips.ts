@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { COVERS, VEHICLE_IDS, VEHICLES, priceOption, type CoverId, type Duration, type ExtraId, type VehicleId } from "@/lib/fleet";
+import { COVERS, EXTRAS, VEHICLE_IDS, VEHICLES, priceOption, type CoverId, type Duration, type ExtraId, type VehicleId } from "@/lib/fleet";
 
 /** A booked rental that hasn't happened yet. */
 export interface BookedTrip {
@@ -62,8 +62,10 @@ const EMPTY: Stored = { added: [], cancelled: [] };
 const listeners = new Set<() => void>();
 let cacheRaw: string | null = null;
 let cache: Stored = EMPTY;
+let memoryOnly = false;
 
 function read(): Stored {
+  if (memoryOnly) return cache;
   let raw: string | null = null;
   try {
     raw = localStorage.getItem(KEY);
@@ -75,11 +77,18 @@ function read(): Stored {
   try {
     const v = raw ? (JSON.parse(raw) as Partial<Stored>) : {};
     const added = Array.isArray(v.added)
-      ? v.added.map((t) => ({
-          ...t,
-          vehicle: VEHICLES[t.vehicle] ? t.vehicle : VEHICLE_IDS[0],
-          cover: COVERS[t.cover] ? t.cover : "basic",
-        }))
+      ? v.added
+          .filter((t): t is BookedTrip => !!t && typeof t === "object")
+          .map((t) => ({
+            ...t,
+            vehicle: VEHICLES[t.vehicle] ? t.vehicle : VEHICLE_IDS[0],
+            cover: COVERS[t.cover] ? t.cover : "basic",
+            extras: Array.isArray(t.extras) ? [...new Set(t.extras)].filter((e): e is ExtraId => !!EXTRAS[e]) : [],
+            duration:
+              t.duration && (t.duration.unit === "hours" || t.duration.unit === "days")
+                ? t.duration
+                : { unit: "days" as const, amount: 1 },
+          }))
       : [];
     cache = { added, cancelled: Array.isArray(v.cancelled) ? v.cancelled : [] };
   } catch {
@@ -91,8 +100,10 @@ function read(): Stored {
 function write(next: Stored) {
   try {
     localStorage.setItem(KEY, JSON.stringify(next));
+    memoryOnly = false;
   } catch {
     // private mode or storage blocked: keep it for this session only
+    memoryOnly = true;
     cacheRaw = null;
     cache = next;
   }

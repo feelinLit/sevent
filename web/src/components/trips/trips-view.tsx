@@ -77,18 +77,24 @@ function Upcoming({ trips }: { trips: BookedTrip[] | null }) {
         <div className="h-40 animate-pulse rounded-[22px] bg-ink/6 [animation-delay:150ms]" />
       </div>
     );
-  if (!trips.some((t) => !t.cancelled))
+  const hasActive = trips.some((t) => !t.cancelled);
+  if (!trips.length)
     return (
       <Empty title="Nothing booked yet" text="Plan a trip and it shows up here, with your key one tap away." />
     );
   return (
-    <ul className="space-y-3">
-      {trips.map((t, i) => (
-        <li key={t.id}>
-          <UpcomingCard trip={t} next={i === 0 && !t.cancelled} />
-        </li>
-      ))}
-    </ul>
+    <div className="space-y-4">
+      {!hasActive && (
+        <Empty title="Nothing booked yet" text="Plan a trip and it shows up here, with your key one tap away." />
+      )}
+      <ul className="space-y-3">
+        {trips.map((t, i) => (
+          <li key={t.id}>
+            <UpcomingCard trip={t} next={i === 0 && !t.cancelled} />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -97,7 +103,8 @@ function UpcomingCard({ trip, next }: { trip: BookedTrip; next: boolean }) {
   const [confirming, setConfirming] = useState(false);
   const v = VEHICLES[trip.vehicle] ?? VEHICLES[VEHICLE_IDS[0]];
   const c = COVERS[trip.cover] ?? COVERS.basic;
-  const price = priceOption(trip.vehicle, trip.cover, trip.extras, trip.duration);
+  const extras = [...new Set(trip.extras ?? [])].filter((e) => !!EXTRAS[e]);
+  const price = priceOption(trip.vehicle, trip.cover, extras, trip.duration);
 
   return (
     <article className={cn("rounded-[22px] bg-white p-5 ring-1 ring-hairline", trip.cancelled && "opacity-60")}>
@@ -129,7 +136,7 @@ function UpcomingCard({ trip, next }: { trip: BookedTrip; next: boolean }) {
       >
         <span>
           <span className="block font-display text-[28px] leading-none font-semibold tracking-[-0.03em] tnum">{euro(trip.total)}</span>
-          <span className="mt-1 block text-[13px] text-graphite">All-in, pay at pickup</span>
+          <span className="mt-1 block text-[13px] text-graphite">All-in, under-23 fee included</span>
         </span>
         <span className="flex items-center gap-1 text-[13px] text-graphite">
           Details <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} />
@@ -147,9 +154,9 @@ function UpcomingCard({ trip, next }: { trip: BookedTrip; next: boolean }) {
                 </li>
               ))}
             </ul>
-            {trip.extras.length > 0 && (
+            {extras.length > 0 && (
               <ul className="mt-2 flex flex-wrap gap-1.5">
-                {trip.extras.map((e) => (
+                {extras.map((e) => (
                   <li key={e} className="rounded-full bg-sheet px-3 py-1.5 text-[13px]">
                     {EXTRAS[e].name}
                   </li>
