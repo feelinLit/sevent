@@ -121,15 +121,11 @@ export default function CarStage({
 }
 
 function SceneBackground({ mode }: { mode: StageMode }) {
-  const { scene } = useThree();
-  const color = useRef(COLORS.studio.clone());
-  useEffect(() => {
-    scene.background = color.current;
-  }, [scene]);
+  const bgRef = useRef<THREE.Color>(null);
   useFrame((_, dt) => {
-    color.current.lerp(COLORS[mode], 1 - Math.exp(-dt * 2.5));
+    bgRef.current?.lerp(COLORS[mode], 1 - Math.exp(-dt * 2.5));
   });
-  return null;
+  return <color ref={bgRef} attach="background" args={["#e6e6e2"]} />;
 }
 
 /** Procedural studio softboxes — no HDR download, works offline on stage. */
@@ -208,12 +204,14 @@ function SwapCar({
   const outRef = useRef<THREE.Group>(null);
   const t = useRef(1);
 
-  useEffect(() => {
-    if (vehicle === shown) return;
+  if (vehicle !== shown) {
     setLeaving(shown);
     setShown(vehicle);
-    t.current = 0;
-  }, [vehicle, shown]);
+  }
+
+  useEffect(() => {
+    if (leaving) t.current = 0;
+  }, [leaving, shown]);
 
   useFrame((_, dt) => {
     t.current = Math.min(1, t.current + dt * 1.6);
@@ -277,8 +275,8 @@ function Vehicle({
 }
 
 function useRoleMaterials(paint: string) {
-  return useMemo(() => {
-    const m = {
+  const mats = useMemo(
+    () => ({
       paint: new THREE.MeshPhysicalMaterial({ color: paint, metalness: 0.6, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.04 }),
       glass: new THREE.MeshPhysicalMaterial({ color: "#0b0e12", metalness: 0, roughness: 0.04, transparent: true, opacity: 0.62, clearcoat: 1 }),
       chrome: new THREE.MeshStandardMaterial({ color: "#d9dadc", metalness: 1, roughness: 0.16 }),
@@ -288,15 +286,28 @@ function useRoleMaterials(paint: string) {
       light_red: new THREE.MeshStandardMaterial({ color: "#7a0a06", emissive: "#ff2a12", emissiveIntensity: 0.4, roughness: 0.2 }),
       light_amber: new THREE.MeshStandardMaterial({ color: "#c46200", emissive: "#ff8a00", emissiveIntensity: 0.2, roughness: 0.2 }),
       light_white: new THREE.MeshStandardMaterial({ color: "#e9eef5", emissive: "#ffffff", emissiveIntensity: 0.15, roughness: 0.1 }),
+    }),
+    [paint],
+  );
+
+  useEffect(() => {
+    return () => {
+      for (const mat of Object.values(mats)) mat.dispose();
     };
-    return m;
-  }, [paint]);
+  }, [mats]);
+
+  return mats;
 }
 
 function GltfCar({ url, paint, mode, unlocked }: { url: string; paint: string; mode: StageMode; unlocked: boolean }) {
   const { scene } = useGLTF(url, false, true);
   const mats = useRoleMaterials(paint);
+  const matsRef = useRef(mats);
   const spec = MODEL_SPECS[url];
+
+  useEffect(() => {
+    matsRef.current = mats;
+  }, [mats]);
 
   const car = useMemo(() => {
     const root = scene.clone(true);
@@ -348,9 +359,10 @@ function GltfCar({ url, paint, mode, unlocked }: { url: string; paint: string; m
   useFrame(({ clock }) => {
     const night = mode === "night";
     const flash = unlocked ? Math.max(0, Math.sin(clock.elapsedTime * 9)) * (clock.elapsedTime % 2 < 0.8 ? 1 : 0) : 0;
-    mats.light_white.emissiveIntensity = night ? 1.6 + flash * 2 : 0.15;
-    mats.light_red.emissiveIntensity = night ? 1.4 : 0.4;
-    mats.light_amber.emissiveIntensity = night ? 0.3 + flash * 3 : 0.2;
+    const m = matsRef.current;
+    m.light_white.emissiveIntensity = night ? 1.6 + flash * 2 : 0.15;
+    m.light_red.emissiveIntensity = night ? 1.4 : 0.4;
+    m.light_amber.emissiveIntensity = night ? 0.3 + flash * 3 : 0.2;
   });
 
   return <primitive object={car} />;
@@ -387,4 +399,4 @@ function PlaceholderVan({ paint }: { paint: string }) {
   );
 }
 
-for (const v of Object.values(VEHICLES)) if (v.model && !MODEL_SPECS[v.model]) useGLTF.preload(v.model, false, true);
+// Heavy GLB models (up to 64 MB) are loaded lazily on demand rather than preloaded.
