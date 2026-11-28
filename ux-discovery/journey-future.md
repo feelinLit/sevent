@@ -18,7 +18,7 @@ Both journeys run through the same app and the same component catalog. Only the 
 | 2 | **Understood** | Glances at it. One tap would correct anything that's wrong | Turns the sentence into a trip: Munich → Tegernsee, Sat 5 – Sun 6 Dec, ~60 km each way, snow likely. **Built** (fixture) | 🧩 **Understood** tiles: When · From · To · Driving · Weather. The weather tile is flagged as a heads-up |
 | 3 | **Plan** | Answers three controls with her thumb | Asks only what it can't infer for *this* trip. **Built** (fixture) | 🧩 **ChoiceChips** "What are you bringing?" (Just a bag / Skis or bikes / Lots of luggage) · 🧩 **TradeoffSlider** Lower price ↔ More comfort · 🧩 **YesNo** "Add winter grip for the mountain roads?" |
 | 4 | **Correct** | Says or types *"actually, my dad is driving"* | Rebuilds the plan with the new driver and a new route length. **Built** (fixture) | The tiles update with "Driver: Your dad", and the questions are reworded for him |
-| 5 | **Three options** | Compares the three and picks one | Composes three complete rentals, each with a one-line reason. 👥 Lifts the option a friend took on this route | See the options below |
+| 5 | **Three options** | Compares the three and picks one | Composes three complete rentals, each with a one-line reason. 👥 Lifts the option a friend took on this route `[H]` | See the options below |
 | 6 | **Confirm** | Swipes | Money moves only on her swipe. **Built** | The key appears on the phone |
 
 ### The three options generated for this trip
@@ -32,7 +32,9 @@ Both journeys run through the same app and the same component catalog. Only the 
 | **Extras** | Winter tyres, snow chains | Winter tyres, snow chains | Winter tyres, snow chains, key shared with a friend |
 | **Why (one line)** | "Grip and a quiet ride for snowy lakeside roads." | "Roomy and simple, with winter grip for the snow." | "Same calm ride, with zero to pay whatever happens." |
 | **Risks shown** | Chip from grit on the mountain road · flat tyre on a snowy bend · dent in a lakeside car park | | |
-| **👥 Network** | **"Nadia took this to the lake in September."** | | |
+| **👥 Network** `[H]` | **"Nadia took this to the lake in September."** | | |
+
+Tags, cover, extras and the risks are from the recorded fixture. The fixture's cars were a sedan for Best fit and Most comfortable, but the sedan has since left the fleet. The BMW M4 and the reworded "why" lines are `[H]` until the fixture is re-recorded.
 
 **Why the network lifts it:** Nadia is in Lena's network and rented in Munich recently on a mountain trip. When a friend made the same choice on the same route, that is a stronger signal than any ranking SIXT could make up. So the card that matches her choice gets the badge and moves to first place. Lena still sees all three options and decides herself.
 
@@ -49,7 +51,7 @@ Both journeys run through the same app and the same component catalog. Only the 
 | 3 | **When?** | Taps **This weekend** | A video has no date, so this is the only question it asks first. **Built** | Chips: This weekend / Next weekend / Sat to Sun |
 | 4 | **Understood** | Checks it | Munich → Dolomites, Sat 28 – Sun 29 Nov, ~380 km each way, snow on the passes, climbing gear. **Built** (fixture) | 🧩 **Understood** tiles: When · Where · Driving · Road. The road tile is flagged as a heads-up |
 | 5 | **Plan** | Answers three controls | The questions come from *this* video: climbing gear, a long drive and snow. **Built** (fixture) | 🧩 **ChoiceChips** "What are you bringing?" (Climbing bag / Bag plus bigger gear / Just a backpack) · 🧩 **TradeoffSlider** "On the long drive, what matters more?" · 🧩 **YesNo** "Add winter tyres and snow chains?" |
-| 6 | **Three options** | Picks the one her friend took | Composes three rentals for 760 km of mountain driving. 👥 Lifts the option a friend took on this route | See the options below |
+| 6 | **Three options** | Picks the one her friend took | Composes three rentals for 760 km of mountain driving. 👥 Lifts the option a friend took on this route `[H]` | See the options below |
 | 7 | **Confirm** | Swipes | **Built** | The key appears on the phone |
 
 ### The three options generated for this trip
@@ -63,7 +65,7 @@ Both journeys run through the same app and the same component catalog. Only the 
 | **Extras** | Winter tyres, snow chains, unlimited km | Winter tyres, snow chains, roof box | Winter tyres, snow chains, unlimited km, key shared with a friend |
 | **Why (one line)** | "Fast and steady for 380 km each way, with grip for the passes." | "Four climbers and their gear, split four ways." | "Swap drivers on the way, and pay nothing if a pass bites." |
 | **Risks shown** | Stone chip on the pass · ice on the switchbacks · scrape at a trailhead car park | | |
-| **👥 Network** | **"Sofia took this to the Dolomites in May."** | | |
+| **👥 Network** `[H]` | **"Sofia took this to the Dolomites in May."** | | |
 
 **Why the network lifts it:** Sofia, in Lena's network, rented a BMW M4 for her Dolomites trailhead trip in May. Same mountains, same kind of trip. Sevent shows that as social proof on the matching card rather than as a generic "popular choice".
 
