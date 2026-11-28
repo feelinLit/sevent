@@ -1,0 +1,7 @@
+{"op":"add","path":"/state/trip","value":{"summary":"Winter day trip to Eibsee in the Bavarian Alps","when":"Sat 5 Dec, day trip","kind":"getaway","durationUnit":"hours","durationAmount":10,"distanceKm":100,"conditions":["snow","mountain roads"]}}
+{"op":"add","path":"/state/answers","value":{"gear":"none","comfortOrPrice":50,"extraDriver":false}}
+{"op":"add","path":"/root","value":"main"}
+{"op":"add","path":"/elements/main","value":{"type":"PlanScreen","props":{"title":"Eibsee day trip","subtitle":"One day, about 100 km each way, snow likely near the lake"},"children":["understood","gear","tradeoff"]}}
+{"op":"add","path":"/elements/understood","value":{"type":"Understood","props":{"items":[{"label":"Where","value":"Eibsee, Bavarian Alps","tone":"neutral"},{"label":"When","value":"This weekend, day trip","tone":"neutral"},{"label":"Driver","value":"Just you","tone":"neutral"},{"label":"Roads","value":"Snow likely, mountain roads","tone":"heads_up"}]},"children":[]}}
+{"op":"add","path":"/elements/gear","value":{"type":"ChoiceChips","props":{"question":"Taking any gear along?","options":[{"value":"none","label":"Just a bag"},{"value":"hiking","label":"Hiking gear"},{"value":"skis","label":"Skis or snowboard","hint":"Needs more boot space"}],"value":{"$bindState":"/answers/gear"}},"children":[]}}
+{"op":"add","path":"/elements/tradeoff","value":{"type":"TradeoffSlider","props":{"question":"What matters more on the drive?","minLabel":"Lower price","maxLabel":"More comfort","value":{"$bindState":"/answers/comfortOrPrice"}},"children":[]}}

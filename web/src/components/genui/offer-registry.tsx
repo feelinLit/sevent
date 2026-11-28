@@ -3,14 +3,19 @@
 import { defineRegistry } from "@json-render/react";
 import { Check, ChevronDown, Minus } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { Children, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { Children, createContext, useContext, useEffect, useRef, useState } from "react";
 import { useFlow, type PickedOption } from "@/components/flow/flow-context";
+import type { FriendPick } from "@/lib/network";
 import { offerCatalog } from "@/lib/catalog";
 import { COVERS, EXTRAS, VEHICLES, priceOption, type CoverId, type ExtraId, type VehicleId } from "@/lib/fleet";
 import { cn } from "@/lib/utils";
 
 export const euro = (n: number) =>
   new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
+
+/** Which card in the deck this is, so a card can tell whether it's the one a friend took. */
+const CardIndex = createContext(-1);
 
 function SnapItem({ index, children }: { index: number; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -27,8 +32,30 @@ function SnapItem({ index, children }: { index: number; children: React.ReactNod
   }, [index, setFocus]);
   return (
     <div ref={ref} className="w-[86%] shrink-0 snap-center first:ml-5 last:mr-5">
-      {children}
+      <CardIndex.Provider value={index}>{children}</CardIndex.Provider>
     </div>
+  );
+}
+
+const MONTHS: Record<string, string> = { Jan: "January", Feb: "February", Mar: "March", Apr: "April", May: "May", Jun: "June", Jul: "July", Aug: "August", Sep: "September", Oct: "October", Nov: "November", Dec: "December" };
+
+function FriendBadge({ pick }: { pick: FriendPick }) {
+  const month = MONTHS[pick.rental.dateLabel.split(" ")[0]] ?? pick.rental.dateLabel;
+  return (
+    <Link
+      href={`/profile/${pick.username}`}
+      className="-mx-1 mb-3 flex items-center gap-2.5 rounded-2xl bg-sheet p-1.5 pr-3 ring-1 ring-signal/40 transition-colors active:bg-ink/5"
+    >
+      <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-signal font-display text-[12px] font-semibold text-on-signal">
+        {pick.initials}
+      </span>
+      <span className="min-w-0 leading-tight">
+        <span className="block text-[14px] font-medium text-ink">
+          {pick.firstName} took this in {month}
+        </span>
+        <span className="block truncate text-[12.5px] text-graphite">{pick.rental.tripTitle}</span>
+      </span>
+    </Link>
   );
 }
 
@@ -63,7 +90,9 @@ export const { registry: offerRegistry } = defineRegistry(offerCatalog, {
     },
 
     OptionCard: ({ props }) => {
-      const { duration, pick, adjust } = useFlow();
+      const { duration, pick, adjust, friendPick } = useFlow();
+      const index = useContext(CardIndex);
+      const friend = friendPick && friendPick.index === index ? friendPick.pick : null;
       const [open, setOpen] = useState(false);
       const v = VEHICLES[props.vehicle as VehicleId];
       const c = COVERS[props.cover as CoverId];
@@ -80,8 +109,9 @@ export const { registry: offerRegistry } = defineRegistry(offerCatalog, {
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
-          className="flex h-full flex-col rounded-[22px] bg-raised p-5 ring-1 ring-hairline"
+          className={cn("flex h-full flex-col rounded-[22px] bg-raised p-5 ring-1", friend ? "ring-signal/50" : "ring-hairline")}
         >
+          {friend && <FriendBadge pick={friend} />}
           <div className="flex items-center justify-between gap-3">
             <span className={cn("text-[13px] font-medium", best ? "text-signal-ink" : "text-graphite")}>{props.tag}</span>
             <span className="text-[13px] text-graphite">{v.type}</span>
