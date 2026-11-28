@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220"><defs>
+<linearGradient id="cyl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B8BEC8"/><stop offset=".3" stop-color="#FFFFFF"/><stop offset=".62" stop-color="#EEF0F4"/><stop offset="1" stop-color="#A9B0BB"/></linearGradient>
+<radialGradient id="sph" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#ECEEF2"/><stop offset="1" stop-color="#AEB5C0"/></radialGradient>
+<radialGradient id="shd"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+</defs><ellipse cx="100.0" cy="214.0" rx="92" ry="52" fill="url(#sph)" stroke="#A3AAB5" stroke-width="1.2" transform="rotate(0 100.0 214.0)"/><rect x="-22.0" y="0" width="44.0" height="42.0" rx="22.0" fill="url(#cyl)" stroke="#A3AAB5" stroke-width="1.2" transform="translate(100.0 118.0) rotate(0.0)"/><circle cx="100.0" cy="82.0" r="52.0" fill="url(#sph)" stroke="#A3AAB5" stroke-width="1.2"/><path d="M71.4 84.6 q28.6 9.4 57.2 0" stroke="#C3C9D2" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>

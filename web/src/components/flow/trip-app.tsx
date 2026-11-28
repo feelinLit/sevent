@@ -4,11 +4,12 @@ import { useChat } from "@ai-sdk/react";
 import { createStateStore, type Spec, type StateStore } from "@json-render/core";
 import { JSONUIProvider, Renderer, useJsonRenderMessage } from "@json-render/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
-import { ArrowLeft, ArrowUp, Check, KeyRound, Mic, ShieldCheck, Wallet } from "lucide-react";
+import { ArrowLeft, ArrowUp, Check, KeyRound, ListChecks, Mic, ShieldCheck, Wallet } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlowContext, type FlowCtx, type PickedOption } from "@/components/flow/flow-context";
+import { EMPTY_DRAFT, ManualFlow, finishDraft, newDraft, type ManualDraft } from "@/components/flow/manual-flow";
 import { SwipeToConfirm } from "@/components/flow/swipe-to-confirm";
 import { euro, offerRegistry } from "@/components/genui/offer-registry";
 import { planRegistry } from "@/components/genui/plan-registry";
@@ -18,7 +19,7 @@ import { cn } from "@/lib/utils";
 
 const CarStage = dynamic(() => import("@/components/stage/car-stage"), { ssr: false });
 
-type Screen = "home" | "plan" | "offer" | "confirm" | "key";
+type Screen = "home" | "manual" | "plan" | "offer" | "confirm" | "key";
 
 interface Trip {
   summary?: string;
@@ -67,6 +68,10 @@ export function TripApp() {
   const [focus, setFocus] = useState(0);
   const [correcting, setCorrecting] = useState<{ label: string; value: string } | null>(null);
   const [unlocked, setUnlocked] = useState(false);
+  /* step-by-step flow without AI */
+  const [mode, setMode] = useState<"ai" | "manual">("ai");
+  const [draft, setDraft] = useState<ManualDraft>(EMPTY_DRAFT);
+  const [manualStep, setManualStep] = useState(0);
 
   /* ---------- AI SDK UI: one chat per stage, json-render specs inside ---------- */
   const plan = useChat({ id: "plan", transport: new DefaultChatTransport({ api: "/api/plan" }) });
@@ -117,6 +122,7 @@ export function TripApp() {
       setTrip(undefined);
       setPicked(null);
       setUnlocked(false);
+      setMode("ai");
       plan.setMessages([]);
       offer.setMessages([]);
       setScreen("plan");
@@ -135,6 +141,22 @@ export function TripApp() {
       { body: { sentence, trip, answers: snap.answers ?? {}, questions: questionsFromSpec(planSpec) } },
     );
   }, [offer, store, sentence, trip, planSpec]);
+
+  const startManual = useCallback(() => {
+    setMode("manual");
+    setDraft(newDraft());
+    setManualStep(0);
+    setPicked(null);
+    setUnlocked(false);
+    setScreen("manual");
+  }, []);
+
+  const finishManual = useCallback(() => {
+    const done = finishDraft(draft);
+    setTrip(done.trip);
+    setPicked(done.picked);
+    setScreen("confirm");
+  }, [draft]);
 
   const ctx: FlowCtx = useMemo(
     () => ({
@@ -162,7 +184,9 @@ export function TripApp() {
   const stageVehicle: VehicleId =
     screen === "confirm" || screen === "key"
       ? (picked?.vehicle ?? "suv")
-      : screen === "offer"
+      : screen === "manual"
+        ? draft.vehicle
+        : screen === "offer"
         ? (offerVehicles[focus] ?? offerVehicles[0] ?? guessVehicle(trip) ?? "suv")
         : screen === "plan"
           ? (guessVehicle(trip) ?? "suv")
@@ -177,7 +201,7 @@ export function TripApp() {
         <motion.div
           className="absolute inset-x-0 top-0"
           initial={false}
-          animate={{ height: screen === "home" ? "78%" : screen === "key" ? "62%" : screen === "offer" ? "38%" : screen === "confirm" ? "36%" : "46%" }}
+          animate={{ height: screen === "home" ? "78%" : screen === "manual" ? "40%" : screen === "key" ? "62%" : screen === "offer" ? "38%" : screen === "confirm" ? "36%" : "46%" }}
           transition={sheetSpring}
         >
           <CarStage
@@ -190,10 +214,22 @@ export function TripApp() {
           />
         </motion.div>
 
-        <TopBar screen={screen} onBack={() => setScreen(screen === "offer" ? "plan" : screen === "confirm" ? "offer" : "home")} />
+        <TopBar
+          screen={screen}
+          onBack={() => {
+            if (screen === "manual" && manualStep > 0) setManualStep(manualStep - 1);
+            else setScreen(screen === "offer" ? "plan" : screen === "confirm" ? (mode === "manual" ? "manual" : "offer") : "home");
+          }}
+        />
 
         <AnimatePresence mode="popLayout" initial={false}>
-          {screen === "home" && <Home key="home" onSubmit={startPlan} />}
+          {screen === "home" && <Home key="home" onSubmit={startPlan} onManual={startManual} />}
+
+          {screen === "manual" && (
+            <Sheet key="manual" top="34%">
+              <ManualFlow draft={draft} setDraft={setDraft} step={manualStep} setStep={setManualStep} onDone={finishManual} />
+            </Sheet>
+          )}
 
           {screen === "plan" && (
             <Sheet key="plan" top="40%">
@@ -367,7 +403,7 @@ function Thinking({ lines, error, onRetry }: { lines: string[]; error?: string; 
 
 /* ------------------------------- home ------------------------------- */
 
-function Home({ onSubmit }: { onSubmit: (t: string) => void }) {
+function Home({ onSubmit, onManual }: { onSubmit: (t: string) => void; onManual: () => void }) {
   const [text, setText] = useState("");
   const [listening, setListening] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -458,6 +494,14 @@ function Home({ onSubmit }: { onSubmit: (t: string) => void }) {
             </li>
           ))}
         </ul>
+        <button
+          type="button"
+          onClick={onManual}
+          className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white text-[15px] font-medium text-ink ring-1 ring-hairline transition-transform active:scale-[0.98]"
+        >
+          <ListChecks className="size-[18px]" />
+          Choose step by step
+        </button>
       </motion.section>
     </>
   );
