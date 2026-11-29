@@ -68,5 +68,5 @@ export function networkHint(picks: FriendPick[]): string | null {
     ({ firstName, rental: r }) =>
       `${firstName} took vehicle "${r.vehicleId}" with cover "${r.cover ?? "smart"}"${r.extras?.length ? ` and extras ${JSON.stringify(r.extras)}` : ""} for "${r.tripTitle}" (${r.dateLabel}).`,
   );
-  return `Lukas's friends recently rented for this kind of trip: ${lines.join(" ")} If that choice works for his trip, make it the FIRST option with exactly that vehicle and cover. Don't mention the friend in the text, the app shows that itself.`;
+  return `Lukas's friends recently rented for this kind of trip: ${lines.join(" ")} If that choice works for his trip, make exactly that vehicle, cover and extras one of the three options, in the slot where it belongs by the usual order (best fit, cheapest, most comfortable). Don't mention the friend in the text, the app shows that itself.`;
 }

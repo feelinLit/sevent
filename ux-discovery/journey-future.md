@@ -25,7 +25,7 @@ Both journeys run through the same app and the same component catalog. Only the 
 
 🧩 **OfferDeck** "Three ways to move your sofa": three **OptionCards**. Each card holds a car, cover, extras, three risks in trip terms and an all-in price.
 
-| | Best fit · 👥 | Lowest cost | Total peace |
+| | Best fit | Lowest cost | Total peace · 👥 |
 |---|---|---|---|
 | **Car** | Iveco Daily, 12 m³ cargo van | Iveco Daily | Iveco Daily |
 | **Price** | By the hour (€19/h, never more than the day rate) | By the hour | By the hour |
@@ -33,11 +33,11 @@ Both journeys run through the same app and the same component catalog. Only the 
 | **Extras** | Moving blankets + straps, hand truck | Moving blankets + straps | Blankets + straps, hand truck, key shared with a friend |
 | **Why (one line)** | "The van fits your sofa, and Smart cover is what you asked for." | "Same van and sofa space, with lighter cover and fewer extras." | "Nothing to pay for damage, and a friend can share the key." |
 | **Risks shown** | Dent from a tight Munich garage turn ✓ · cracked windscreen from road grit ✓ · sofa scuffs the van's inner walls ✗ | All three not covered | All covered, including the sofa scuffing the walls |
-| **👥 Network** | **"Julian took this in October" · Brother's move across Munich** | | |
+| **👥 Network** | | | **"Julian took this in October" · Brother's move across Munich** |
 
 All three options are the same van, and that's deliberate: only one car in the fleet fits a 3-seat sofa. So the GenUI keeps the car fixed and varies cover and extras instead, and each card's risks show what that choice means for this move. Everything in the table comes from the recorded fixture, and the badge shows on it in the app today.
 
-**Why the network lifts it:** Julian is in Lukas's network and helped his brother move across Munich in October, with the same van, Smart cover, blankets and hand truck. Moving is something Lukas does once every few years, so he has no experience to judge by. A friend's real choice is the most useful hint he can get. The card that matches his van, cover and extras gets the badge, and tapping it opens his profile. Lukas still sees all three options and decides himself.
+**Why the network lifts it:** Julian is in Lukas's network and helped his brother move across Munich in October, with the same van, Worry-free cover, blankets, hand truck and a key shared with a helper. Moving is something Lukas does once every few years, so he has no experience to judge by. A friend's real choice is the most useful hint he can get. The card that matches his van, cover and extras gets the badge, even though it's the third and dearest option, and tapping it opens his profile. The friend doesn't reorder the cards. He points at the one he trusted. Lukas still sees all three options and decides himself.
 
 ---
 
@@ -52,7 +52,7 @@ All three options are the same van, and that's deliberate: only one car in the f
 | 3 | **When?** | Taps **This weekend** | A video has no date, so this is the only question it asks first. **Built** | Chips: This weekend / Next weekend / Sat to Sun |
 | 4 | **Understood** | Checks it | A day trip on Sat 5 Dec, about 100 km each way, snow likely near the lake. **Built** (fixture) | 🧩 **Understood** tiles: Where · When · Driver · Roads. The roads tile is flagged as a heads-up |
 | 5 | **Plan** | Answers two controls | The questions come from *this* video: a winter lake and mountain roads. **Built** (fixture) | 🧩 **ChoiceChips** "Taking any gear along?" (Just a bag / Hiking gear / Skis or snowboard) · 🧩 **TradeoffSlider** "What matters more on the drive?" |
-| 6 | **Three options** | Picks the one his friend took | Composes three rentals for snowy mountain roads. 👥 Badges the option a friend took on this route, and the offer model is told about it so that option comes first. **Built** | See the options below |
+| 6 | **Three options** | Picks the one his friend took | Composes three rentals for snowy mountain roads. 👥 Badges the option a friend took on this route, and the offer model is told about it so that exact option is among the three. **Built** | See the options below |
 | 7 | **Confirm** | Swipes | **Built** | The key appears on the phone |
 
 ### The three options generated for this trip
@@ -85,7 +85,7 @@ The headline, tags, cover, extras and risks are from the recorded fixture. The c
 | **🧩 Planning controls** | Biggest-item chips (sofa / bed / boxes), moving gear yes/no, cover chips | Gear chips (bag / hiking / skis), price ↔ comfort slider |
 | **🧩 How the options differ** | Same van, three packages: cover and extras vary | Different cars for different priorities |
 | **🧩 Option tags** | Best fit / Lowest cost / Total peace | Best fit / Smart saver / Total comfort |
-| **👥 Friend's choice** | Julian, his brother's move in October → Best fit | Nadia, Eibsee in September → Best fit |
+| **👥 Friend's choice** | Julian, his brother's move in October → Total peace (third card) | Nadia, Eibsee in September → Best fit |
 | **Ends at** | Key on the phone | Key on the phone |
 
 **Same catalog, different screens.** Neither screen was designed in advance. The AI picked the components and wrote their content for the trip: a cargo van for one, a coupe for the other. **The network shows which option a friend took.** Lukas still chooses and still swipes himself.
@@ -96,7 +96,7 @@ The headline, tags, cover, extras and risks are from the recorded fixture. The c
 
 - **Data:** Lukas has a `friends` list in `web/src/lib/mock-users.ts`. A friend's rental can carry `kind`, `places`, `cover` and `extras`. Julian's "Brother's move across Munich" and Nadia's "Eibsee and Garmisch weekend" carry them.
 - **Match** (`web/src/lib/network.ts`): a friend's rental matches when it has the same trip kind as Lukas's trip and one of its places appears in what he said or what the AI understood. The badge goes on the one option with the friend's car, preferring the same cover, then the most shared extras. No option with that car means no badge, so it never points at a different car.
-- **Hint:** the offer route tells the model about the friend's pick, so it puts that car and cover first when they work for the trip.
+- **Hint:** the offer route tells the model about the friend's pick, so that exact car, cover and extras appear as one of the three options when they work for the trip, in their usual place (best fit, cheapest, most comfortable).
 - **Badge:** shown on top of the matching card with the friend's initials, "Nadia took this in September" and the trip name. Tapping it opens the friend's profile.
 
 ## Before the demo

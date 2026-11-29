@@ -146,7 +146,7 @@ export const MOCK_USERS: MockUser[] = [
     rentals: [
       { id: "j1", cityId: "london", vehicleId: "coupe", tripTitle: "Oxfordshire summit", dateLabel: "Oct 2026", durationLabel: "2 days" },
       { id: "j2", cityId: "london", vehicleId: "minivan", tripTitle: "Kent coast family trip", dateLabel: "Sep 2026", durationLabel: "3 days" },
-      { id: "j8", cityId: "munich", vehicleId: "van", tripTitle: "Brother's move across Munich", dateLabel: "Oct 2026", durationLabel: "5 hours", kind: "moving", places: ["munich", "across town"], cover: "smart", extras: ["blankets_straps", "hand_truck"] },
+      { id: "j8", cityId: "munich", vehicleId: "van", tripTitle: "Brother's move across Munich", dateLabel: "Oct 2026", durationLabel: "5 hours", kind: "moving", places: ["munich", "across town"], cover: "worry_free", extras: ["blankets_straps", "hand_truck", "second_key"] },
       { id: "j3", cityId: "london", vehicleId: "van", tripTitle: "Soho equipment drop", dateLabel: "Jul 2026", durationLabel: "3 hours" },
       { id: "j4", cityId: "london", vehicleId: "coupe", tripTitle: "Bath weekend", dateLabel: "May 2026", durationLabel: "2 days" },
       { id: "j5", cityId: "singapore", vehicleId: "coupe", tripTitle: "Sentosa & East Coast", dateLabel: "Aug 2026", durationLabel: "2 days" },
