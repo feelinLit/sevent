@@ -15,6 +15,7 @@ import { SwipeToConfirm } from "@/components/flow/swipe-to-confirm";
 import { VoiceListener, speechRecognition, type RecCtor } from "@/components/flow/voice-listener";
 import { euro, offerRegistry } from "@/components/genui/offer-registry";
 import { planRegistry } from "@/components/genui/plan-registry";
+import { playVehicleSound } from "@/lib/car-sound";
 import { COVERS, EXTRAS, VEHICLES, priceOption, type Duration, type VehicleId } from "@/lib/fleet";
 import { friendPicksFor, matchFriendOption } from "@/lib/network";
 import { saveBooking } from "@/lib/trips";
@@ -825,7 +826,7 @@ function Confirm({ picked, trip, duration, onConfirm }: { picked: PickedOption; 
           <p className="font-display text-[40px] leading-none font-semibold tracking-[-0.01em] tnum">{euro(price.total)}</p>
           <p className="max-w-[18ch] text-right text-[13px] leading-snug text-graphite">All-in, under-23 fee included</p>
         </div>
-        <SwipeToConfirm label="Swipe to book" onConfirm={onConfirm} />
+        <SwipeToConfirm label="Swipe to book" onSwipe={() => playVehicleSound(picked.vehicle)} onConfirm={onConfirm} />
         <p className="mt-2.5 text-center text-[13px] text-graphite">Nothing added at the counter. Free cancellation until pickup.</p>
       </BottomAction>
     </div>
