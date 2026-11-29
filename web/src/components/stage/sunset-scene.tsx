@@ -184,8 +184,10 @@ export function SunsetScene({ active, carZRef, speed = 16 }: { active: boolean; 
         <planeGeometry args={[520, 140]} />
         <shaderMaterial ref={sky} uniforms={skyUniforms} vertexShader={VERT} fragmentShader={SKY_FRAG} transparent depthWrite={false} toneMapped={false} />
       </mesh>
-      <mesh position={[0, 0, -45]} rotation-x={-Math.PI / 2} renderOrder={-1}>
-        <planeGeometry args={[520, 110]} />
+      {/* runs from the horizon (z −100) to well behind the camera (~17 m out on a portrait phone),
+          so no strip of bare background shows between the road and the sheet */}
+      <mesh position={[0, 0, -30]} rotation-x={-Math.PI / 2} renderOrder={-1}>
+        <planeGeometry args={[520, 140]} />
         <shaderMaterial ref={road} uniforms={roadUniforms} vertexShader={VERT} fragmentShader={ROAD_FRAG} transparent toneMapped={false} />
       </mesh>
     </group>
