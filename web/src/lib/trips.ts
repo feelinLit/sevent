@@ -18,7 +18,7 @@ export interface BookedTrip {
   cancelled?: boolean;
 }
 
-/* ------------------------- demo bookings for Lena ------------------------- */
+/* ------------------------- demo bookings for Lukas ------------------------- */
 
 function demo(t: Omit<BookedTrip, "total">): BookedTrip {
   return { ...t, total: priceOption(t.vehicle, t.cover, t.extras, t.duration).total };

@@ -1,4 +1,4 @@
-// Lena's network: friends who recently rented for the same kind of trip to the same place.
+// Lukas's network: friends who recently rented for the same kind of trip to the same place.
 // Used on the server (a hint in the offer prompt) and on the client (the badge on the matching option).
 
 import { CURRENT_USER_USERNAME, getUserByUsername, type MockRental } from "@/lib/mock-users";
@@ -23,7 +23,7 @@ interface OptionLike {
   extras?: string[];
 }
 
-/** Friends' rentals of the same kind whose places appear in what Lena said or what the AI understood. */
+/** Friends' rentals of the same kind whose places appear in what Lukas said or what the AI understood. */
 export function friendPicksFor(trip: TripLike | undefined, sentence: string): FriendPick[] {
   const me = getUserByUsername(CURRENT_USER_USERNAME);
   const text = [sentence, trip?.summary, trip?.to].filter(Boolean).join(" ").toLowerCase();
@@ -68,5 +68,5 @@ export function networkHint(picks: FriendPick[]): string | null {
     ({ firstName, rental: r }) =>
       `${firstName} took vehicle "${r.vehicleId}" with cover "${r.cover ?? "smart"}"${r.extras?.length ? ` and extras ${JSON.stringify(r.extras)}` : ""} for "${r.tripTitle}" (${r.dateLabel}).`,
   );
-  return `Lena's friends recently rented for this kind of trip: ${lines.join(" ")} If that choice works for her trip, make it the FIRST option with exactly that vehicle and cover. Don't mention the friend in the text, the app shows that itself.`;
+  return `Lukas's friends recently rented for this kind of trip: ${lines.join(" ")} If that choice works for his trip, make it the FIRST option with exactly that vehicle and cover. Don't mention the friend in the text, the app shows that itself.`;
 }

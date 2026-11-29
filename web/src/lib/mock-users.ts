@@ -33,9 +33,9 @@ export interface MockRental {
   tripTitle: string;
   dateLabel: string;
   durationLabel: string;
-  /** What the trip was, so Lena's options can show "a friend took this" (see lib/network.ts). */
+  /** What the trip was, so Lukas's options can show "a friend took this" (see lib/network.ts). */
   kind?: "getaway" | "long_drive" | "moving" | "city" | "other";
-  /** Where it went, as lower-case snippets matched against Lena's trip. */
+  /** Where it went, as lower-case snippets matched against Lukas's trip. */
   places?: string[];
   cover?: CoverId;
   extras?: ExtraId[];
@@ -75,12 +75,12 @@ export const CITIES_BY_ID: Record<CityId, CityRegion> = Object.fromEntries(
   CITY_REGIONS.map((c) => [c.id, c]),
 ) as Record<CityId, CityRegion>;
 
-export const CURRENT_USER_USERNAME = "lena";
+export const CURRENT_USER_USERNAME = "lukas";
 
 export const MOCK_USERS: MockUser[] = [
   {
-    username: "lena",
-    name: "Lena Weber",
+    username: "lukas",
+    name: "Lukas Weber",
     age: 22,
     homeCity: "Munich",
     memberSince: "2024",

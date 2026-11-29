@@ -157,7 +157,7 @@ export const EXTRAS: Record<ExtraId, Extra> = {
   second_key: { id: "second_key", name: "Share key with a friend", once: 0 },
 };
 
-/** Lena is 22 → young-driver fee applies (amount is a demo value). */
+/** Lukas is 22 → young-driver fee applies (amount is a demo value). */
 export const YOUNG_DRIVER_PER_DAY = 12;
 
 export interface Duration {

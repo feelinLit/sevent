@@ -124,7 +124,7 @@ export const WHAT_IFS = [
 
 /* ---------------- prefill the step-by-step flow from the AI's trip ---------------- */
 
-/** Where Lena lives, so trips start here unless the AI says otherwise. */
+/** Where Lukas lives, so trips start here unless the AI says otherwise. */
 export const HOME_PLACE = "Munich";
 
 const LAKE_PLACES = ["Tegernsee", "Füssen"];

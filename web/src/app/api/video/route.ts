@@ -6,24 +6,24 @@ import { fetchThumbnail, findVideoUrl, readVideo, type VideoFacts } from "@/lib/
 
 export const maxDuration = 45;
 
-/** What the home screen needs to turn a video into Lena's one sentence. */
+/** What the home screen needs to turn a video into Lukas's one sentence. */
 const Read = z.object({
   place: z.string().nullable().describe("Most specific named place, e.g. 'Lago di Braies'"),
   region: z.string().nullable().describe("Region and country, e.g. 'Dolomites, Italy'"),
   seen: z.string().describe("The scenery in one short line, max 50 chars"),
-  sentence: z.string().describe("Lena's trip in one sentence, like a text to a friend"),
+  sentence: z.string().describe("Lukas's trip in one sentence, like a text to a friend"),
   needsWhen: z.boolean().describe("true if neither the note nor the video says when"),
   confidence: z.enum(["high", "medium", "low"]),
 });
 export type VideoRead = z.infer<typeof Read> & { url: string; platform: VideoFacts["platform"]; thumb?: string };
 
 const INSTRUCTIONS = [
-  "You read a short travel video (TikTok, Instagram Reel or YouTube Short) that Lena, 22, from Munich, saved because she wants to go there. She rents a car from SIXT for it.",
+  "You read a short travel video (TikTok, Instagram Reel or YouTube Short) that Lukas, 22, from Munich, saved because he wants to go there. He rents a car from SIXT for it.",
   "From the caption, hashtags, location tag, subtitles and thumbnail (on-screen text often names the spot), work out WHERE the video is.",
-  "Then write the trip as Lena would text a friend, in the style of: 'Alpine lake, Saturday to Sunday' or 'Lago di Braies in the Dolomites, Saturday to Sunday'. Name the place, add the region if it helps, max 90 chars.",
-  "If Lena added a note (timing, who, gear), fold it in. Never invent dates: if nothing says when, leave timing out and set needsWhen true.",
+  "Then write the trip as Lukas would text a friend, in the style of: 'Alpine lake, Saturday to Sunday' or 'Lago di Braies in the Dolomites, Saturday to Sunday'. Name the place, add the region if it helps, max 90 chars.",
+  "If Lukas added a note (timing, who, gear), fold it in. Never invent dates: if nothing says when, leave timing out and set needsWhen true.",
   "If you cannot tell the place, set place null, confidence low, and make the sentence describe the kind of trip ('Mountain lake road trip like the one in the video').",
-  "'seen' is the scenery Lena will get, max 50 chars, like 'Turquoise lake under Alpine peaks'. Never mention the thumbnail, caption, compilation or video itself there.",
+  "'seen' is the scenery Lukas will get, max 50 chars, like 'Turquoise lake under Alpine peaks'. Never mention the thumbnail, caption, compilation or video itself there.",
   "Never mention creators, usernames or channels. Sentence case, no emojis, no exclamation marks.",
   'Answer with ONE JSON object and nothing else: {"place": string|null, "region": string|null, "seen": string, "sentence": string, "needsWhen": boolean, "confidence": "high"|"medium"|"low"}',
 ].join("\n");
@@ -73,7 +73,7 @@ async function live(url: string, platform: VideoFacts["platform"], note: string)
     location: facts.location,
     durationSec: facts.durationSec,
     subtitles: facts.subtitles,
-    lenasNote: note || undefined,
+    lukasNote: note || undefined,
   };
   const textPart = { type: "text" as const, text: `VIDEO\n${JSON.stringify(payload, null, 1)}` };
 

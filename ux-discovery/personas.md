@@ -1,13 +1,13 @@
 # SIXT "Burn the funnel": persona (Step 1)
 
-> **One persona for a 3–5 minute pitch**, defined by *behaviour* (renting rarely), not by one trip type. Lena rents for themself only: one renter, one driver.
+> **One persona for a 3–5 minute pitch**, defined by *behaviour* (renting rarely), not by one trip type. Lukas rents for himself only: one renter, one driver.
 > This is an assumption-based proto-persona; we have no user research yet.
 > `[H]` = hypothesis we haven't checked. `[S#]` = sourced, see [Sources](#sources).
 > Frustration tags: **[L]** linear · **[T]** transactional · **[S]** screen-bound (SIXT's three critiques).
 
 ## On the slide (~15 seconds)
 
-> **Lena, 22: "Rents a car twice a year. Never for the same reason."**
+> **Lukas, 22: "Rents a car twice a year. Never for the same reason."**
 > A weekend trip from TikTok in spring. A drive home for Christmas in winter. A van to move flats in autumn.
 > Every time: the same offer list → packages → add-ons → checkout, the same jargon, the same fear of hidden costs.
 >
@@ -18,7 +18,7 @@ The demo then proves the opposite: **two trips, one conversation, two different 
 
 ---
 
-## Lena: full card (team reference)
+## Lukas: full card (team reference)
 
 | | |
 |---|---|
@@ -29,20 +29,20 @@ The demo then proves the opposite: **two trips, one conversation, two different 
 
 **JTBD:** *When* I suddenly need a car for something specific, *I want to* say what the trip is and get the right car, cover and price for *that* trip, *so I can* just go, without learning the rental system again or fearing a hidden cost.
 
-**Goals:** the real total price up front · protection Lena can understand, matched to the trip · no surprises at the counter · getting to the car fast.
+**Goals:** the real total price up front · protection Lukas can understand, matched to the trip · no surprises at the counter · getting to the car fast.
 
 **Frustrations with today's funnel**
-- **[L]** Every trip goes down the same path: pick a car class, then packages, then add-ons. Lena has to translate "move my flat" or "400 km home in the snow" into car classes and extras alone `[H]`.
+- **[L]** Every trip goes down the same path: pick a car class, then packages, then add-ons. Lukas has to translate "move my flat" or "400 km home in the snow" into car classes and extras alone `[H]`.
 - **[T]** The price climbs at every step (young-driver surcharge [S1], protection, extras), and the funnel sells products, not the trip `[H]`.
-- **[T]** Protection comes as named packages, not as an answer to "what could actually go wrong on *this* trip?" Lena either over-buys out of fear or skips it and worries `[H]`.
+- **[T]** Protection comes as named packages, not as an answer to "what could actually go wrong on *this* trip?" Lukas either over-buys out of fear or skips it and worries `[H]`.
 - **[S]** Booking ends at a button and a confirmation email, not at the car `[H]`.
 
 **Channels & AI trust:**
 - Channels: TikTok and Instagram for inspiration (48% of Gen Z in a TUI Musement study of IT/ES/UK) [S4] · WhatsApp · Google Maps · already asks AI chatbots for everyday help `[H]`.
-- AI trust, **2030 assumption: high.** Lena lets the AI pick the car, cover and price for a trip the way people today let a maps app pick the route. Control means seeing *why* and changing anything in one tap, not filling in forms `[H]`.
+- AI trust, **2030 assumption: high.** Lukas lets the AI pick the car, cover and price for a trip the way people today let a maps app pick the route. Control means seeing *why* and changing anything in one tap, not filling in forms `[H]`.
 - Today this is far from true: only 7% of Gen Z would trust AI to *book* a trip [S5]. We use that as the "before" in the pitch, not as a constraint on the 2030 design.
 
-**"Done" feels like:** the car unlocks, Lena is on the road and knows to the euro what it costs, and that a scratch won't ruin the month.
+**"Done" feels like:** the car unlocks, Lukas is on the road and knows to the euro what it costs, and that a scratch won't ruin the month.
 
 ### Same person, different trips
 
@@ -58,11 +58,11 @@ This is what the AI has to adapt to, and what today's funnel ignores.
 
 All rows except "Today's funnel" are `[H]`. Which extras SIXT actually offers per trip type has to be checked.
 
-### Why Lena (if the jury asks)
+### Why Lukas (if the jury asks)
 - **Broad:** "rents rarely, for different reasons" plausibly describes most Gen Z renters, not a niche `[H]`. We test this in Step 5's interviews.
 - **Hits SIXT's three "What if…" prompts:** renting is a **conversation** ("what's the trip?"), price, protection and extras are **tailored to the trip automatically**, and there's **no checkout** because the journey ends at the car.
 - **Made for an AI-composed UI:** the same conversation builds a *different* screen for each trip (see the demo idea below).
-- **The first-timer fears come with it:** the young-driver surcharge and "what protection do I need?" are part of Lena.
+- **The first-timer fears come with it:** the young-driver surcharge and "what protection do I need?" are part of Lukas.
 
 ### Demo idea (candidate hero moment for Step 4)
 
@@ -70,7 +70,7 @@ All rows except "Today's funnel" are `[H]`. Which extras SIXT actually offers pe
 
 | | Left phone | Right phone |
 |---|---|---|
-| **Lena says** | "Alpine lake, Saturday to Sunday" | "Moving across town on Saturday" |
+| **Lukas says** | "Alpine lake, Saturday to Sunday" | "Moving across town on Saturday" |
 | **AI composes** | A planning screen (snow likely, luggage?), then 3 options with winter tyres or chains and mountain-road cover | A planning screen (biggest item? size check), then 3 van options with hourly prices and loading-damage cover |
 | **Ends at** | The car key on the phone | The car key on the phone |
 
@@ -86,9 +86,9 @@ The exact components per trip are in [journey-future.md](journey-future.md). The
 
 | Earlier segment | Where it went |
 |---|---|
-| **Group road trip / festival** | Out of scope for now. Other drivers and shared costs make the flow harder to follow, so Lena is the only renter and driver. |
+| **Group road trip / festival** | Out of scope for now. Other drivers and shared costs make the flow harder to follow, so Lukas is the only renter and driver. |
 | **International student abroad** | The same "I don't know this system" job, made stronger by a foreign licence and language. "Explain the small print in my terms" becomes a feature. |
-| **Moving day (van)** | Now one of Lena's trips, and the most "non-trip" one, which helps show breadth. |
+| **Moving day (van)** | Now one of Lukas's trips, and the most "non-trip" one, which helps show breadth. |
 
 ---
 
