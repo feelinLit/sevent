@@ -5,6 +5,7 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
+import { playVehicleSound, stopVehicleSound } from "@/lib/car-sound";
 import { VEHICLES, type VehicleId } from "@/lib/fleet";
 import { Headlights, SUNSET_ENV, SunsetScene } from "./sunset-scene";
 
@@ -57,14 +58,6 @@ const COLORS = {
   sunset: new THREE.Color(SUNSET_ENV.background),
 };
 
-const VEHICLE_SOUNDS: Record<VehicleId, string> = {
-  cabrio: "/car-sounds/porshe%20sound.wav",
-  formula: "/car-sounds/formula1.wav",
-  van: "/car-sounds/van_engine.wav",
-  minivan: "/car-sounds/van_engine.wav",
-  coupe: "/car-sounds/car_sound.wav",
-};
-
 export default function CarStage({
   vehicle,
   paint = "#f2f1ee",
@@ -74,7 +67,6 @@ export default function CarStage({
   stage = 1,
   unlocked = false,
 }: CarStageProps) {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   /* The car stays out of sight until its model has loaded, then drives in from down the road. */
   const [ready, setReady] = useState(false);
   const onReady = useCallback(() => setReady(true), []);
@@ -90,32 +82,16 @@ export default function CarStage({
   }, [mode, envMode]);
   const carZRef = useRef(0);
 
-  const stopSound = useCallback(() => {
-    if (!audioRef.current) return;
-    audioRef.current.pause();
-    audioRef.current.currentTime = 0;
-  }, []);
-
-  const playVehicleSound = useCallback(
-    (id: VehicleId) => {
-      stopSound();
-      const audio = new Audio(VEHICLE_SOUNDS[id]);
-      audioRef.current = audio;
-      audio.play().catch(() => {});
-    },
-    [stopSound],
-  );
-
   useEffect(() => {
-    stopSound();
-  }, [vehicle, stopSound]);
+    stopVehicleSound();
+  }, [vehicle]);
 
   useEffect(() => {
     return () => {
-      stopSound();
+      stopVehicleSound();
       document.body.style.cursor = "";
     };
-  }, [stopSound]);
+  }, []);
 
   return (
     <div className="relative h-full w-full">

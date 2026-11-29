@@ -8,7 +8,15 @@ const KNOB = 56;
 const TRACK_PADDING = 8;
 
 /** Swipe the knob to the end to confirm. Keyboard: focus + Enter/Space. */
-export function SwipeToConfirm({ label, onConfirm }: { label: string; onConfirm: () => void }) {
+export function SwipeToConfirm({
+  label,
+  onSwipe,
+  onConfirm,
+}: {
+  label: string;
+  onSwipe?: () => void;
+  onConfirm: () => void;
+}) {
   const track = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
   const [done, setDone] = useState(false);
@@ -35,6 +43,7 @@ export function SwipeToConfirm({ label, onConfirm }: { label: string; onConfirm:
     setDone(true);
     animate(x, maxDrag, { type: "spring", stiffness: 400, damping: 40 });
     navigator.vibrate?.(30);
+    onSwipe?.();
     setTimeout(onConfirm, 380);
   };
 
