@@ -325,7 +325,7 @@ export function CityVisitMap({ user }: { user: MockUser }) {
             onClick={() => mapRef.current?.zoomOut({ duration: 250 })}
             disabled={zoom <= 0.1}
             aria-label="Zoom out"
-            className="flex size-7 items-center justify-center rounded-full text-ink transition-colors hover:bg-studio disabled:opacity-35"
+            className="tap-target flex size-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-studio disabled:opacity-35"
           >
             <Minus className="size-3.5" />
           </button>
@@ -337,7 +337,7 @@ export function CityVisitMap({ user }: { user: MockUser }) {
             onClick={() => mapRef.current?.zoomIn({ duration: 250 })}
             disabled={zoom >= 15}
             aria-label="Zoom in"
-            className="flex size-7 items-center justify-center rounded-full text-ink transition-colors hover:bg-studio disabled:opacity-35"
+            className="tap-target flex size-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-studio disabled:opacity-35"
           >
             <Plus className="size-3.5" />
           </button>
@@ -346,7 +346,7 @@ export function CityVisitMap({ user }: { user: MockUser }) {
               type="button"
               onClick={resetView}
               aria-label="Reset map zoom"
-              className="flex size-7 items-center justify-center rounded-full text-graphite transition-colors hover:bg-studio hover:text-ink"
+              className="tap-target flex size-9 items-center justify-center rounded-full text-graphite transition-colors hover:bg-studio hover:text-ink"
             >
               <RotateCcw className="size-3.5" />
             </button>
@@ -356,7 +356,7 @@ export function CityVisitMap({ user }: { user: MockUser }) {
 
       {/* Quick jump chips for visited cities */}
       {visitedCities.length > 0 && (
-        <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]">
+        <div className="-my-1.5 flex gap-1.5 overflow-x-auto py-1.5 [scrollbar-width:none]">
           {visitedCities.map((city) => {
             const count = counts[city.id] ?? 0;
             const active = selectedCity === city.id;
@@ -366,7 +366,7 @@ export function CityVisitMap({ user }: { user: MockUser }) {
                 type="button"
                 onClick={() => focusCity(city.id)}
                 className={cn(
-                  "shrink-0 rounded-full px-3 py-1 text-[12px] font-medium transition-colors tnum",
+                  "tap-target h-8 shrink-0 rounded-full px-3 text-[12px] font-medium transition-colors tnum",
                   active
                     ? "bg-ink text-on-ink"
                     : "bg-studio text-ink ring-1 ring-hairline hover:bg-secondary",

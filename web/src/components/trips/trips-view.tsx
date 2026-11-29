@@ -22,7 +22,9 @@ export function TripsView() {
   return (
     <div className="flex min-h-full flex-col">
       <header className="px-5 pt-[max(env(safe-area-inset-top),14px)]">
-        <SeventLogo className="text-ink" />
+        <Link href="/" aria-label="Sevent, plan a trip" className="-my-[11px] inline-flex rounded-md py-[11px]">
+          <SeventLogo className="text-ink" />
+        </Link>
         <h1 className="mt-6 font-headline text-[48px] text-ink">Trips</h1>
 
         <div role="tablist" aria-label="Trips" className="mt-5 grid grid-cols-2 gap-1 rounded-full bg-ink/6 p-1">
@@ -39,7 +41,7 @@ export function TripsView() {
               aria-selected={tab === id}
               onClick={() => setTab(id)}
               className={cn(
-                "h-10 rounded-full text-[15px] font-medium transition-colors",
+                "h-11 rounded-full text-[15px] font-medium transition-colors",
                 tab === id ? "bg-raised text-ink shadow-[0_0_0_1px_var(--hairline)]" : "text-graphite",
               )}
             >
@@ -114,7 +116,7 @@ function UpcomingCard({ trip, next }: { trip: BookedTrip; next: boolean }) {
       <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[14px]">
         <dt className="text-graphite">Car</dt>
         <dd className="text-right font-medium">
-          {v.name} <span className="font-normal text-graphite">or similar</span>
+          {v.name} <span className="font-normal whitespace-nowrap text-graphite">or similar</span>
         </dd>
         <dt className="text-graphite">Pickup</dt>
         <dd className="text-right font-medium">{trip.place}</dd>
@@ -130,7 +132,7 @@ function UpcomingCard({ trip, next }: { trip: BookedTrip; next: boolean }) {
       >
         <span>
           <span className="block font-display text-[28px] leading-none font-semibold tracking-[-0.01em] tnum">{euro(trip.total)}</span>
-          <span className="mt-1 block text-[13px] text-graphite">All-in, pay at pickup</span>
+          <span className="mt-1 block text-[13px] text-graphite">All-in, paid when you booked</span>
         </span>
         <span className="flex items-center gap-1 text-[13px] text-graphite">
           Details <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} />
@@ -214,7 +216,7 @@ function Past({ rentals }: { rentals: Rental[] }) {
               </p>
               <p className="mt-0.5 truncate text-[13px] text-graphite">{v?.name ?? r.vehicleId}</p>
             </div>
-            <Link href="/" className="h-9 shrink-0 rounded-full px-3.5 text-[13.5px] leading-9 font-medium text-ink ring-1 ring-hairline">
+            <Link href="/" className="tap-target h-9 shrink-0 rounded-full px-3.5 text-[13.5px] leading-9 font-medium text-ink ring-1 ring-hairline">
               Book again
             </Link>
           </li>

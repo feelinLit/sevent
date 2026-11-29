@@ -68,7 +68,9 @@ export const { registry: offerRegistry } = defineRegistry(offerCatalog, {
       return (
         <div className="flex flex-col gap-4">
           <h2 className="px-5 font-display text-[26px] leading-[1.04] font-semibold tracking-[-0.01em]">{props.headline}</h2>
-          <div className="-mb-2 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {/* pt-1: a horizontal scroller clips vertically too, which shaved the cards' top ring off.
+              items-start: each card is as tall as its content, so a short card has no dead gap above its buttons. */}
+          <div className="-mt-1 -mb-2 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto pt-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {Children.map(children, (c, i) => (
               <SnapItem index={i}>{c}</SnapItem>
             ))}
@@ -117,7 +119,7 @@ export const { registry: offerRegistry } = defineRegistry(offerCatalog, {
             <span className="text-[13px] text-graphite">{v.type}</span>
           </div>
           <h3 className="mt-1.5 font-display text-[24px] leading-tight font-semibold">
-            {v.name} <span className="font-sans text-[15px] font-normal tracking-normal text-graphite">or similar</span>
+            {v.name} <span className="font-sans text-[15px] font-normal tracking-normal whitespace-nowrap text-graphite">or similar</span>
           </h3>
           {props.why && <p className="mt-1.5 text-[14px] leading-snug text-ink/75">{props.why}</p>}
           <div className="mt-4">
@@ -194,7 +196,7 @@ export const { registry: offerRegistry } = defineRegistry(offerCatalog, {
             </ul>
           )}
 
-          <div className="mt-auto pt-4">
+          <div className="mt-4">
             <button
               type="button"
               disabled={!price}

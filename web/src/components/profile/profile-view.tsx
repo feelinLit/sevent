@@ -30,7 +30,9 @@ export function ProfileView({
             <ArrowLeft className="size-5" />
           </Link>
         ) : (
-          <SeventLogo className="text-ink" />
+          <Link href="/" aria-label="Sevent, plan a trip" className="-my-[11px] inline-flex rounded-md py-[11px]">
+            <SeventLogo className="text-ink" />
+          </Link>
         )}
 
         <span className="rounded-full bg-sheet px-3 py-1 text-[12px] font-medium text-graphite ring-1 ring-hairline">

@@ -188,7 +188,7 @@ export function ManualFlow({ draft, setDraft, step, setStep, onDone }: Props) {
         </AnimatePresence>
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-sheet via-sheet/95 to-sheet/0 px-5 pt-8 pb-[max(env(safe-area-inset-bottom),20px)]">
+      <div className="absolute inset-x-0 bottom-0 bg-[linear-gradient(to_top,var(--sheet)_calc(100%-2rem),transparent)] px-5 pt-8 pb-[max(env(safe-area-inset-bottom),20px)]">
         {step >= 2 && (
           <div className="mb-3 flex items-end justify-between gap-4">
             <p className="font-display text-[32px] leading-none font-semibold tracking-[-0.01em] tnum">{euro(price.total)}</p>
@@ -260,7 +260,7 @@ function RouteStep({ draft, set }: { draft: ManualDraft; set: Setter }) {
   return (
     <>
       <Title>Where to, and when?</Title>
-      <div className="divide-y divide-hairline overflow-hidden rounded-2xl bg-raised ring-1 ring-hairline">
+      <div className="divide-y divide-hairline overflow-hidden rounded-2xl bg-raised ring-1 ring-field-edge">
         {(["from", "to"] as const).map((k) => (
           <label key={k} className="flex min-h-13 items-center gap-3 px-4 focus-within:shadow-[inset_3px_0_0_var(--ink)]">
             <span className="w-12 shrink-0 text-[14px] text-graphite">{k === "from" ? "From" : "To"}</span>
@@ -271,29 +271,30 @@ function RouteStep({ draft, set }: { draft: ManualDraft; set: Setter }) {
               onBlur={(e) => set(k, known(e.target.value) ?? e.target.value)}
               placeholder={k === "from" ? "Pickup place" : "Destination"}
               autoComplete="off"
-              className="min-w-0 flex-1 bg-transparent py-3 text-right text-[16px] font-medium outline-none placeholder:font-normal placeholder:text-graphite/70"
+              className="min-w-0 flex-1 bg-transparent py-3 text-right text-[16px] font-medium outline-none placeholder:font-normal placeholder:text-graphite"
             />
           </label>
         ))}
-        <div className="flex divide-x divide-hairline">
-          <label className="flex min-h-13 flex-1 items-center gap-3 px-4">
-            <span className="text-[14px] text-graphite">Pickup</span>
-            <input
-              type="date"
-              value={draft.start}
-              onChange={(e) => e.target.value && set("start", e.target.value)}
-              className="min-w-0 flex-1 bg-transparent py-3 text-right text-[15px] font-medium outline-none"
-            />
-          </label>
-          <div className="flex items-center gap-1 px-3">
-            <span className="mr-1 text-[14px] text-graphite">Days</span>
-            <button type="button" aria-label="One day less" onClick={() => set("days", Math.max(1, draft.days - 1))} className="flex size-9 items-center justify-center rounded-full active:bg-ink/5">
+        {/* Pickup and Days get a row each: side by side, the date input's own width pushed the + off the card */}
+        <label className="flex min-h-13 items-center gap-3 px-4 focus-within:shadow-[inset_3px_0_0_var(--ink)]">
+          <span className="w-12 shrink-0 text-[14px] text-graphite">Pickup</span>
+          <input
+            type="date"
+            value={draft.start}
+            onChange={(e) => e.target.value && set("start", e.target.value)}
+            className="min-w-0 flex-1 bg-transparent py-3 text-right text-[16px] font-medium outline-none [color-scheme:dark]"
+          />
+        </label>
+        <div className="flex min-h-13 items-center gap-1 pr-2 pl-4">
+          <span className="flex-1 text-[14px] text-graphite">Days</span>
+          <div className="flex items-center gap-1">
+            <button type="button" aria-label="One day less" onClick={() => set("days", Math.max(1, draft.days - 1))} className="flex size-11 items-center justify-center rounded-full active:bg-ink/5">
               <Minus className="size-4" />
             </button>
             <span className="w-6 text-center text-[16px] font-medium tnum" aria-live="polite">
               {draft.days}
             </span>
-            <button type="button" aria-label="One day more" onClick={() => set("days", Math.min(21, draft.days + 1))} className="flex size-9 items-center justify-center rounded-full active:bg-ink/5">
+            <button type="button" aria-label="One day more" onClick={() => set("days", Math.min(21, draft.days + 1))} className="flex size-11 items-center justify-center rounded-full active:bg-ink/5">
               <Plus className="size-4" />
             </button>
           </div>
@@ -346,7 +347,7 @@ function PlanStep({ draft, set }: { draft: ManualDraft; set: Setter }) {
           )}
         </div>
         <p className="mt-2 text-[13px] text-graphite tnum">
-          {km.one} km there and back{km.detours ? `, ${km.detours} km for stops` : ""}, {km.local} km around town
+          {km.one * 2} km there and back{km.detours ? `, ${km.detours} km for stops` : ""}, {km.local} km around town
         </p>
 
         <div className="mt-4 grid gap-2" role="radiogroup" aria-label="Mileage">
@@ -378,14 +379,14 @@ function PlanStep({ draft, set }: { draft: ManualDraft; set: Setter }) {
         </div>
         {stops.length ? (
           <>
-            <div className="mt-3 flex flex-wrap gap-1.5">
+            <div className="mt-3 flex flex-wrap gap-x-1.5 gap-y-3">
               {(["all", ...Object.keys(STOP_CATEGORIES)] as const).map((c) => (
                 <button
                   key={c}
                   type="button"
                   onClick={() => setCat(c as StopCategory | "all")}
                   className={cn(
-                    "rounded-full px-3.5 py-1.5 text-[13.5px] transition-colors",
+                    "tap-target rounded-full px-3.5 py-1.5 text-[13.5px] transition-colors",
                     cat === c ? "bg-ink text-on-ink" : "bg-sheet text-ink ring-1 ring-hairline",
                   )}
                 >
@@ -409,7 +410,7 @@ function PlanStep({ draft, set }: { draft: ManualDraft; set: Setter }) {
                       onClick={() => toggleStop(s.id)}
                       aria-pressed={on}
                       className={cn(
-                        "h-9 shrink-0 rounded-full px-3.5 text-[13.5px] font-medium transition-colors",
+                        "tap-target h-9 shrink-0 rounded-full px-3.5 text-[13.5px] font-medium transition-colors",
                         on ? "bg-ink text-on-ink" : "bg-raised text-ink ring-1 ring-hairline",
                       )}
                     >
@@ -490,7 +491,7 @@ function CarStep({ draft, set }: { draft: ManualDraft; set: Setter }) {
                 )}
               >
                 <span className="text-[16px] font-medium">
-                  {v.name} <span className="text-[13px] font-normal text-graphite">or similar</span>
+                  {v.name} <span className="text-[13px] font-normal whitespace-nowrap text-graphite">or similar</span>
                 </span>
                 <span className="text-right text-[15px] font-medium tnum">
                   {euro(v.perDay)}
@@ -570,7 +571,7 @@ function CoverStep({ draft, set }: { draft: ManualDraft; set: Setter }) {
 
       <section className="mt-5">
         <p className="mb-2 text-[15px] font-medium">What if…</p>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-x-1.5 gap-y-3">
           {WHAT_IFS.map((w) => (
             <button
               key={w.id}
@@ -578,7 +579,7 @@ function CoverStep({ draft, set }: { draft: ManualDraft; set: Setter }) {
               onClick={() => setWhatIf(w.id === whatIf ? null : w.id)}
               aria-pressed={w.id === whatIf}
               className={cn(
-                "rounded-full px-3.5 py-1.5 text-[13.5px] transition-colors",
+                "tap-target rounded-full px-3.5 py-1.5 text-[13.5px] transition-colors",
                 w.id === whatIf ? "bg-ink text-on-ink" : "bg-raised text-ink ring-1 ring-hairline",
               )}
             >
@@ -606,7 +607,7 @@ function CoverStep({ draft, set }: { draft: ManualDraft; set: Setter }) {
                 <button
                   type="button"
                   onClick={() => set("cover", better.id)}
-                  className="mt-2.5 flex h-9 items-center rounded-full bg-ink px-3.5 text-[13.5px] font-medium text-on-ink"
+                  className="tap-target mt-2.5 flex h-9 items-center rounded-full bg-ink px-3.5 text-[13.5px] font-medium text-on-ink"
                 >
                   {better.name} covers it · +{euro((better.perDay - COVERS[draft.cover].perDay) * draft.days)}
                 </button>

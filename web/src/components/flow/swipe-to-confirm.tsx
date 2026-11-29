@@ -26,7 +26,8 @@ export function SwipeToConfirm({ label, onConfirm }: { label: string; onConfirm:
     return () => ro.disconnect();
   }, []);
 
-  const fill = useTransform(x, (v) => v + KNOB + 4);
+  // exactly the knob's width at rest, so no orange shows until it moves
+  const fill = useTransform(x, (v) => v + KNOB);
   const labelOpacity = useTransform(x, [0, 120], [1, 0]);
 
   const confirm = () => {

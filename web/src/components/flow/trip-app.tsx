@@ -363,18 +363,6 @@ export function TripApp() {
                   {plan.status === "ready" || !planSpec?.root ? "Show my options" : "Still putting it together"}
                 </button>
               </BottomAction>
-              <AnimatePresence>
-                {correcting && (
-                  <Correction
-                    item={correcting}
-                    onClose={() => setCorrecting(null)}
-                    onSubmit={(text) => {
-                      setCorrecting(null);
-                      startPlan(`${sentence}. Correction: ${correcting.label} is actually "${text}".`);
-                    }}
-                  />
-                )}
-              </AnimatePresence>
             </Sheet>
           )}
 
@@ -433,6 +421,19 @@ export function TripApp() {
           )}
         </AnimatePresence>
 
+        {/* over the whole column (stage included), not just the sheet */}
+        <AnimatePresence>
+          {screen === "plan" && correcting && (
+            <Correction
+              item={correcting}
+              onClose={() => setCorrecting(null)}
+              onSubmit={(text) => {
+                setCorrecting(null);
+                startPlan(`${sentence}. Correction: ${correcting.label} is actually "${text}".`);
+              }}
+            />
+          )}
+        </AnimatePresence>
       </main>
     </FlowContext.Provider>
   );
@@ -478,7 +479,8 @@ function Sheet({ children, top }: { children: React.ReactNode; top: string }) {
 
 function BottomAction({ children }: { children: React.ReactNode }) {
   return (
-    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-sheet via-sheet/95 to-sheet/0 px-5 pt-8 pb-[max(env(safe-area-inset-bottom),20px)]">
+    // solid under the controls, fading only in the top 2rem, so content scrolling beneath never shows through the price
+    <div className="absolute inset-x-0 bottom-0 bg-[linear-gradient(to_top,var(--sheet)_calc(100%-2rem),transparent)] px-5 pt-8 pb-[max(env(safe-area-inset-bottom),20px)]">
       {children}
     </div>
   );
@@ -594,7 +596,7 @@ function VideoCard({ video, onClose }: { video: VideoState; onClose: () => void 
         )}
         {video.state === "error" && <p className="text-[14px] leading-snug text-ink">{video.error}</p>}
       </div>
-      <button type="button" onClick={onClose} aria-label="Remove video" className="flex size-9 shrink-0 items-center justify-center rounded-full text-graphite active:bg-ink/5">
+      <button type="button" onClick={onClose} aria-label="Remove video" className="flex size-11 shrink-0 items-center justify-center rounded-full text-graphite active:bg-ink/5">
         <X className="size-4" />
       </button>
     </motion.div>
@@ -685,7 +687,7 @@ function Home({ onSubmit }: { onSubmit: (t: string) => void }) {
             e.preventDefault();
             submit(text);
           }}
-          className="flex items-end gap-2 rounded-[22px] bg-raised p-1.5 pl-4 ring-1 ring-hairline focus-within:ring-2 focus-within:ring-signal"
+          className="flex items-end gap-2 rounded-[22px] bg-raised p-1.5 pl-4 ring-1 ring-field-edge focus-within:ring-2 focus-within:ring-signal"
         >
           <label htmlFor="trip" className="sr-only">
             Your trip in one sentence
@@ -758,12 +760,16 @@ function Home({ onSubmit }: { onSubmit: (t: string) => void }) {
 function Correction({ item, onClose, onSubmit }: { item: { label: string; value: string }; onClose: () => void; onSubmit: (t: string) => void }) {
   const [text, setText] = useState("");
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-40 flex items-end bg-ink/30" onClick={onClose}>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-40 flex items-end bg-black/60" onClick={onClose}>
       <motion.form
         initial={{ y: 40 }}
         animate={{ y: 0 }}
         exit={{ y: 40 }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="fix-title"
         onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => e.key === "Escape" && onClose()}
         onSubmit={(e) => {
           e.preventDefault();
           if (text.trim()) onSubmit(text.trim());
@@ -773,7 +779,7 @@ function Correction({ item, onClose, onSubmit }: { item: { label: string; value:
         <p className="text-[13px] text-graphite">
           {item.label}: I had &ldquo;{item.value}&rdquo;
         </p>
-        <label htmlFor="fix" className="mt-1 block font-display text-[24px] font-semibold">
+        <label id="fix-title" htmlFor="fix" className="mt-1 block font-display text-[24px] font-semibold">
           What&apos;s it actually?
         </label>
         <input
@@ -781,10 +787,13 @@ function Correction({ item, onClose, onSubmit }: { item: { label: string; value:
           autoFocus
           value={text}
           onChange={(e) => setText(e.target.value)}
-          className="mt-4 h-13 w-full rounded-2xl bg-raised px-4 text-[17px] ring-1 ring-hairline outline-none focus:ring-2 focus:ring-ink"
+          className="mt-4 h-13 w-full rounded-2xl bg-raised px-4 text-[17px] ring-1 ring-field-edge outline-none focus:ring-2 focus:ring-signal"
         />
-        <button type="submit" className="mt-3 h-13 w-full rounded-full bg-ink text-[16px] font-medium text-on-ink disabled:opacity-40" disabled={!text.trim()}>
+        <button type="submit" className="mt-3 h-13 w-full rounded-full bg-ink text-[16px] font-medium text-on-ink disabled:bg-ink/25" disabled={!text.trim()}>
           Update my plan
+        </button>
+        <button type="button" onClick={onClose} className="mt-1.5 h-11 w-full rounded-full text-[15px] font-medium text-graphite active:bg-ink/5">
+          Never mind
         </button>
       </motion.form>
     </motion.div>
@@ -800,7 +809,7 @@ function Confirm({ picked, trip, duration, onConfirm }: { picked: PickedOption; 
   return (
     <div className="flex min-h-full flex-col px-5 pt-6 pb-60">
       <h2 className="font-display text-[30px] leading-[1.04] font-semibold tracking-[-0.01em]">
-        {v.name} <span className="font-sans text-[16px] font-normal tracking-normal text-graphite">or similar</span>
+        {v.name} <span className="font-sans text-[16px] font-normal tracking-normal whitespace-nowrap text-graphite">or similar</span>
       </h2>
       {trip?.when && <p className="mt-1 text-[15px] text-graphite">{trip.when}</p>}
 
@@ -857,15 +866,16 @@ function DigitalKey({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.8, delay: 0.3 }}
-      className="absolute inset-x-0 bottom-0 z-20 h-[44%] rounded-t-[28px] bg-night px-5 pt-6 pb-[max(env(safe-area-inset-bottom),20px)] text-white"
+      // sized by its content (at least 44%), so on short phones the links stay below the unlock row instead of on top of it
+      className="absolute inset-x-0 bottom-0 z-20 flex min-h-[44%] flex-col rounded-t-[28px] bg-night px-5 pt-6 pb-[max(env(safe-area-inset-bottom),20px)] text-white"
     >
-      <div className="flex items-start justify-between">
-        <div>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
           <p className="text-[14px] text-white/55">Your key</p>
           <p className="mt-0.5 font-display text-[26px] leading-tight font-semibold tracking-[-0.005em]">{v.name}</p>
           <p className="mt-1 text-[14px] text-white/55">{trip?.when ?? "Ready when you are"}</p>
         </div>
-        <span className="rounded-lg bg-white px-2 py-1 font-display text-[14px] font-semibold tracking-wide text-on-ink tnum">M SX 2030</span>
+        <span className="shrink-0 rounded-lg bg-white px-2 py-1 whitespace-nowrap font-display text-[14px] font-semibold tracking-wide text-on-ink tnum">M SX 2030</span>
       </div>
       <p className="mt-4 text-[14px] leading-snug text-white/70">Munich Hauptbahnhof, level −1, bay 14. Walk up, unlock, drive.</p>
 
@@ -889,7 +899,7 @@ function DigitalKey({
         </div>
       </div>
 
-      <div className="absolute inset-x-5 bottom-[max(env(safe-area-inset-bottom),20px)] flex justify-between text-[14px] text-white/50">
+      <div className="mt-auto flex justify-between pt-6 text-[14px] text-white/50">
         <Link href="/trips" className="underline-offset-4 hover:underline">
           See it in trips
         </Link>

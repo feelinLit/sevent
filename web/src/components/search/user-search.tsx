@@ -13,7 +13,9 @@ export function UserSearch() {
   return (
     <div className="flex min-h-full flex-col">
       <header className="px-5 pt-[max(env(safe-area-inset-top),14px)] pb-4">
-        <SeventLogo className="text-ink" />
+        <Link href="/" aria-label="Sevent, plan a trip" className="-my-[11px] inline-flex rounded-md py-[11px]">
+          <SeventLogo className="text-ink" />
+        </Link>
         <h1 className="mt-5 font-headline text-[44px] text-ink">
           Find a driver
         </h1>
@@ -21,7 +23,7 @@ export function UserSearch() {
           Search by username to see their profile and cities driven
         </p>
 
-        <div className="mt-4 flex items-center gap-2 rounded-[22px] bg-sheet px-4 py-1.5 ring-1 ring-hairline focus-within:ring-2 focus-within:ring-ink">
+        <div className="mt-4 flex items-center gap-2 rounded-[22px] bg-sheet px-4 py-1 ring-1 ring-field-edge focus-within:ring-2 focus-within:ring-ink">
           <Search className="size-4 shrink-0 text-graphite" />
           <label htmlFor="username-search" className="sr-only">
             Search by username
@@ -35,14 +37,14 @@ export function UserSearch() {
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
-            className="h-10 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-graphite/75"
+            className="h-11 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-graphite"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
               aria-label="Clear search"
-              className="flex size-8 items-center justify-center rounded-full text-graphite hover:text-ink"
+              className="tap-target flex size-8 items-center justify-center rounded-full text-graphite hover:text-ink"
             >
               <X className="size-4" />
             </button>
