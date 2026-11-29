@@ -17,11 +17,11 @@ interface Body {
 export async function POST(req: Request) {
   const { messages, sentence, trip, answers, questions }: Body = await req.json();
   const prompt = [
-    `Lena said: "${String(sentence).slice(0, 300)}"`,
+    `Lukas said: "${String(sentence).slice(0, 300)}"`,
     `Trip facts: ${JSON.stringify(trip)}`,
-    `She answered: ${JSON.stringify(answers)}`,
-    `Questions she was asked: ${JSON.stringify(questions)}`,
-    lastUserText(messages) && `Extra note from Lena: ${lastUserText(messages)}`,
+    `He answered: ${JSON.stringify(answers)}`,
+    `Questions he was asked: ${JSON.stringify(questions)}`,
+    lastUserText(messages) && `Extra note from Lukas: ${lastUserText(messages)}`,
     networkHint(friendPicksFor(trip as Parameters<typeof friendPicksFor>[0], String(sentence))),
   ]
     .filter(Boolean)

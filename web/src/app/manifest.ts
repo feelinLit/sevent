@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 /**
  * Installable PWA so Sevent shows up in the Android share sheet next to WhatsApp:
  * TikTok / Instagram / YouTube → Share → Sevent opens "/?text=<link>" and starts reading the video.
- * iOS Safari has no Web Share Target support; there, Lena pastes the link (or uses a Shortcut).
+ * iOS Safari has no Web Share Target support; there, Lukas pastes the link (or uses a Shortcut).
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {

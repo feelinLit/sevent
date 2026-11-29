@@ -50,7 +50,7 @@ export function newDraft(): ManualDraft {
   return { ...EMPTY_DRAFT, start: nextSaturday() };
 }
 
-/** What the AI already knows about the trip, plus the option Lena wants to adjust. */
+/** What the AI already knows about the trip, plus the option Lukas wants to adjust. */
 export interface DraftSeed {
   text?: string;
   from?: string;
@@ -117,7 +117,7 @@ function priceOf(d: ManualDraft) {
   return priceOption(d.vehicle, d.cover, extrasOf(d), { unit: "days", amount: d.days });
 }
 
-/** What the confirm and key screens need once Lena has chosen everything herself. */
+/** What the confirm and key screens need once Lukas has chosen everything himself. */
 export function finishDraft(d: ManualDraft) {
   const picked: PickedOption = {
     tag: "Your choice",

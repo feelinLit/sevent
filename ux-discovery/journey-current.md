@@ -1,6 +1,6 @@
 # SIXT "Burn the funnel": current-state journey (Step 2)
 
-> **Persona:** Lena, 22, rents rarely and each time for a different trip, and is the only driver (see [personas.md](personas.md)).
+> **Persona:** Lukas, 22, rents rarely and each time for a different trip, and is the only driver (see [personas.md](personas.md)).
 > **Scenario mapped:** a solo weekend trip to an Alpine spot seen on TikTok. Other trips are covered in the notes at the end.
 > **Scope:** the renting process only, from the trigger to the end of checkout. Pickup, the trip and the return are out of scope for now.
 > `[H]` = hypothesis we haven't checked (almost everything here, since we have no research yet). `[S#]` = sourced, see [Sources](#sources).
@@ -8,23 +8,23 @@
 
 ## The headline for the pitch
 
-**Lena's excitement peaks at the idea, drops at the first SIXT screen, and never recovers before checkout.**
+**Lukas's excitement peaks at the idea, drops at the first SIXT screen, and never recovers before checkout.**
 The whole funnel (offer list → packages → add-ons → checkout) sits in that valley `[H]`.
 
 ## Emotion curve
 
 ```mermaid
 journey
-  title Lena's weekend trip today (emotion 1 = low, 5 = high)
+  title Lukas's weekend trip today (emotion 1 = low, 5 = high)
   section Idea
-    Trigger - sees the TikTok clip: 5: Lena
-    Inspiration - picks a weekend: 5: Lena
-    Planning - no train, need a car: 3: Lena
+    Trigger - sees the TikTok clip: 5: Lukas
+    Inspiration - picks a weekend: 5: Lukas
+    Planning - no train, need a car: 3: Lukas
   section Booking funnel
-    Offer list - car classes, "or similar": 3: Lena
-    Packages - protection jargon: 2: Lena
-    Add-ons - young-driver fee appears: 2: Lena
-    Checkout - total higher than expected: 2: Lena
+    Offer list - car classes, "or similar": 3: Lukas
+    Packages - protection jargon: 2: Lukas
+    Add-ons - young-driver fee appears: 2: Lukas
+    Checkout - total higher than expected: 2: Lukas
 ```
 
 ## Stage by stage
@@ -34,7 +34,7 @@ All rows are `[H]` unless a source is given.
 | Stage | Does | Thinks | Feels | Pain points | Channel | Where AI could step in |
 |---|---|---|---|---|---|---|
 | **1 · Trigger** | Sees a clip of a mountain lake and saves it | "I *have* to go there." | 5 excited | None yet: this is the energy SIXT could catch | TikTok | Recognise the place in the clip and turn "I want to go there" into a trip idea |
-| **2 · Inspiration** | Watches more clips of the place and picks a free weekend | "Next weekend works!" | 5 excited | The plan lives in saved videos and Lena's head; nothing turns it into a trip | TikTok, Instagram | Turn "this lake, next weekend" into a trip brief |
+| **2 · Inspiration** | Watches more clips of the place and picks a free weekend | "Next weekend works!" | 5 excited | The plan lives in saved videos and Lukas's head; nothing turns it into a trip | TikTok, Instagram | Turn "this lake, next weekend" into a trip brief |
 | **3 · Planning** | Checks trains, finds the last part isn't reachable, decides to rent; Googles "renting a car at 22" | "Can I even rent at my age? What does it cost?" | 3 unsure | Has to work out alone that a car is needed, and which rules apply | Google, Maps, comparison sites | Answer "can I, and what does it really cost?" before any form |
 | **4a · Offer list** | Scrolls car classes and prices per day | "What's the difference? Do I need an SUV for mountains?" | 3 confused | Car classes, not trip needs; per-day prices hide the total | SIXT website/app | Pick the car for *this* trip and say why |
 | **4b · Packages** | Reads protection tiers, excess, deductibles | "If I hit a rock, am I paying thousands? Which one do I need?" | 2 anxious | Jargon; protection sold as products, not as "what could go wrong on this road" | SIXT website/app | Explain the real risks of this trip in plain words and match cover to them |
@@ -45,14 +45,14 @@ All rows are `[H]` unless a source is given.
 
 | Type | Where | Why it matters |
 |---|---|---|
-| **Make or break (Lena abandons)** | 4b Packages and 4c Add-ons | The price climbs and the jargon peaks, so Lena leaves for a comparison site or drops the trip `[H]` |
+| **Make or break (Lukas abandons)** | 4b Packages and 4c Add-ons | The price climbs and the jargon peaks, so Lukas leaves for a comparison site or drops the trip `[H]` |
 | **Peak pain** | 4b Packages | *"Am I covered, or will I pay for something I don't understand?"* `[H]` |
-| **Delight (keep it)** | 1–2 Trigger and inspiration | The idea of the trip is what Lena actually wants; SIXT isn't there today `[H]` |
+| **Delight (keep it)** | 1–2 Trigger and inspiration | The idea of the trip is what Lukas actually wants; SIXT isn't there today `[H]` |
 
 ## Pattern across stages (input for Step 3)
 
 - **[L] Linear:** stages 4a–4d are the same for every trip. The trip context from stages 1–3 (where, when, why) is thrown away at the first SIXT screen.
-- **[T] Transactional:** Lena has to translate the trip into products (class, package, extras). SIXT sells parts; Lena wants the whole trip.
+- **[T] Transactional:** Lukas has to translate the trip into products (class, package, extras). SIXT sells parts; Lukas wants the whole trip.
 - **[S] Screen-bound:** the funnel ends at a button and a confirmation email, not at the car.
 
 ## Same journey, other trips

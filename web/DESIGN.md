@@ -4,7 +4,7 @@
 
 The car is the hero, set on a dark warm-asphalt stage, like a configurator rather than a chat app.
 The home screen opens at sunset: the car drives towards you on an endless road out of a SIXT-orange sky, headlights on. Once a trip starts, the car moves into a dark studio with a pool of warm light on the floor.
-The AI does not talk in bubbles: it **composes the screen** below the car, like a bottom sheet in a maps app. That matches the persona bet that Lena trusts AI the way she trusts a maps app with the route.
+The AI does not talk in bubbles: it **composes the screen** below the car, like a bottom sheet in a maps app. That matches the persona bet that Lukas trusts AI the way he trusts a maps app with the route.
 The one orchestrated moment comes at the end. After the swipe the studio lights go out, the stage drops to night, and the key glows orange.
 
 ## Tokens
@@ -37,14 +37,14 @@ The app is dark throughout. The darks are warm (taken from the sunset scene), ne
 
 ## Principles
 
-1. **AI proposes, Lena decides.** Everything the AI inferred is a chip she can tap. Every option can be swapped.
+1. **AI proposes, Lukas decides.** Everything the AI inferred is a chip he can tap. Every option can be swapped.
 2. **One price, all-in.** A single big number, with "what's in it" one tap away. The under-23 fee is always shown, never hidden.
 3. **Protection in trip words.** Show "stone chip on the pass: covered", not product names.
 4. **Spend boldness once.** Orange marks the action. The car is the image. Everything else stays quiet.
 
 ## Voice
 
-Lena is 22, rents twice a year and is scared of hidden costs. The app should sound like a friend who works at SIXT.
+Lukas is 22, rents twice a year and is scared of hidden costs. The app should sound like a friend who works at SIXT.
 
 - Sentence case, short, second person, plain verbs. No exclamation marks, no emojis, no "insurance package" or other jargon.
 - Same words everywhere: **trip**, **cover**, **all-in**, **key**.

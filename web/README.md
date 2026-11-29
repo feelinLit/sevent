@@ -1,6 +1,6 @@
 # Sevent: v1 prototype
 
-Sevent is an AI-native rental flow for SIXT. Lena types one sentence. The AI composes a planning screen, then three complete rentals, and she swipes to get a key.
+Sevent is an AI-native rental flow for SIXT. Lukas types one sentence. The AI composes a planning screen, then three complete rentals, and he swipes to get a key.
 The journey and persona are in [`../ux-discovery`](../ux-discovery). Design and voice are in [`DESIGN.md`](DESIGN.md).
 
 ## Run
@@ -31,7 +31,7 @@ answers  ──► /api/offer ─► Sonnet 5.5 ──JSONL patches──► …
 
 ## From a TikTok, Reel or Short
 
-Lena can paste a video link into the trip box, or share it straight to Sevent on Android (the PWA registers a `share_target` in [`manifest.ts`](src/app/manifest.ts)). iOS has no share target for web apps, so on iPhone she pastes the link.
+Lukas can paste a video link into the trip box, or share it straight to Sevent on Android (the PWA registers a `share_target` in [`manifest.ts`](src/app/manifest.ts)). iOS has no share target for web apps, so on iPhone he pastes the link.
 
 ```
 link ──► /api/video ──► yt-dlp metadata (caption, hashtags, location, subtitles) + oEmbed fallback

@@ -30,7 +30,7 @@ export async function* generate(opts: {
 
   let full = "";
   let started = false;
-  // A hung proxy must not leave Lena staring at "Reading your trip": abort if nothing arrives.
+  // A hung proxy must not leave Lukas staring at "Reading your trip": abort if nothing arrives.
   const abort = new AbortController();
   const firstChunk = setTimeout(() => abort.abort(new Error("first chunk timeout")), 12_000);
   try {

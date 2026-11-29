@@ -15,7 +15,7 @@ export interface PickedOption {
 
 export interface FlowCtx {
   duration: Duration;
-  /** Lena taps an "understood" chip to correct it */
+  /** Lukas taps an "understood" chip to correct it */
   correct: (label: string, value: string) => void;
   pick: (option: PickedOption) => void;
   /** Open this option in the step-by-step flow, everything preselected */
