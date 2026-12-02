@@ -4,6 +4,11 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
+  outputFileTracingIncludes: {
+    "/api/plan": ["./fixtures/plan/**/*"],
+    "/api/offer": ["./fixtures/offer/**/*"],
+    "/api/video": ["./fixtures/video/**/*"],
+  },
   turbopack: {
     rules: {
       "*.css": {
