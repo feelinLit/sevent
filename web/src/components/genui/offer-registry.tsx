@@ -8,7 +8,7 @@ import { Children, createContext, useContext, useEffect, useRef, useState } from
 import { useFlow, type PickedOption } from "@/components/flow/flow-context";
 import type { FriendPick } from "@/lib/network";
 import { offerCatalog } from "@/lib/catalog";
-import { COVERS, EXTRAS, VEHICLES, priceOption, type CoverId, type ExtraId, type VehicleId } from "@/lib/fleet";
+import { COVERS, EXTRAS, priceOption, resolveVehicle, type CoverId, type ExtraId } from "@/lib/fleet";
 import { cn } from "@/lib/utils";
 
 export const euro = (n: number) =>
@@ -96,7 +96,7 @@ export const { registry: offerRegistry } = defineRegistry(offerCatalog, {
       const index = useContext(CardIndex);
       const friend = friendPick && friendPick.index === index ? friendPick.pick : null;
       const [open, setOpen] = useState(false);
-      const v = VEHICLES[props.vehicle as VehicleId];
+      const v = resolveVehicle(props.vehicle);
       const c = COVERS[props.cover as CoverId];
       const extras = (props.extras ?? []).filter((e): e is ExtraId => !!EXTRAS[e as ExtraId]);
       if (!v) return <div aria-hidden className="h-[440px] animate-pulse rounded-[22px] bg-raised/70 ring-1 ring-hairline" />;

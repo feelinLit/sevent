@@ -16,7 +16,7 @@ import { VoiceListener, speechRecognition, type RecCtor } from "@/components/flo
 import { euro, offerRegistry } from "@/components/genui/offer-registry";
 import { planRegistry } from "@/components/genui/plan-registry";
 import { playVehicleSound } from "@/lib/car-sound";
-import { COVERS, EXTRAS, VEHICLES, priceOption, type Duration, type VehicleId } from "@/lib/fleet";
+import { COVERS, EXTRAS, VEHICLES, priceOption, resolveVehicle, type Duration, type VehicleId } from "@/lib/fleet";
 import { friendPicksFor, matchFriendOption } from "@/lib/network";
 import { saveBooking } from "@/lib/trips";
 import { cn } from "@/lib/utils";
@@ -277,8 +277,7 @@ export function TripApp() {
     if (!offerSpec?.root) return [] as (VehicleId | undefined)[];
     const deck = offerSpec.elements[offerSpec.root];
     return (deck?.children ?? []).map((k) => {
-      const v = (offerSpec.elements[k]?.props as { vehicle?: VehicleId })?.vehicle;
-      return v && VEHICLES[v] ? v : undefined;
+      return resolveVehicle((offerSpec.elements[k]?.props as { vehicle?: string })?.vehicle)?.id;
     });
   }, [offerSpec]);
 

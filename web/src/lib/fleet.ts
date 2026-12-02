@@ -102,6 +102,17 @@ export const VEHICLES: Record<VehicleId, Vehicle> = {
   },
 };
 
+const VEHICLE_ALIASES: Record<string, VehicleId> = {
+  sedan: "coupe",
+  suv: "minivan",
+};
+
+/** Resolve a vehicle id, mapping legacy fixture ids to current fleet vehicles. */
+export function resolveVehicle(id: string | undefined | null): Vehicle | undefined {
+  if (!id) return undefined;
+  return VEHICLES[id as VehicleId] ?? VEHICLES[VEHICLE_ALIASES[id]];
+}
+
 export interface Cover {
   id: CoverId;
   name: string;
